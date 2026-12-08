@@ -51,7 +51,7 @@ export default function Setup() {
     <div className="min-h-[100dvh] w-full">
       <div className="mx-auto max-w-5xl px-6 py-12 md:py-20 grid md:grid-cols-[1fr_1.1fr] gap-12">
         <div className="fade-in">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">For masjid volunteers</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">For masjid admins and boards</p>
           <h1 className="font-serif text-5xl md:text-6xl font-semibold leading-[1.02] mt-4 text-foreground">
             Turn the foyer screen into a zakat noticeboard.
           </h1>
