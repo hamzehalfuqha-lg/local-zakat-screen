@@ -4,6 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetAdminDashboard,
   getGetAdminDashboardQueryKey,
+  useGetDemoDashboard,
+  getGetDemoDashboardQueryKey,
   useUpdateBoardSettings,
   type AdminDashboard,
   type BoardLayout,
@@ -13,7 +15,7 @@ import { Link } from "wouter";
 import { moneyWithCode, screenUrl, shortTvLink } from "@/lib/format";
 import { drawImpactCard, impactHeadline } from "@/lib/share-card";
 import { InstallGuide } from "@/components/install-guide";
-import { DASHBOARD, SETUP } from "@workspace/content";
+import { DASHBOARD, DEMO_TOUR, SETUP } from "@workspace/content";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const HOURS = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM – 11 PM
@@ -219,7 +221,7 @@ function ShareImpact({ d }: { d: AdminDashboard }) {
   );
 }
 
-function Settings({ d, token }: { d: AdminDashboard; token: string }) {
+function Settings({ d, token }: { d: AdminDashboard; token: string | null }) {
   const qc = useQueryClient();
   const b = d.board;
   const [masjidName, setMasjidName] = useState(b.masjidName);
@@ -231,10 +233,11 @@ function Settings({ d, token }: { d: AdminDashboard; token: string }) {
 
   const save = (data: Parameters<typeof update.mutate>[0]["data"], okText: string) => {
     setMsg(null);
+    if (!token) return setMsg({ ok: false, text: DEMO_TOUR.readOnly });
     update.mutate({ token, data }, {
       onSuccess: () => {
         setMsg({ ok: true, text: okText });
-        qc.invalidateQueries({ queryKey: getGetAdminDashboardQueryKey(token) });
+        qc.invalidateQueries({ queryKey: getGetAdminDashboardQueryKey(token!) });
       },
       onError: (err) => setMsg({ ok: false, text: err?.data?.error ?? "Could not save. Please try again." }),
     });
@@ -356,19 +359,30 @@ export default function Admin() {
   const { data: d, isLoading, error } = useGetAdminDashboard(token, {
     query: { queryKey: getGetAdminDashboardQueryKey(token), retry: false, refetchInterval: 60_000 },
   });
+  return <Dashboard d={d} isLoading={isLoading} errorText={error ? (error.data?.error ?? "Please check the link you saved.") : null} token={token} />;
+}
 
+/** /demo/dashboard — the demo masjid's dashboard for the tour, read-only. */
+export function DemoDashboard() {
+  const { data: d, isLoading, error } = useGetDemoDashboard({
+    query: { queryKey: getGetDemoDashboardQueryKey(), retry: false, refetchInterval: 60_000 },
+  });
+  return <Dashboard d={d} isLoading={isLoading} errorText={error ? (error.data?.error ?? "The demo isn't available.") : null} token={null} />;
+}
+
+function Dashboard({ d, isLoading, errorText, token }: { d: AdminDashboard | undefined; isLoading: boolean; errorText: string | null; token: string | null }) {
   // Deep links like #install or #settings.
   useEffect(() => {
     if (d && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, [d]);
 
   if (isLoading) return <div className="min-h-[100dvh] grid place-items-center text-muted-foreground">Loading your dashboard…</div>;
-  if (error || !d) {
+  if (errorText || !d) {
     return (
       <div className="min-h-[100dvh] grid place-items-center px-6 text-center">
         <div>
           <h1 className="font-serif text-4xl font-semibold">This admin link isn't working</h1>
-          <p className="text-muted-foreground mt-3">{error?.data?.error ?? "Please check the link you saved."}</p>
+          <p className="text-muted-foreground mt-3">{errorText}</p>
         </div>
       </div>
     );
@@ -377,6 +391,7 @@ export default function Admin() {
   return (
     <div className="min-h-[100dvh] w-full">
       <div className="mx-auto max-w-6xl px-5 md:px-8 py-10 md:py-14 fade-in">
+        {!token && <p data-testid="text-demo-readonly" className="mb-6 rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-foreground">{DEMO_TOUR.readOnly}</p>}
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <Eyebrow>{DASHBOARD.title}</Eyebrow>

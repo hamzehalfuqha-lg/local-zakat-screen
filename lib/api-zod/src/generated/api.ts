@@ -187,6 +187,66 @@ export const SendHeartbeatResponse = zod.object({
 
 
 /**
+ * @summary Read-only dashboard of the demo masjid, for the public demo tour (no admin link needed)
+ */
+export const GetDemoDashboardResponse = zod.object({
+  "followers": zod.int().describe('People following needs from this screen (count only)'),
+  "board": zod.object({
+  "id": zod.string(),
+  "masjidName": zod.string(),
+  "postalCode": zod.string(),
+  "radiusKm": zod.int(),
+  "layout": zod.enum(['single', 'board']),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
+  "shortCode": zod.string().describe('Short code for /m/:code, easy to type on a TV remote'),
+  "paused": zod.boolean(),
+  "approved": zod.boolean().describe('Unlisted until approved on /ops'),
+  "createdAt": zod.coerce.date()
+}),
+  "timezone": zod.string().describe('IANA zone used for days and hours (estimated from the masjid\'s location)'),
+  "hasDemoData": zod.boolean(),
+  "lastSeenAt": zod.coerce.date().nullable(),
+  "online": zod.boolean().describe('Heartbeat within the last 12 minutes'),
+  "stats": zod.object({
+  "metOnScreen": zod.int().describe('Needs met that were scanned from this screen'),
+  "metThisMonth": zod.int(),
+  "scansThisMonth": zod.int(),
+  "uniquePeopleThisMonth": zod.int(),
+  "openNeeds": zod.int()
+}),
+  "daily": zod.array(zod.object({
+  "date": zod.string().describe('YYYY-MM-DD in the masjid\'s timezone'),
+  "scans": zod.int()
+})).describe('Last 28 days, oldest first'),
+  "busiest": zod.array(zod.object({
+  "weekday": zod.int(),
+  "hour": zod.int(),
+  "scans": zod.int()
+})).describe('Scans in the last 28 days by weekday (0 = Sunday) and hour, local time'),
+  "needs": zod.array(zod.object({
+  "id": zod.string(),
+  "sentence": zod.string(),
+  "neighbourhood": zod.string(),
+  "status": zod.enum(['open', 'met']),
+  "scans": zod.int().describe('Scans from this masjid\'s screen (last 4 weeks)'),
+  "percentFunded": zod.number(),
+  "raised": zod.number(),
+  "goal": zod.number(),
+  "currency": zod.string(),
+  "metAt": zod.coerce.date().nullable()
+})),
+  "raised": zod.object({
+  "currency": zod.string(),
+  "amount": zod.number(),
+  "needCount": zod.int()
+}),
+  "generatedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Masjid dashboard for the private admin link
  */
 export const GetAdminDashboardParams = zod.object({

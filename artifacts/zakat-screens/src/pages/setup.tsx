@@ -115,6 +115,8 @@ export default function Setup() {
             </div>
             <p className="text-center">
               <Link href={`/b/${SETUP.demoBoardId}`} data-testid="link-demo" className="text-sm font-semibold text-primary underline underline-offset-4">{SETUP.demoLink}</Link>
+              <span className="text-muted-foreground"> · </span>
+              <Link href="/demo" data-testid="link-tour" className="text-sm font-semibold text-primary underline underline-offset-4">{SETUP.tourLink}</Link>
             </p>
           </form>
           )}

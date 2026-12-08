@@ -44,6 +44,7 @@ export const SETUP = {
   buttonBusy: "Finding your masjid…",
   underButton: "Free · No account needed · Takes about 2 minutes",
   demoLink: "See it in a Toronto masjid",
+  tourLink: "Take the full demo tour",
   /** Board shown by the demo link (a sample North York masjid). */
   demoBoardId: "demo-gta-5",
   postcodeError: "We couldn't find that postcode. Try the first part, like M5V or 48126.",
@@ -279,4 +280,43 @@ export const POSTER = {
   headline: "Your neighbours are waiting.",
   line: (masjid: string) => `Scan to see verified zakat needs near ${masjid} and give in seconds.`,
   small: "Spread the Cloth · Verified by LaunchGood",
+};
+
+// ---------- Demo tour (for reviewers and judges) ----------
+
+/**
+ * One guided path through the whole product. Paths can use {board} (demo board id),
+ * {code} (its short code) and {need} (the first need on its screen); the tour fills them in.
+ */
+export type TourStep = { path: string; title: string; text: string; who: string };
+
+export const DEMO_TOUR = {
+  boardId: "demo-gta-5",
+  heading: "Take the tour",
+  intro: "Walk through Spread the Cloth as a masjid admin, a worshipper with a phone, and the wider community. Every step uses a sample masjid in North York, so nothing here needs a login.",
+  start: "Start the tour",
+  barLabel: "Demo tour",
+  back: "Back",
+  next: "Next",
+  finish: "Finish",
+  allSteps: "All steps",
+  exit: "Exit tour",
+  stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
+  offPath: "You've left the tour path.",
+  returnTo: "Return to the tour",
+  readOnly: "Demo dashboard: settings are read-only here. A real masjid changes them from its private admin link.",
+  sampleNote: "All needs are sample data shaped like LaunchGood campaigns. Scan numbers include demo scans.",
+  opsNote: "There is also a password-protected operator page (/ops) for approving masjids and reissuing lost admin links. Ask the team for access.",
+  steps: [
+    { path: "/", who: "Masjid admin", title: "Set up a screen", text: "A masjid admin enters a name and postcode. No account. Try it with any Canadian postcode or US ZIP code, or press Next to use the sample masjid." },
+    { path: "/b/{board}", who: "The masjid TV", title: "The TV screen (Board style)", text: "What the masjid's TV shows: verified needs nearby, each with its own QR code. It rotates by itself and needs no mouse." },
+    { path: "/b/{board}?layout=single", who: "The masjid TV", title: "Spotlight style", text: "The other screen style: one need at a time, large and easy to scan from across the room." },
+    { path: "/b/{board}?card=story", who: "The masjid TV", title: "The story card", text: "Once per rotation a full-screen card appears. This one tells the story of Bilal's cloth. (Pending scholar review.)" },
+    { path: "/b/{board}?demo=celebrate", who: "The masjid TV", title: "When a need is met", text: "When a need reaches 100%, the screen celebrates for 15 seconds." },
+    { path: "/n/{board}/{need}", who: "Worshipper's phone", title: "After scanning a QR code", text: "The phone page a QR code opens. Give on LaunchGood, or ask for one message when the need is met." },
+    { path: "/demo/dashboard", who: "Masjid admin", title: "The masjid's dashboard", text: "What the masjid sees from its private link: needs met, scans, busiest times, whether the TV is on, and a share image." },
+    { path: "/poster/{code}", who: "Masjid admin", title: "Printable poster", text: "For screens that only play USB slides: an A4 poster whose QR code opens the live list of needs." },
+    { path: "/n/{code}", who: "Worshipper's phone", title: "The poster's phone list", text: "What the poster's QR code opens: every current need near the masjid." },
+    { path: "/community/gta", who: "The wider community", title: "One cloth, many masjids", text: "A public map of participating masjids in the area and what they met together this month. Masjid pins only, no ranking." },
+  ] as TourStep[],
 };

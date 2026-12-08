@@ -657,6 +657,107 @@ export const useSendHeartbeat = <TError = ErrorType<unknown>,
       return useMutation(getSendHeartbeatMutationOptions(options), queryClient);
     }
 
+export const getGetDemoDashboardUrl = () => {
+
+
+
+
+  return `/api/demo/dashboard`
+}
+
+/**
+ * @summary Read-only dashboard of the demo masjid, for the public demo tour (no admin link needed)
+ */
+export const getDemoDashboard = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminDashboard> => {
+
+  return customFetch<AdminDashboard>(getGetDemoDashboardUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDemoDashboardQueryKey = () => {
+    return [
+    `/api/demo/dashboard`
+    ] as const;
+    }
+
+
+export const getGetDemoDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getDemoDashboard>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDemoDashboard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDemoDashboardQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDemoDashboard>>> = ({ signal }) => getDemoDashboard({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDemoDashboard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDemoDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getDemoDashboard>>>
+export type GetDemoDashboardQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary Read-only dashboard of the demo masjid, for the public demo tour (no admin link needed) */
+export function useGetDemoDashboard<TData = Awaited<ReturnType<typeof getDemoDashboard>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDemoDashboard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDemoDashboard>>,
+          TError,
+          Awaited<ReturnType<typeof getDemoDashboard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read-only dashboard of the demo masjid, for the public demo tour (no admin link needed) */
+export function useGetDemoDashboard<TData = Awaited<ReturnType<typeof getDemoDashboard>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDemoDashboard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDemoDashboard>>,
+          TError,
+          Awaited<ReturnType<typeof getDemoDashboard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read-only dashboard of the demo masjid, for the public demo tour (no admin link needed) */
+export function useGetDemoDashboard<TData = Awaited<ReturnType<typeof getDemoDashboard>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDemoDashboard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read-only dashboard of the demo masjid, for the public demo tour (no admin link needed) */
+export function useGetDemoDashboard<TData = Awaited<ReturnType<typeof getDemoDashboard>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDemoDashboard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDemoDashboardQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getGetAdminDashboardUrl = (token: string,) => {
 
 

@@ -13,6 +13,7 @@ import { buildDashboard } from "../lib/dashboard";
 import { geocodePostalCode, normalisePostalCode } from "../lib/geocode";
 import { invalidateBoardScreen, presentBoard } from "../lib/screen";
 import { ensureShortCode } from "../lib/shortcode";
+import { DEMO_TOUR } from "@workspace/content";
 
 const router: IRouter = Router();
 
@@ -24,6 +25,20 @@ async function boardForToken(token: string) {
   const [board] = await db.select().from(boardsTable).where(eq(boardsTable.adminTokenHash, hashToken(token)));
   return board;
 }
+
+/**
+ * Public demo tour: the demo masjid's dashboard, read-only. Only boards flagged
+ * is_demo are reachable here, so no real masjid's numbers are ever exposed.
+ */
+router.get("/demo/dashboard", async (_req, res) => {
+  const [board] = await db.select().from(boardsTable).where(eq(boardsTable.id, DEMO_TOUR.boardId));
+  if (!board || !board.isDemo) {
+    res.status(404).json({ error: "The demo masjid isn't available right now." });
+    return;
+  }
+  res.set("Cache-Control", "no-store");
+  res.json(GetAdminDashboardResponse.parse(await buildDashboard(await ensureShortCode(board))));
+});
 
 router.get("/admin/:token", async (req, res) => {
   const { token } = GetAdminDashboardParams.parse(req.params);

@@ -467,7 +467,10 @@ export function BoardScreen({ boardId }: { boardId: string }) {
     },
   });
   const celebrating = useCelebrations(data, demo);
-  const slides = useMemo(() => (data ? (data.board.layout === "single" ? singleSlides(data) : boardSlides(data)) : []), [data]);
+  // ?layout=single|board previews the other screen style (demo tour).
+  const layoutParam = params.get("layout");
+  const layout = layoutParam === "single" || layoutParam === "board" ? layoutParam : data?.board.layout;
+  const slides = useMemo(() => (data ? (layout === "single" ? singleSlides(data) : boardSlides(data)) : []), [data, layout]);
 
   if (isLoading) return <Calm title={TV.loading} />;
   if (error || !data) {
@@ -477,12 +480,13 @@ export function BoardScreen({ boardId }: { boardId: string }) {
   if (data.board.paused) return <Calm title={TV.paused} sub={data.board.masjidName} />;
   if (celebrating) return <Celebration need={celebrating} />;
   if (data.needs.length === 0) return <Referral data={data} />;
-  return <Rotation data={data} slides={slides} startCard={startCard} jumpToCard={jumpToCard} needMs={data.board.layout === "single" ? SINGLE_SLIDE_MS : BOARD_PAGE_MS} />;
+  return <Rotation data={data} slides={slides} startCard={startCard} jumpToCard={jumpToCard} needMs={layout === "single" ? SINGLE_SLIDE_MS : BOARD_PAGE_MS} />;
 }
 
 export default function Screen() {
   const { boardId = "" } = useParams<{ boardId: string }>();
-  return <BoardScreen boardId={boardId} />;
+  // Remount when the query changes (?card=, ?demo=, ?layout=) so demo links start fresh.
+  return <BoardScreen key={useSearch()} boardId={boardId} />;
 }
 
 /** /m/:code — short link that's easy to type on a TV remote. */

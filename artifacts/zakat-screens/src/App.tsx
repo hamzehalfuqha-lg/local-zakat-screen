@@ -7,7 +7,9 @@ import NotFound from '@/pages/not-found';
 import Setup from '@/pages/setup';
 import Screen, { ShortCodeScreen } from '@/pages/screen';
 import Ops from '@/pages/ops';
-import Admin from '@/pages/admin';
+import Admin, { DemoDashboard } from '@/pages/admin';
+import Demo from '@/pages/demo';
+import { TourBar } from '@/components/tour-bar';
 import { NeedsList, Poster } from '@/pages/public-board';
 import NeedPage from '@/pages/need';
 import RemoveNumber from '@/pages/remove';
@@ -31,6 +33,8 @@ function Router() {
         <Route path="/b/:boardId" component={Screen} />
         <Route path="/m/:code" component={ShortCodeScreen} />
         <Route path="/admin/:token" component={Admin} />
+        <Route path="/demo" component={Demo} />
+        <Route path="/demo/dashboard" component={DemoDashboard} />
         <Route path="/ops" component={Ops} />
         <Route path="/stats" component={Ops} />
         <Route path="/poster/:code" component={Poster} />
@@ -40,6 +44,7 @@ function Router() {
         <Route path="/community/:area" component={CommunityPage} />
         <Route component={NotFound} />
       </Switch>
+      <TourBar />
     </RoutedErrorBoundary>
   );
 }

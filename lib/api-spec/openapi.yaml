@@ -148,6 +148,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HeartbeatResult"
+  /demo/dashboard:
+    get:
+      operationId: getDemoDashboard
+      tags: [admin]
+      summary: Read-only dashboard of the demo masjid, for the public demo tour (no admin link needed)
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+        "404":
+          description: Demo masjid not available (real data in use)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /admin/{token}:
     get:
       operationId: getAdminDashboard
