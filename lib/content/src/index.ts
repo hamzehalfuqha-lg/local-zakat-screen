@@ -320,3 +320,60 @@ export const DEMO_TOUR = {
     { path: "/community/gta", who: "The wider community", title: "One cloth, many masjids", text: "A public map of participating masjids in the area and what they met together this month. Masjid pins only, no ranking." },
   ] as TourStep[],
 };
+
+// ---------- Demo tour as a system map (concept, /demo/flow) ----------
+
+/**
+ * The same ten tour steps, drawn as one connected system. `step` is the 1-based tour step
+ * a node opens; nodes without a step (LaunchGood, the one message) are context only.
+ */
+export type FlowLane = "admin" | "tv" | "phone" | "beyond";
+export type FlowNode = { id: string; lane: FlowLane; row: number; step?: number; title: string; text: string; art: string };
+export type FlowEdge = { from: string; to: string; label: string; optional?: boolean };
+
+export const DEMO_FLOW = {
+  eyebrow: "Demo tour · system map",
+  heading: "One cloth, followed thread by thread.",
+  intro: "Every part of Spread the Cloth hands something to the next: a link, a QR code, a donation, a met need. Follow the gold thread from the masjid admin to the wider community. Tap any numbered stop to open it.",
+  start: "Start at step 1",
+  listLink: "See the steps as a list",
+  legendStep: "Tour stop: tap to open",
+  legendContext: "Happens outside the app",
+  legendOptional: "Optional path",
+  loopNote: "Then the next need moves up, and the cloth is spread again.",
+  lanes: {
+    admin: { title: "Masjid admin", sub: "Sets it up once" },
+    tv: { title: "The masjid TV", sub: "Runs by itself" },
+    phone: { title: "Worshipper's phone", sub: "Scans and gives" },
+    beyond: { title: "Beyond the masjid", sub: "LaunchGood and the area" },
+  } as Record<FlowLane, { title: string; sub: string }>,
+  nodes: [
+    { id: "setup", lane: "admin", row: 1, step: 1, art: "setup", title: "Set up a screen", text: "Name and postcode. No account." },
+    { id: "board", lane: "tv", row: 2, step: 2, art: "board", title: "Board style", text: "Nearby needs, each with a QR code." },
+    { id: "poster", lane: "admin", row: 2, step: 8, art: "poster", title: "Printable poster", text: "For screens that can't run a live page." },
+    { id: "spotlight", lane: "tv", row: 3, step: 3, art: "spotlight", title: "Spotlight style", text: "One need at a time, easy to scan." },
+    { id: "list", lane: "phone", row: 3, step: 9, art: "list", title: "Poster's phone list", text: "Every current need near the masjid." },
+    { id: "story", lane: "tv", row: 4, step: 4, art: "story", title: "The story card", text: "Bilal's cloth, once per rotation." },
+    { id: "need", lane: "phone", row: 5, step: 6, art: "phone", title: "After scanning", text: "One need, one button to give." },
+    { id: "launchgood", lane: "beyond", row: 6, art: "launchgood", title: "LaunchGood", text: "The donation goes straight to the verified campaign." },
+    { id: "message", lane: "phone", row: 7, art: "message", title: "One message", text: "Followers hear once when the need is met." },
+    { id: "celebrate", lane: "tv", row: 7, step: 5, art: "celebrate", title: "The cloth is full", text: "The screen celebrates for 15 seconds." },
+    { id: "dashboard", lane: "admin", row: 8, step: 7, art: "dashboard", title: "Masjid dashboard", text: "Needs met, scans, and whether the TV is on." },
+    { id: "community", lane: "beyond", row: 9, step: 10, art: "community", title: "One cloth, many masjids", text: "What the area met together." },
+  ] as FlowNode[],
+  edges: [
+    { from: "setup", to: "board", label: "screen link" },
+    { from: "setup", to: "poster", label: "or print", optional: true },
+    { from: "board", to: "spotlight", label: "or", optional: true },
+    { from: "poster", to: "list", label: "QR scan" },
+    { from: "spotlight", to: "story", label: "rotates in" },
+    { from: "story", to: "need", label: "QR scan" },
+    { from: "list", to: "need", label: "tap a need" },
+    { from: "need", to: "launchgood", label: "donation" },
+    { from: "need", to: "message", label: "follow", optional: true },
+    { from: "launchgood", to: "celebrate", label: "need reaches 100%" },
+    { from: "launchgood", to: "message", label: "need met" },
+    { from: "celebrate", to: "dashboard", label: "scans and met needs" },
+    { from: "dashboard", to: "community", label: "share image" },
+  ] as FlowEdge[],
+};

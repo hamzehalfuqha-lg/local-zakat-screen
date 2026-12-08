@@ -9,6 +9,7 @@ import Screen, { ShortCodeScreen } from '@/pages/screen';
 import Ops from '@/pages/ops';
 import Admin, { DemoDashboard } from '@/pages/admin';
 import Demo from '@/pages/demo';
+import DemoFlow from '@/pages/demo-flow';
 import { TourBar } from '@/components/tour-bar';
 import { NeedsList, Poster } from '@/pages/public-board';
 import NeedPage from '@/pages/need';
@@ -35,6 +36,7 @@ function Router() {
         <Route path="/admin/:token" component={Admin} />
         <Route path="/demo" component={Demo} />
         <Route path="/demo/dashboard" component={DemoDashboard} />
+        <Route path="/demo/flow" component={DemoFlow} />
         <Route path="/ops" component={Ops} />
         <Route path="/stats" component={Ops} />
         <Route path="/poster/:code" component={Poster} />
