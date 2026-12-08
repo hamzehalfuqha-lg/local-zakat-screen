@@ -1,12 +1,12 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { ArrowRight, RotateCcw } from "lucide-react";
-import { DEMO_FLOW, SETUP, type FlowLane, type FlowNode } from "@workspace/content";
+import { DEMO_FLOW, DEMO_TOUR, SETUP, type FlowLane, type FlowNode } from "@workspace/content";
 import { FlowArt } from "@/components/flow-art";
 import { setTour, useTourPaths } from "@/lib/tour";
 
 /**
- * /demo/flow — concept: the demo tour drawn as one connected system.
+ * /demo — the reviewer's starting point: the demo tour drawn as one connected system.
  * Four lanes (who), rows (when), and a gold thread for what passes between parts.
  */
 const LANES: FlowLane[] = ["admin", "tv", "phone", "beyond"];
@@ -94,7 +94,6 @@ export default function DemoFlow() {
               className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-6 py-3.5 text-base font-semibold hover:bg-primary/90 disabled:opacity-60">
               {DEMO_FLOW.start} <ArrowRight className="h-4 w-4" />
             </button>
-            <Link href="/demo" className="text-sm font-semibold text-primary underline underline-offset-4">{DEMO_FLOW.listLink}</Link>
           </div>
           <Legend />
         </header>
@@ -166,6 +165,9 @@ export default function DemoFlow() {
         <p className="mt-12 flex items-center justify-center gap-2 text-center font-serif text-xl text-primary">
           <RotateCcw className="h-5 w-5 text-accent" /> {DEMO_FLOW.loopNote}
         </p>
+        <div className="arch-rule my-10" />
+        <p className="text-sm text-muted-foreground">{DEMO_TOUR.sampleNote}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{DEMO_TOUR.opsNote}</p>
       </main>
     </div>
   );
