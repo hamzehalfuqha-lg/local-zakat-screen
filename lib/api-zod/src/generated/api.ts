@@ -46,7 +46,7 @@ export const CreateBoardResponse = zod.object({
   "layout": zod.enum(['single', 'board']),
   "lat": zod.number(),
   "lng": zod.number(),
-  "placeName": zod.string().describe('Human-readable place the postal code resolved to'),
+  "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
   "createdAt": zod.coerce.date()
 })
 
@@ -66,7 +66,7 @@ export const GetBoardResponse = zod.object({
   "layout": zod.enum(['single', 'board']),
   "lat": zod.number(),
   "lng": zod.number(),
-  "placeName": zod.string().describe('Human-readable place the postal code resolved to'),
+  "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
   "createdAt": zod.coerce.date()
 })
 
@@ -87,7 +87,7 @@ export const GetBoardScreenResponse = zod.object({
   "layout": zod.enum(['single', 'board']),
   "lat": zod.number(),
   "lng": zod.number(),
-  "placeName": zod.string().describe('Human-readable place the postal code resolved to'),
+  "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
   "createdAt": zod.coerce.date()
 }),
   "needs": zod.array(zod.object({
@@ -121,8 +121,31 @@ export const GetBoardScreenResponse = zod.object({
   "needCount": zod.int().describe('Open needs (under 100%) in the totals currency'),
   "metCount": zod.int().describe('Needs at 100% in the totals currency')
 }),
-  "radiusKm": zod.int().describe('Radius actually used for this result'),
+  "radiusKm": zod.int().describe('Radius actually used for this result (widened 25/50/75/100 km when fewer than 3 needs)'),
+  "requestedRadiusKm": zod.int().describe('Radius set on the board'),
+  "refreshSeconds": zod.int().describe('How often the screen should re-fetch'),
   "generatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Scan counts per board and per need
+ */
+export const GetStatsResponse = zod.object({
+  "totalScans": zod.int(),
+  "boards": zod.array(zod.object({
+  "boardId": zod.string(),
+  "masjidName": zod.string(),
+  "scans": zod.int(),
+  "lastScanAt": zod.coerce.date().nullable()
+})),
+  "needs": zod.array(zod.object({
+  "boardId": zod.string(),
+  "masjidName": zod.string(),
+  "campaignId": zod.string(),
+  "title": zod.string(),
+  "scans": zod.int()
+}))
 })
 
 

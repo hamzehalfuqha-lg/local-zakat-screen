@@ -19,14 +19,16 @@ Turns any masjid TV into a display of verified local zakat needs from LaunchGood
 - DB schema (boards, geocode cache): `lib/db/src/schema/boards.ts`
 - Campaign data source (single swap point: sample → CSV → LaunchGood API): `artifacts/api-server/src/lib/campaigns/`
 - Geocoding: `artifacts/api-server/src/lib/geocode.ts`; screen assembly: `artifacts/api-server/src/lib/screen.ts`
-- Frontend pages: `artifacts/zakat-screens/src/pages/setup.tsx` (`/`), `screen.tsx` (`/b/:boardId`)
+- Frontend pages: `artifacts/zakat-screens/src/pages/setup.tsx` (`/`), `screen.tsx` (`/b/:boardId`), `stats.tsx` (`/stats`)
+- QR redirect `/s/:boardId/:campaignId` (served by the API server; its artifact routes `/api` and `/s`): `artifacts/api-server/src/routes/redirect.ts`; stats API: `routes/scans.ts`
 
-## Milestone plan (agreed with user)
+## Milestone plan (agreed with user, revised: finish product on sample data first)
 
-- M1 (done): setup page + both layouts on sample data, published.
-- M2: real data path (CSV loader, LaunchGood stub, key in Secrets), sort by % funded then nearest, radius widening 25→50→75→100 km then zakat.com referral empty state, 10-min refresh with per-board server cache, geocode unique city+postal_code combos for campaigns missing lat/lng (cached).
-- M3: TV readability at 5 m.
-- M4: QR redirect `/s/:boardId/:itemId` with scan logging, `/stats` page (never on screens).
+- M1 (done): setup page + both layouts on sample data.
+- M2 (done): QR → `/s/:boardId/:campaignId` logs the scan (repeat hits from one device, by IP+user-agent, within 10 s collapsed; insert is fire-and-forget) and 302s straight to the campaign with UTM tags. No page in between. Also "$X to go" money line, header, sort by % funded then nearest, `/stats`.
+- M3: screen polish for a real masjid TV test (queued: board QR codes at least 2x bigger, or 3 needs per page).
+- M4: masjid admin tools.
+- M5 (later): real data. CSV loader and LaunchGood API stub already exist but are inactive (sample data is used unless `data/campaigns.csv` exists or `CAMPAIGN_SOURCE` is set).
 
 ## Product rules
 
@@ -35,7 +37,9 @@ Turns any masjid TV into a display of verified local zakat needs from LaunchGood
 - 100% funded + active + verified = "Recently met": side panel only, removed from rotation.
 - Totals in the board's majority currency (labelled); each card shows its own currency. No exchange rates.
 - Board layout rotates pages of up to 4 every 20 s; single slide rotates every 12 s.
-- Screen footer: "Verified zakat-eligible needs on LaunchGood".
+- Screen footer: "Verified zakat-eligible needs on LaunchGood". Header: "Zakat needs near [masjid name]".
+- Scan counts never appear on screens; only on `/stats`.
+- QR redirect adds utm_source=masjid_screen&utm_medium=qr&utm_campaign=[boardId].
 
 ## Gotchas
 

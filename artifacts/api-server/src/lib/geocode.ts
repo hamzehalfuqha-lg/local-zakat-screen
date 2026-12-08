@@ -124,3 +124,75 @@ export async function geocodePostalCode(input: string): Promise<GeoPoint | null>
     throw err;
   }
 }
+
+/**
+ * Locates a campaign that has no lat/lng from its city + postal_code.
+ * Tries the postal code first, then the city name (Nominatim free text,
+ * limited to the country implied by the postal code). Cached per combination.
+ */
+export async function geocodeCampaignPlace(city: string, postalCode: string): Promise<GeoPoint | null> {
+  const code = normalisePostalCode(postalCode);
+  const key = `campaign:${code}|${city.trim().toLowerCase()}`;
+  const [hit] = await db.select().from(geocodeCacheTable).where(eq(geocodeCacheTable.query, key));
+  if (hit) return { lat: hit.lat, lng: hit.lng, placeName: hit.placeName };
+
+  let found = code ? await geocodePostalCode(code) : null;
+  if (!found && city.trim()) {
+    const country = US_ZIP.test(code) ? "us" : CA_FULL.test(code) || CA_FSA.test(code) ? "ca" : "ca,us";
+    const url = `${NOMINATIM}?${new URLSearchParams({ q: city.trim(), countrycodes: country, format: "json", limit: "1" })}`;
+    const res = await throttled(() =>
+      fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } }),
+    );
+    if (!res.ok) throw new Error(`Nominatim responded ${res.status}`);
+    const rows = (await res.json()) as Array<{ lat: string; lon: string; display_name: string }>;
+    if (rows[0]) found = { lat: Number(rows[0].lat), lng: Number(rows[0].lon), placeName: rows[0].display_name };
+  }
+  if (found) {
+    await db.insert(geocodeCacheTable).values({ query: key, ...found }).onConflictDoNothing();
+  }
+  return found;
+}
+
+const REGIONS: Record<string, string> = {
+  // Canada
+  alberta: "AB", "british columbia": "BC", manitoba: "MB", "new brunswick": "NB",
+  "newfoundland and labrador": "NL", "nova scotia": "NS", ontario: "ON",
+  "prince edward island": "PE", quebec: "QC", "québec": "QC", saskatchewan: "SK",
+  "northwest territories": "NT", nunavut: "NU", yukon: "YT",
+  // United States
+  alabama: "AL", alaska: "AK", arizona: "AZ", arkansas: "AR", california: "CA",
+  colorado: "CO", connecticut: "CT", delaware: "DE", "district of columbia": "DC",
+  florida: "FL", georgia: "GA", hawaii: "HI", idaho: "ID", illinois: "IL",
+  indiana: "IN", iowa: "IA", kansas: "KS", kentucky: "KY", louisiana: "LA",
+  maine: "ME", maryland: "MD", massachusetts: "MA", michigan: "MI", minnesota: "MN",
+  mississippi: "MS", missouri: "MO", montana: "MT", nebraska: "NE", nevada: "NV",
+  "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY",
+  "north carolina": "NC", "north dakota": "ND", ohio: "OH", oklahoma: "OK",
+  oregon: "OR", pennsylvania: "PA", "rhode island": "RI", "south carolina": "SC",
+  "south dakota": "SD", tennessee: "TN", texas: "TX", utah: "UT", vermont: "VT",
+  virginia: "VA", washington: "WA", "west virginia": "WV", wisconsin: "WI", wyoming: "WY",
+};
+
+/**
+ * Shortens a geocoder place name to "First part, PR CODE",
+ * e.g. "Downtown Toronto, ON M5V" or "Dearborn, MI 48126".
+ * Canadian codes show the first three characters (the area the lookup resolved to).
+ */
+export function shortPlaceName(placeName: string, postalCode: string): string {
+  const code = normalisePostalCode(postalCode);
+  const shortCode = CA_FULL.test(code) || CA_FSA.test(code) ? code.slice(0, 3) : code.slice(0, 5);
+  const parts = placeName.split(",").map((p) => p.trim()).filter(Boolean);
+  const isCode = (p: string) => normalisePostalCode(p) === code || p.toUpperCase() === shortCode;
+
+  let region = "";
+  for (const p of parts) {
+    const abbr = REGIONS[p.toLowerCase()];
+    if (abbr) { region = abbr; break; }
+    const m = /^([A-Z]{2})\s+\S+$/.exec(p); // Zippopotam style "ON M5V"
+    if (m && Object.values(REGIONS).includes(m[1]!)) { region = m[1]!; break; }
+  }
+  const first = parts.find((p) => !isCode(p) && !/^[A-Z]{2}\s+\S+$/.test(p) && !REGIONS[p.toLowerCase()]) ?? "";
+  const name = first.replace(/\s*\(.*\)\s*$/, "").trim();
+  const tail = [region, shortCode].filter(Boolean).join(" ");
+  return [name, tail].filter(Boolean).join(", ") || placeName;
+}

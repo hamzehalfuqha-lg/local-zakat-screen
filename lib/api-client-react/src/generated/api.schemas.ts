@@ -48,7 +48,7 @@ export interface Board {
   layout: BoardLayout;
   lat: number;
   lng: number;
-  /** Human-readable place the postal code resolved to */
+  /** Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V" */
   placeName: string;
   createdAt: string;
 }
@@ -88,8 +88,34 @@ export interface ScreenData {
   /** Needs at 100% funded (side panel only) */
   recentlyMet: Need[];
   totals: LocalTotals;
-  /** Radius actually used for this result */
+  /** Radius actually used for this result (widened 25/50/75/100 km when fewer than 3 needs) */
   radiusKm: number;
+  /** Radius set on the board */
+  requestedRadiusKm: number;
+  /** How often the screen should re-fetch */
+  refreshSeconds: number;
   generatedAt: string;
+}
+
+export type StatsBoardsItem = {
+  boardId: string;
+  masjidName: string;
+  scans: number;
+  /** @nullable */
+  lastScanAt: string | null;
+};
+
+export type StatsNeedsItem = {
+  boardId: string;
+  masjidName: string;
+  campaignId: string;
+  title: string;
+  scans: number;
+};
+
+export interface Stats {
+  totalScans: number;
+  boards: StatsBoardsItem[];
+  needs: StatsNeedsItem[];
 }
 

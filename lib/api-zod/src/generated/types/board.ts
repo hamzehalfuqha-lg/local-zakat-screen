@@ -15,7 +15,7 @@ export interface Board {
   layout: BoardLayout;
   lat: number;
   lng: number;
-  /** Human-readable place the postal code resolved to */
+  /** Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V" */
   placeName: string;
   createdAt: Date;
 }

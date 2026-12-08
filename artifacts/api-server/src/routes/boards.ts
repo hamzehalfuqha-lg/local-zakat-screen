@@ -11,7 +11,7 @@ import {
   GetBoardScreenResponse,
 } from "@workspace/api-zod";
 import { geocodePostalCode, normalisePostalCode } from "../lib/geocode";
-import { buildScreen } from "../lib/screen";
+import { buildScreen, presentBoard } from "../lib/screen";
 
 const router: IRouter = Router();
 
@@ -60,7 +60,7 @@ router.post("/boards", async (req, res) => {
     })
     .returning();
 
-  res.status(201).json(CreateBoardResponse.parse(board));
+  res.status(201).json(CreateBoardResponse.parse(presentBoard(board)));
 });
 
 router.get("/boards/:boardId", async (req, res) => {
@@ -70,7 +70,7 @@ router.get("/boards/:boardId", async (req, res) => {
     res.status(404).json({ error: "Board not found" });
     return;
   }
-  res.json(GetBoardResponse.parse(board));
+  res.json(GetBoardResponse.parse(presentBoard(board)));
 });
 
 router.get("/boards/:boardId/screen", async (req, res) => {

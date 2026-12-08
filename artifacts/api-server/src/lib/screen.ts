@@ -1,5 +1,6 @@
 import type { Board } from "@workspace/db";
-import { getEligibleCampaigns } from "./campaigns";
+import { getEligibleCampaigns, REFRESH_MS, type RawCampaign } from "./campaigns";
+import { shortPlaceName } from "./geocode";
 
 export interface Need {
   id: string;
@@ -14,6 +15,10 @@ export interface Need {
   distanceKm: number;
 }
 
+/** Widen the search through these radii until at least MIN_NEEDS open needs are found. */
+const WIDEN_STEPS_KM = [25, 50, 75, 100];
+const MIN_NEEDS = 3;
+
 function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
   const R = 6371;
   const toRad = (d: number) => (d * Math.PI) / 180;
@@ -25,16 +30,12 @@ function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): nu
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-/** Builds everything the TV screen needs for one board. */
-export async function buildScreen(board: Board) {
-  const campaigns = await getEligibleCampaigns();
-
-  const local: Need[] = [];
+/** All needs with coordinates, with their distance from the board. */
+function withDistance(board: Board, campaigns: RawCampaign[]): Need[] {
+  const out: Need[] = [];
   for (const c of campaigns) {
     if (c.lat == null || c.lng == null || c.goal <= 0) continue;
-    const distanceKm = haversineKm(board.lat, board.lng, c.lat, c.lng);
-    if (distanceKm > board.radiusKm) continue;
-    local.push({
+    out.push({
       id: c.id,
       title: c.title,
       url: c.url,
@@ -44,13 +45,32 @@ export async function buildScreen(board: Board) {
       raised: c.raised,
       currency: c.currency,
       percentFunded: Math.round((c.raised / c.goal) * 1000) / 10,
-      distanceKm: Math.round(distanceKm * 10) / 10,
+      distanceKm: Math.round(haversineKm(board.lat, board.lng, c.lat, c.lng) * 10) / 10,
     });
   }
-  local.sort((a, b) => a.distanceKm - b.distanceKm);
+  return out;
+}
 
-  const needs = local.filter((n) => n.percentFunded < 100);
-  const recentlyMet = local.filter((n) => n.percentFunded >= 100);
+/** Highest percent funded first, then nearest. */
+function byFundedThenNearest(a: Need, b: Need): number {
+  return b.percentFunded - a.percentFunded || a.distanceKm - b.distanceKm;
+}
+
+/** Builds everything the TV screen needs for one board. */
+function assemble(board: Board, campaigns: RawCampaign[]) {
+  const all = withDistance(board, campaigns);
+  const steps = [board.radiusKm, ...WIDEN_STEPS_KM.filter((r) => r > board.radiusKm)];
+
+  let radiusKm = steps[0]!;
+  let local: Need[] = [];
+  for (const r of steps) {
+    radiusKm = r;
+    local = all.filter((n) => n.distanceKm <= r);
+    if (local.filter((n) => n.percentFunded < 100).length >= MIN_NEEDS) break;
+  }
+
+  const needs = local.filter((n) => n.percentFunded < 100).sort(byFundedThenNearest);
+  const recentlyMet = local.filter((n) => n.percentFunded >= 100).sort((a, b) => a.distanceKm - b.distanceKm);
 
   // Totals in the board's majority currency only (no exchange rates).
   const counts = new Map<string, number>();
@@ -61,7 +81,7 @@ export async function buildScreen(board: Board) {
   const inCurrency = local.filter((n) => n.currency === currency);
 
   return {
-    board,
+    board: presentBoard(board),
     needs,
     recentlyMet,
     totals: {
@@ -71,7 +91,29 @@ export async function buildScreen(board: Board) {
       needCount: inCurrency.filter((n) => n.percentFunded < 100).length,
       metCount: inCurrency.filter((n) => n.percentFunded >= 100).length,
     },
-    radiusKm: board.radiusKm,
+    radiusKm,
+    requestedRadiusKm: board.radiusKm,
+    refreshSeconds: REFRESH_MS / 1000,
     generatedAt: new Date(),
   };
+}
+
+export type ScreenPayload = ReturnType<typeof assemble>;
+
+/** Board as shown to users: short place name. */
+export function presentBoard(board: Board): Board {
+  return { ...board, placeName: shortPlaceName(board.placeName, board.postalCode) };
+}
+
+// Per-board cache. An entry is reused for 10 minutes, and only while the
+// campaign list it was built from is still the current one.
+const boardCache = new Map<string, { at: number; campaigns: RawCampaign[]; payload: ScreenPayload }>();
+
+export async function buildScreen(board: Board): Promise<ScreenPayload> {
+  const campaigns = await getEligibleCampaigns();
+  const hit = boardCache.get(board.id);
+  if (hit && hit.campaigns === campaigns && Date.now() - hit.at < REFRESH_MS) return hit.payload;
+  const payload = assemble(board, campaigns);
+  boardCache.set(board.id, { at: Date.now(), campaigns, payload });
+  return payload;
 }

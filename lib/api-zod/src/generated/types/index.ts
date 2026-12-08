@@ -14,3 +14,6 @@ export * from './healthStatus';
 export * from './localTotals';
 export * from './need';
 export * from './screenData';
+export * from './stats';
+export * from './statsBoardsItem';
+export * from './statsNeedsItem';

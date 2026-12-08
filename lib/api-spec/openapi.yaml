@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: boards
     description: Masjid screen boards
+  - name: scans
+    description: QR scan stats
 paths:
   /healthz:
     get:
@@ -98,6 +100,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /stats:
+    get:
+      operationId: getStats
+      tags: [scans]
+      summary: Scan counts per board and per need
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
 components:
   schemas:
     HealthStatus:
@@ -154,7 +168,7 @@ components:
           type: number
         placeName:
           type: string
-          description: Human-readable place the postal code resolved to
+          description: Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"
         createdAt:
           type: string
           format: date-time
@@ -205,7 +219,7 @@ components:
           description: Needs at 100% in the totals currency
     ScreenData:
       type: object
-      required: [board, needs, recentlyMet, totals, radiusKm, generatedAt]
+      required: [board, needs, recentlyMet, totals, radiusKm, requestedRadiusKm, refreshSeconds, generatedAt]
       properties:
         board:
           $ref: "#/components/schemas/Board"
@@ -223,7 +237,50 @@ components:
           $ref: "#/components/schemas/LocalTotals"
         radiusKm:
           type: integer
-          description: Radius actually used for this result
+          description: Radius actually used for this result (widened 25/50/75/100 km when fewer than 3 needs)
+        requestedRadiusKm:
+          type: integer
+          description: Radius set on the board
+        refreshSeconds:
+          type: integer
+          description: How often the screen should re-fetch
         generatedAt:
           type: string
           format: date-time
+    Stats:
+      type: object
+      required: [totalScans, boards, needs]
+      properties:
+        totalScans:
+          type: integer
+        boards:
+          type: array
+          items:
+            type: object
+            required: [boardId, masjidName, scans, lastScanAt]
+            properties:
+              boardId:
+                type: string
+              masjidName:
+                type: string
+              scans:
+                type: integer
+              lastScanAt:
+                type: [string, "null"]
+                format: date-time
+        needs:
+          type: array
+          items:
+            type: object
+            required: [boardId, masjidName, campaignId, title, scans]
+            properties:
+              boardId:
+                type: string
+              masjidName:
+                type: string
+              campaignId:
+                type: string
+              title:
+                type: string
+              scans:
+                type: integer

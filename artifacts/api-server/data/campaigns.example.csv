@@ -1,0 +1,6 @@
+id,title,url,city,postal_code,lat,lng,goal,raised,currency,status,zakat_verified
+csv-01,"Rent support for a family of four",https://www.launchgood.com/?sample=csv-01,Scarborough,M1K 1A1,43.7287,-79.2645,4000,2600,CAD,active,true
+csv-02,"Groceries for a senior, living alone",https://www.launchgood.com/?sample=csv-02,Thorncliffe Park,M4H 1J3,,,1500,1200,CAD,active,true
+csv-03,"Heating bills for a widow",https://www.launchgood.com/?sample=csv-03,Thorncliffe Park,M4H 1J3,,,1800,400,CAD,active,true
+csv-04,"Medical bills after an injury",https://www.launchgood.com/?sample=csv-04,Dearborn,48126,,,3000,900,USD,active,true
+csv-05,"Not verified yet (should be hidden)",https://www.launchgood.com/?sample=csv-05,Scarborough,M1K 1A1,43.7287,-79.2645,1000,100,CAD,active,false

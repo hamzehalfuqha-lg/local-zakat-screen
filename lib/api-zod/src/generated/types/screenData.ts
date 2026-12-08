@@ -16,7 +16,11 @@ export interface ScreenData {
   /** Needs at 100% funded (side panel only) */
   recentlyMet: Need[];
   totals: LocalTotals;
-  /** Radius actually used for this result */
+  /** Radius actually used for this result (widened 25/50/75/100 km when fewer than 3 needs) */
   radiusKm: number;
+  /** Radius set on the board */
+  requestedRadiusKm: number;
+  /** How often the screen should re-fetch */
+  refreshSeconds: number;
   generatedAt: Date;
 }

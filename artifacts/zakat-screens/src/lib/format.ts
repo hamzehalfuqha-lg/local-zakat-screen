@@ -17,3 +17,12 @@ export function km(d: number): string {
 export function screenUrl(id: string): string {
   return window.location.origin + import.meta.env.BASE_URL + "b/" + id;
 }
+
+/** QR target: logs the scan and redirects to the campaign. Uses whatever domain the screen is served from. */
+export function scanUrl(boardId: string, campaignId: string): string {
+  return window.location.origin + import.meta.env.BASE_URL + "s/" + encodeURIComponent(boardId) + "/" + encodeURIComponent(campaignId);
+}
+
+export function remaining(goal: number, raised: number): number {
+  return Math.max(0, goal - raised);
+}

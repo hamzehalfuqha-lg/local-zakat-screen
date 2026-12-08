@@ -1,4 +1,4 @@
-import { pgTable, text, integer, doublePrecision, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, doublePrecision, timestamp, serial } from "drizzle-orm/pg-core";
 
 export const boardsTable = pgTable("boards", {
   id: text("id").primaryKey(),
@@ -25,3 +25,13 @@ export const geocodeCacheTable = pgTable("geocode_cache", {
 });
 
 export type GeocodeCacheRow = typeof geocodeCacheTable.$inferSelect;
+
+/** One row per QR scan (repeat hits from the same device within 10 s are collapsed before insert). */
+export const scansTable = pgTable("scans", {
+  id: serial("id").primaryKey(),
+  boardId: text("board_id").notNull(),
+  campaignId: text("campaign_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Scan = typeof scansTable.$inferSelect;
