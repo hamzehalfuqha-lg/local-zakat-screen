@@ -25,11 +25,27 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminDashboard,
+  AdminLink,
+  ApprovalInput,
   Board,
+  BoardCreated,
   BoardInput,
+  BoardSettings,
+  Community,
   ErrorResponse,
+  FollowCreated,
+  FollowInput,
   HealthStatus,
+  HeartbeatResult,
+  NeedPage,
+  OpsBoard,
+  Outbox,
+  RemoveFollowInput,
+  ScanInput,
   ScreenData,
+  SimulateMetInput,
+  SimulateMetResult,
   Stats
 } from './api.schemas';
 
@@ -203,11 +219,11 @@ export const getCreateBoardUrl = () => {
 }
 
 /**
- * @summary Create a board (geocodes the postal code once)
+ * @summary Create a board (geocodes the postal code once). Returns the private admin token once.
  */
-export const createBoard = async (boardInput: BoardInput, options?: Parameters<typeof customFetch>[1]): Promise<Board> => {
+export const createBoard = async (boardInput: BoardInput, options?: Parameters<typeof customFetch>[1]): Promise<BoardCreated> => {
 
-  return customFetch<Board>(getCreateBoardUrl(),
+  return customFetch<BoardCreated>(getCreateBoardUrl(),
   {
     ...options,
     method: 'POST',
@@ -254,7 +270,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateBoardMutationError = ErrorType<ErrorResponse>
     export type CreateBoardMutationVariables = {data: BodyType<BoardInput>}
 
-    /** @summary Create a board (geocodes the postal code once) */
+    /** @summary Create a board (geocodes the postal code once). Returns the private admin token once. */
 export const useCreateBoard = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBoard>>, TError,CreateBoardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -355,6 +371,107 @@ export function useGetBoard<TData = Awaited<ReturnType<typeof getBoard>>, TError
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetBoardQueryOptions(boardId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetBoardByCodeUrl = (code: string,) => {
+
+
+
+
+  return `/api/boards/by-code/${code}`
+}
+
+/**
+ * @summary Look up a board by its short TV code (case-insensitive)
+ */
+export const getBoardByCode = async (code: string, options?: Parameters<typeof customFetch>[1]): Promise<Board> => {
+
+  return customFetch<Board>(getGetBoardByCodeUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBoardByCodeQueryKey = (code: string,) => {
+    return [
+    `/api/boards/by-code/${code}`
+    ] as const;
+    }
+
+
+export const getGetBoardByCodeQueryOptions = <TData = Awaited<ReturnType<typeof getBoardByCode>>, TError = ErrorType<ErrorResponse>>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardByCode>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBoardByCodeQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBoardByCode>>> = ({ signal }) => getBoardByCode(code, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBoardByCode>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBoardByCodeQueryResult = NonNullable<Awaited<ReturnType<typeof getBoardByCode>>>
+export type GetBoardByCodeQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary Look up a board by its short TV code (case-insensitive) */
+export function useGetBoardByCode<TData = Awaited<ReturnType<typeof getBoardByCode>>, TError = ErrorType<ErrorResponse>>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardByCode>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardByCode>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardByCode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Look up a board by its short TV code (case-insensitive) */
+export function useGetBoardByCode<TData = Awaited<ReturnType<typeof getBoardByCode>>, TError = ErrorType<ErrorResponse>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardByCode>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardByCode>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardByCode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Look up a board by its short TV code (case-insensitive) */
+export function useGetBoardByCode<TData = Awaited<ReturnType<typeof getBoardByCode>>, TError = ErrorType<ErrorResponse>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardByCode>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Look up a board by its short TV code (case-insensitive) */
+export function useGetBoardByCode<TData = Awaited<ReturnType<typeof getBoardByCode>>, TError = ErrorType<ErrorResponse>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardByCode>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBoardByCodeQueryOptions(code,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -468,16 +585,1107 @@ export function useGetBoardScreen<TData = Awaited<ReturnType<typeof getBoardScre
 
 
 
+export const getSendHeartbeatUrl = (boardId: string,) => {
+
+
+
+
+  return `/api/boards/${boardId}/heartbeat`
+}
+
+/**
+ * @summary The TV reports it is on (every 5 minutes)
+ */
+export const sendHeartbeat = async (boardId: string, options?: Parameters<typeof customFetch>[1]): Promise<HeartbeatResult> => {
+
+  return customFetch<HeartbeatResult>(getSendHeartbeatUrl(boardId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSendHeartbeatMutationKey = () => ['sendHeartbeat'] as const;
+
+export const getSendHeartbeatMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendHeartbeat>>, TError,SendHeartbeatMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendHeartbeat>>, TError,SendHeartbeatMutationVariables, TContext> => {
+
+const mutationKey = getSendHeartbeatMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendHeartbeat>>, SendHeartbeatMutationVariables> = (props) => {
+          const {boardId} = props ?? {};
+
+          return  sendHeartbeat(boardId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendHeartbeatMutationResult = NonNullable<Awaited<ReturnType<typeof sendHeartbeat>>>
+
+    export type SendHeartbeatMutationError = ErrorType<unknown>
+    export type SendHeartbeatMutationVariables = {boardId: string}
+
+    /** @summary The TV reports it is on (every 5 minutes) */
+export const useSendHeartbeat = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendHeartbeat>>, TError,SendHeartbeatMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendHeartbeat>>,
+        TError,
+        SendHeartbeatMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendHeartbeatMutationOptions(options), queryClient);
+    }
+
+export const getGetAdminDashboardUrl = (token: string,) => {
+
+
+
+
+  return `/api/admin/${token}`
+}
+
+/**
+ * @summary Masjid dashboard for the private admin link
+ */
+export const getAdminDashboard = async (token: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminDashboard> => {
+
+  return customFetch<AdminDashboard>(getGetAdminDashboardUrl(token),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminDashboardQueryKey = (token: string,) => {
+    return [
+    `/api/admin/${token}`
+    ] as const;
+    }
+
+
+export const getGetAdminDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorType<ErrorResponse>>(token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminDashboardQueryKey(token);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminDashboard>>> = ({ signal }) => getAdminDashboard(token, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminDashboard>>>
+export type GetAdminDashboardQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary Masjid dashboard for the private admin link */
+export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorType<ErrorResponse>>(
+ token: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminDashboard>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminDashboard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Masjid dashboard for the private admin link */
+export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorType<ErrorResponse>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminDashboard>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminDashboard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Masjid dashboard for the private admin link */
+export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorType<ErrorResponse>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Masjid dashboard for the private admin link */
+export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorType<ErrorResponse>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminDashboardQueryOptions(token,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateBoardSettingsUrl = (token: string,) => {
+
+
+
+
+  return `/api/admin/${token}`
+}
+
+/**
+ * @summary Update board settings (reaches the TV on its next refresh)
+ */
+export const updateBoardSettings = async (token: string,
+    boardSettings: BoardSettings, options?: Parameters<typeof customFetch>[1]): Promise<Board> => {
+
+  return customFetch<Board>(getUpdateBoardSettingsUrl(token),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(boardSettings)
+  }
+);}
+
+
+
+
+
+export const getUpdateBoardSettingsMutationKey = () => ['updateBoardSettings'] as const;
+
+export const getUpdateBoardSettingsMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateBoardSettings>>, TError,UpdateBoardSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateBoardSettings>>, TError,UpdateBoardSettingsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateBoardSettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateBoardSettings>>, UpdateBoardSettingsMutationVariables> = (props) => {
+          const {token,data} = props ?? {};
+
+          return  updateBoardSettings(token,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateBoardSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateBoardSettings>>>
+    export type UpdateBoardSettingsMutationBody = BodyType<BoardSettings>
+    export type UpdateBoardSettingsMutationError = ErrorType<ErrorResponse>
+    export type UpdateBoardSettingsMutationVariables = {token: string;data: BodyType<BoardSettings>}
+
+    /** @summary Update board settings (reaches the TV on its next refresh) */
+export const useUpdateBoardSettings = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateBoardSettings>>, TError,UpdateBoardSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateBoardSettings>>,
+        TError,
+        UpdateBoardSettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateBoardSettingsMutationOptions(options), queryClient);
+    }
+
+export const getListOpsBoardsUrl = () => {
+
+
+
+
+  return `/api/ops/boards`
+}
+
+/**
+ * @summary All boards, for approval (ops password required)
+ */
+export const listOpsBoards = async ( options?: Parameters<typeof customFetch>[1]): Promise<OpsBoard[]> => {
+
+  return customFetch<OpsBoard[]>(getListOpsBoardsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOpsBoardsQueryKey = () => {
+    return [
+    `/api/ops/boards`
+    ] as const;
+    }
+
+
+export const getListOpsBoardsQueryOptions = <TData = Awaited<ReturnType<typeof listOpsBoards>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpsBoards>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOpsBoardsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOpsBoards>>> = ({ signal }) => listOpsBoards({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOpsBoards>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListOpsBoardsQueryResult = NonNullable<Awaited<ReturnType<typeof listOpsBoards>>>
+export type ListOpsBoardsQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary All boards, for approval (ops password required) */
+export function useListOpsBoards<TData = Awaited<ReturnType<typeof listOpsBoards>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpsBoards>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOpsBoards>>,
+          TError,
+          Awaited<ReturnType<typeof listOpsBoards>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary All boards, for approval (ops password required) */
+export function useListOpsBoards<TData = Awaited<ReturnType<typeof listOpsBoards>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpsBoards>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOpsBoards>>,
+          TError,
+          Awaited<ReturnType<typeof listOpsBoards>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary All boards, for approval (ops password required) */
+export function useListOpsBoards<TData = Awaited<ReturnType<typeof listOpsBoards>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpsBoards>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary All boards, for approval (ops password required) */
+export function useListOpsBoards<TData = Awaited<ReturnType<typeof listOpsBoards>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpsBoards>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListOpsBoardsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetBoardApprovalUrl = (boardId: string,) => {
+
+
+
+
+  return `/api/ops/boards/${boardId}`
+}
+
+/**
+ * @summary Approve or unlist a board (ops password required)
+ */
+export const setBoardApproval = async (boardId: string,
+    approvalInput: ApprovalInput, options?: Parameters<typeof customFetch>[1]): Promise<OpsBoard> => {
+
+  return customFetch<OpsBoard>(getSetBoardApprovalUrl(boardId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(approvalInput)
+  }
+);}
+
+
+
+
+
+export const getSetBoardApprovalMutationKey = () => ['setBoardApproval'] as const;
+
+export const getSetBoardApprovalMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setBoardApproval>>, TError,SetBoardApprovalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setBoardApproval>>, TError,SetBoardApprovalMutationVariables, TContext> => {
+
+const mutationKey = getSetBoardApprovalMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setBoardApproval>>, SetBoardApprovalMutationVariables> = (props) => {
+          const {boardId,data} = props ?? {};
+
+          return  setBoardApproval(boardId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetBoardApprovalMutationResult = NonNullable<Awaited<ReturnType<typeof setBoardApproval>>>
+    export type SetBoardApprovalMutationBody = BodyType<ApprovalInput>
+    export type SetBoardApprovalMutationError = ErrorType<ErrorResponse>
+    export type SetBoardApprovalMutationVariables = {boardId: string;data: BodyType<ApprovalInput>}
+
+    /** @summary Approve or unlist a board (ops password required) */
+export const useSetBoardApproval = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setBoardApproval>>, TError,SetBoardApprovalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setBoardApproval>>,
+        TError,
+        SetBoardApprovalMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetBoardApprovalMutationOptions(options), queryClient);
+    }
+
+export const getResetAdminLinkUrl = (boardId: string,) => {
+
+
+
+
+  return `/api/ops/boards/${boardId}/admin-link`
+}
+
+/**
+ * @summary Issue a new private admin link for a board (old link stops working)
+ */
+export const resetAdminLink = async (boardId: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminLink> => {
+
+  return customFetch<AdminLink>(getResetAdminLinkUrl(boardId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getResetAdminLinkMutationKey = () => ['resetAdminLink'] as const;
+
+export const getResetAdminLinkMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetAdminLink>>, TError,ResetAdminLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetAdminLink>>, TError,ResetAdminLinkMutationVariables, TContext> => {
+
+const mutationKey = getResetAdminLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetAdminLink>>, ResetAdminLinkMutationVariables> = (props) => {
+          const {boardId} = props ?? {};
+
+          return  resetAdminLink(boardId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetAdminLinkMutationResult = NonNullable<Awaited<ReturnType<typeof resetAdminLink>>>
+
+    export type ResetAdminLinkMutationError = ErrorType<ErrorResponse>
+    export type ResetAdminLinkMutationVariables = {boardId: string}
+
+    /** @summary Issue a new private admin link for a board (old link stops working) */
+export const useResetAdminLink = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetAdminLink>>, TError,ResetAdminLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resetAdminLink>>,
+        TError,
+        ResetAdminLinkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResetAdminLinkMutationOptions(options), queryClient);
+    }
+
+export const getGetNeedPageUrl = (boardId: string,
+    campaignId: string,) => {
+
+
+
+
+  return `/api/boards/${boardId}/needs/${campaignId}`
+}
+
+/**
+ * @summary One need, for the phone page a QR code opens
+ */
+export const getNeedPage = async (boardId: string,
+    campaignId: string, options?: Parameters<typeof customFetch>[1]): Promise<NeedPage> => {
+
+  return customFetch<NeedPage>(getGetNeedPageUrl(boardId,campaignId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNeedPageQueryKey = (boardId: string,
+    campaignId: string,) => {
+    return [
+    `/api/boards/${boardId}/needs/${campaignId}`
+    ] as const;
+    }
+
+
+export const getGetNeedPageQueryOptions = <TData = Awaited<ReturnType<typeof getNeedPage>>, TError = ErrorType<ErrorResponse>>(boardId: string,
+    campaignId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNeedPage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNeedPageQueryKey(boardId,campaignId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNeedPage>>> = ({ signal }) => getNeedPage(boardId,campaignId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: boardId !== null && boardId !== undefined && campaignId !== null && campaignId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNeedPage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetNeedPageQueryResult = NonNullable<Awaited<ReturnType<typeof getNeedPage>>>
+export type GetNeedPageQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary One need, for the phone page a QR code opens */
+export function useGetNeedPage<TData = Awaited<ReturnType<typeof getNeedPage>>, TError = ErrorType<ErrorResponse>>(
+ boardId: string,
+    campaignId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNeedPage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNeedPage>>,
+          TError,
+          Awaited<ReturnType<typeof getNeedPage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary One need, for the phone page a QR code opens */
+export function useGetNeedPage<TData = Awaited<ReturnType<typeof getNeedPage>>, TError = ErrorType<ErrorResponse>>(
+ boardId: string,
+    campaignId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNeedPage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNeedPage>>,
+          TError,
+          Awaited<ReturnType<typeof getNeedPage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary One need, for the phone page a QR code opens */
+export function useGetNeedPage<TData = Awaited<ReturnType<typeof getNeedPage>>, TError = ErrorType<ErrorResponse>>(
+ boardId: string,
+    campaignId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNeedPage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary One need, for the phone page a QR code opens */
+export function useGetNeedPage<TData = Awaited<ReturnType<typeof getNeedPage>>, TError = ErrorType<ErrorResponse>>(
+ boardId: string,
+    campaignId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNeedPage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetNeedPageQueryOptions(boardId,campaignId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getLogScanUrl = () => {
+
+
+
+
+  return `/api/scans`
+}
+
+/**
+ * @summary Record a QR scan (the phone page calls this once when it opens)
+ */
+export const logScan = async (scanInput: ScanInput, options?: Parameters<typeof customFetch>[1]): Promise<HeartbeatResult> => {
+
+  return customFetch<HeartbeatResult>(getLogScanUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(scanInput)
+  }
+);}
+
+
+
+
+
+export const getLogScanMutationKey = () => ['logScan'] as const;
+
+export const getLogScanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logScan>>, TError,LogScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof logScan>>, TError,LogScanMutationVariables, TContext> => {
+
+const mutationKey = getLogScanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof logScan>>, LogScanMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  logScan(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LogScanMutationResult = NonNullable<Awaited<ReturnType<typeof logScan>>>
+    export type LogScanMutationBody = BodyType<ScanInput>
+    export type LogScanMutationError = ErrorType<unknown>
+    export type LogScanMutationVariables = {data: BodyType<ScanInput>}
+
+    /** @summary Record a QR scan (the phone page calls this once when it opens) */
+export const useLogScan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logScan>>, TError,LogScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof logScan>>,
+        TError,
+        LogScanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLogScanMutationOptions(options), queryClient);
+    }
+
+export const getFollowNeedUrl = () => {
+
+
+
+
+  return `/api/follows`
+}
+
+/**
+ * @summary Ask for one message when this need is met
+ */
+export const followNeed = async (followInput: FollowInput, options?: Parameters<typeof customFetch>[1]): Promise<FollowCreated> => {
+
+  return customFetch<FollowCreated>(getFollowNeedUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(followInput)
+  }
+);}
+
+
+
+
+
+export const getFollowNeedMutationKey = () => ['followNeed'] as const;
+
+export const getFollowNeedMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof followNeed>>, TError,FollowNeedMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof followNeed>>, TError,FollowNeedMutationVariables, TContext> => {
+
+const mutationKey = getFollowNeedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof followNeed>>, FollowNeedMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  followNeed(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FollowNeedMutationResult = NonNullable<Awaited<ReturnType<typeof followNeed>>>
+    export type FollowNeedMutationBody = BodyType<FollowInput>
+    export type FollowNeedMutationError = ErrorType<ErrorResponse>
+    export type FollowNeedMutationVariables = {data: BodyType<FollowInput>}
+
+    /** @summary Ask for one message when this need is met */
+export const useFollowNeed = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof followNeed>>, TError,FollowNeedMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof followNeed>>,
+        TError,
+        FollowNeedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFollowNeedMutationOptions(options), queryClient);
+    }
+
+export const getRemoveFollowUrl = () => {
+
+
+
+
+  return `/api/follows/remove`
+}
+
+/**
+ * @summary Remove a number (from the link in the confirmation or message)
+ */
+export const removeFollow = async (removeFollowInput: RemoveFollowInput, options?: Parameters<typeof customFetch>[1]): Promise<HeartbeatResult> => {
+
+  return customFetch<HeartbeatResult>(getRemoveFollowUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(removeFollowInput)
+  }
+);}
+
+
+
+
+
+export const getRemoveFollowMutationKey = () => ['removeFollow'] as const;
+
+export const getRemoveFollowMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeFollow>>, TError,RemoveFollowMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeFollow>>, TError,RemoveFollowMutationVariables, TContext> => {
+
+const mutationKey = getRemoveFollowMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeFollow>>, RemoveFollowMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  removeFollow(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveFollowMutationResult = NonNullable<Awaited<ReturnType<typeof removeFollow>>>
+    export type RemoveFollowMutationBody = BodyType<RemoveFollowInput>
+    export type RemoveFollowMutationError = ErrorType<ErrorResponse>
+    export type RemoveFollowMutationVariables = {data: BodyType<RemoveFollowInput>}
+
+    /** @summary Remove a number (from the link in the confirmation or message) */
+export const useRemoveFollow = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeFollow>>, TError,RemoveFollowMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeFollow>>,
+        TError,
+        RemoveFollowMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveFollowMutationOptions(options), queryClient);
+    }
+
+export const getGetOutboxUrl = () => {
+
+
+
+
+  return `/api/ops/outbox`
+}
+
+/**
+ * @summary Need-met messages waiting to be sent, and followed needs (numbers never included)
+ */
+export const getOutbox = async ( options?: Parameters<typeof customFetch>[1]): Promise<Outbox> => {
+
+  return customFetch<Outbox>(getGetOutboxUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOutboxQueryKey = () => {
+    return [
+    `/api/ops/outbox`
+    ] as const;
+    }
+
+
+export const getGetOutboxQueryOptions = <TData = Awaited<ReturnType<typeof getOutbox>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOutbox>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOutboxQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOutbox>>> = ({ signal }) => getOutbox({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOutbox>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOutboxQueryResult = NonNullable<Awaited<ReturnType<typeof getOutbox>>>
+export type GetOutboxQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary Need-met messages waiting to be sent, and followed needs (numbers never included) */
+export function useGetOutbox<TData = Awaited<ReturnType<typeof getOutbox>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOutbox>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOutbox>>,
+          TError,
+          Awaited<ReturnType<typeof getOutbox>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Need-met messages waiting to be sent, and followed needs (numbers never included) */
+export function useGetOutbox<TData = Awaited<ReturnType<typeof getOutbox>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOutbox>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOutbox>>,
+          TError,
+          Awaited<ReturnType<typeof getOutbox>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Need-met messages waiting to be sent, and followed needs (numbers never included) */
+export function useGetOutbox<TData = Awaited<ReturnType<typeof getOutbox>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOutbox>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Need-met messages waiting to be sent, and followed needs (numbers never included) */
+export function useGetOutbox<TData = Awaited<ReturnType<typeof getOutbox>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOutbox>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOutboxQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSimulateNeedMetUrl = () => {
+
+
+
+
+  return `/api/ops/follows/simulate-met`
+}
+
+/**
+ * @summary Demo only. Create the need-met messages for a followed need as if it had reached 100%.
+ */
+export const simulateNeedMet = async (simulateMetInput: SimulateMetInput, options?: Parameters<typeof customFetch>[1]): Promise<SimulateMetResult> => {
+
+  return customFetch<SimulateMetResult>(getSimulateNeedMetUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(simulateMetInput)
+  }
+);}
+
+
+
+
+
+export const getSimulateNeedMetMutationKey = () => ['simulateNeedMet'] as const;
+
+export const getSimulateNeedMetMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateNeedMet>>, TError,SimulateNeedMetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof simulateNeedMet>>, TError,SimulateNeedMetMutationVariables, TContext> => {
+
+const mutationKey = getSimulateNeedMetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof simulateNeedMet>>, SimulateNeedMetMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  simulateNeedMet(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SimulateNeedMetMutationResult = NonNullable<Awaited<ReturnType<typeof simulateNeedMet>>>
+    export type SimulateNeedMetMutationBody = BodyType<SimulateMetInput>
+    export type SimulateNeedMetMutationError = ErrorType<ErrorResponse>
+    export type SimulateNeedMetMutationVariables = {data: BodyType<SimulateMetInput>}
+
+    /** @summary Demo only. Create the need-met messages for a followed need as if it had reached 100%. */
+export const useSimulateNeedMet = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateNeedMet>>, TError,SimulateNeedMetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof simulateNeedMet>>,
+        TError,
+        SimulateNeedMetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSimulateNeedMetMutationOptions(options), queryClient);
+    }
+
+export const getGetCommunityUrl = (area: string,) => {
+
+
+
+
+  return `/api/community/${area}`
+}
+
+/**
+ * @summary Public community view for an area (approved masjids only, no locations of people in need)
+ */
+export const getCommunity = async (area: string, options?: Parameters<typeof customFetch>[1]): Promise<Community> => {
+
+  return customFetch<Community>(getGetCommunityUrl(area),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommunityQueryKey = (area: string,) => {
+    return [
+    `/api/community/${area}`
+    ] as const;
+    }
+
+
+export const getGetCommunityQueryOptions = <TData = Awaited<ReturnType<typeof getCommunity>>, TError = ErrorType<ErrorResponse>>(area: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommunityQueryKey(area);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommunity>>> = ({ signal }) => getCommunity(area, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: area !== null && area !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommunity>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCommunityQueryResult = NonNullable<Awaited<ReturnType<typeof getCommunity>>>
+export type GetCommunityQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary Public community view for an area (approved masjids only, no locations of people in need) */
+export function useGetCommunity<TData = Awaited<ReturnType<typeof getCommunity>>, TError = ErrorType<ErrorResponse>>(
+ area: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunity>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunity>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Public community view for an area (approved masjids only, no locations of people in need) */
+export function useGetCommunity<TData = Awaited<ReturnType<typeof getCommunity>>, TError = ErrorType<ErrorResponse>>(
+ area: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunity>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunity>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Public community view for an area (approved masjids only, no locations of people in need) */
+export function useGetCommunity<TData = Awaited<ReturnType<typeof getCommunity>>, TError = ErrorType<ErrorResponse>>(
+ area: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Public community view for an area (approved masjids only, no locations of people in need) */
+export function useGetCommunity<TData = Awaited<ReturnType<typeof getCommunity>>, TError = ErrorType<ErrorResponse>>(
+ area: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCommunityQueryOptions(area,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getGetStatsUrl = () => {
 
 
 
 
-  return `/api/stats`
+  return `/api/ops/stats`
 }
 
 /**
- * @summary Scan counts per board and per need
+ * @summary Scan counts per board and per need (ops password required)
  */
 export const getStats = async ( options?: Parameters<typeof customFetch>[1]): Promise<Stats> => {
 
@@ -496,7 +1704,7 @@ export const getStats = async ( options?: Parameters<typeof customFetch>[1]): Pr
 
 export const getGetStatsQueryKey = () => {
     return [
-    `/api/stats`
+    `/api/ops/stats`
     ] as const;
     }
 
@@ -523,7 +1731,7 @@ export type GetStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getStats
 export type GetStatsQueryError = ErrorType<unknown>
 
 
-/** @summary Scan counts per board and per need */
+/** @summary Scan counts per board and per need (ops password required) */
 export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -534,7 +1742,7 @@ export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Scan counts per board and per need */
+/** @summary Scan counts per board and per need (ops password required) */
 export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -545,12 +1753,12 @@ export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Scan counts per board and per need */
+/** @summary Scan counts per board and per need (ops password required) */
 export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Scan counts per board and per need */
+/** @summary Scan counts per board and per need (ops password required) */
 export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient

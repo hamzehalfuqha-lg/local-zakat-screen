@@ -10,6 +10,9 @@
   "include": ["src"],
   "references": [
     {
+      "path": "../../lib/content"
+    },
+    {
       "path": "../../lib/db"
     },
     {

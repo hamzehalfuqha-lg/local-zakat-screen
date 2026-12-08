@@ -17,7 +17,8 @@ app.use(
         return {
           id: req.id,
           method: req.method,
-          url: req.url?.split("?")[0],
+          // Never log private admin link tokens.
+          url: req.url?.split("?")[0]?.replace(/\/admin\/[^/]+/, "/admin/[redacted]"),
         };
       },
       res(res) {

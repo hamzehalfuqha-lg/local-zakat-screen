@@ -17,5 +17,10 @@ export interface Board {
   lng: number;
   /** Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V" */
   placeName: string;
+  /** Short code for /m/:code, easy to type on a TV remote */
+  shortCode: string;
+  paused: boolean;
+  /** Unlisted until approved on /ops */
+  approved: boolean;
   createdAt: Date;
 }

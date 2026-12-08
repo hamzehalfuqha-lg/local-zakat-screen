@@ -1,19 +1,34 @@
 import { Router, type IRouter } from "express";
+import { SETUP } from "@workspace/content";
 import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { db, boardsTable } from "@workspace/db";
 import {
   CreateBoardBody,
   CreateBoardResponse,
+  SendHeartbeatParams,
+  SendHeartbeatResponse,
   GetBoardParams,
   GetBoardResponse,
   GetBoardScreenParams,
+  GetBoardByCodeParams,
+  GetBoardByCodeResponse,
   GetBoardScreenResponse,
 } from "@workspace/api-zod";
 import { geocodePostalCode, normalisePostalCode } from "../lib/geocode";
 import { buildScreen, presentBoard } from "../lib/screen";
+import { ensureShortCode, newShortCode } from "../lib/shortcode";
+import { checkMasjidName, clientIp, createLimiter, hashToken, newAdminToken } from "../lib/security";
+import { seedDemoScans } from "../lib/demo-scans";
+import { logger } from "../lib/logger";
+import { sql } from "drizzle-orm";
 
 const router: IRouter = Router();
+
+// At most 10 new boards per hour from one IP address.
+const createLimit = createLimiter(10, 60 * 60 * 1000);
+// Heartbeats: one TV sends 1 per 5 minutes; allow plenty of headroom for several TVs on one network.
+const heartbeatLimit = createLimiter(120, 60 * 60 * 1000);
 
 // URL-safe, unambiguous board IDs (no 0/O/1/l).
 const ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
@@ -29,6 +44,15 @@ router.post("/boards", async (req, res) => {
     return;
   }
   const input = parsed.data;
+  const nameError = checkMasjidName(input.masjidName);
+  if (nameError) {
+    res.status(422).json({ error: nameError });
+    return;
+  }
+  if (!createLimit.take(clientIp(req))) {
+    res.status(429).json({ error: "Too many screens created from this network. Please try again in an hour." });
+    return;
+  }
   const postalCode = normalisePostalCode(input.postalCode);
 
   let point;
@@ -41,15 +65,17 @@ router.post("/boards", async (req, res) => {
   }
   if (!point) {
     res.status(422).json({
-      error: `We couldn't find "${postalCode}". Enter a Canadian postal code (e.g. M5V 2T6) or a US ZIP code (e.g. 48126).`,
+      error: SETUP.postcodeError,
     });
     return;
   }
 
+  const adminToken = newAdminToken();
   const [board] = await db
     .insert(boardsTable)
     .values({
       id: newBoardId(),
+      adminTokenHash: hashToken(adminToken),
       masjidName: input.masjidName.trim(),
       postalCode,
       radiusKm: input.radiusKm,
@@ -57,10 +83,26 @@ router.post("/boards", async (req, res) => {
       lat: point.lat,
       lng: point.lng,
       placeName: point.placeName,
+      shortCode: await newShortCode(input.masjidName.trim()),
     })
     .returning();
 
-  res.status(201).json(CreateBoardResponse.parse(presentBoard(board)));
+  // The admin token is returned exactly once; only its hash is stored.
+  res.status(201).json(CreateBoardResponse.parse({ board: presentBoard(board!), adminToken }));
+  seedDemoScans(board!).catch((err) => logger.error({ err }, "Demo scan seeding failed"));
+});
+
+router.get("/boards/by-code/:code", async (req, res) => {
+  const { code } = GetBoardByCodeParams.parse(req.params);
+  const [board] = await db
+    .select()
+    .from(boardsTable)
+    .where(sql`upper(${boardsTable.shortCode}) = ${code.trim().toUpperCase()}`);
+  if (!board) {
+    res.status(404).json({ error: "No screen with that code" });
+    return;
+  }
+  res.json(GetBoardByCodeResponse.parse(presentBoard(board)));
 });
 
 router.get("/boards/:boardId", async (req, res) => {
@@ -70,7 +112,7 @@ router.get("/boards/:boardId", async (req, res) => {
     res.status(404).json({ error: "Board not found" });
     return;
   }
-  res.json(GetBoardResponse.parse(presentBoard(board)));
+  res.json(GetBoardResponse.parse(presentBoard(await ensureShortCode(board))));
 });
 
 router.get("/boards/:boardId/screen", async (req, res) => {
@@ -80,7 +122,17 @@ router.get("/boards/:boardId/screen", async (req, res) => {
     res.status(404).json({ error: "Board not found" });
     return;
   }
-  res.json(GetBoardScreenResponse.parse(await buildScreen(board)));
+  res.json(GetBoardScreenResponse.parse(await buildScreen(await ensureShortCode(board))));
+});
+
+router.post("/boards/:boardId/heartbeat", async (req, res) => {
+  const { boardId } = SendHeartbeatParams.parse(req.params);
+  if (!heartbeatLimit.take(clientIp(req))) {
+    res.status(429).json({ error: "Too many requests" });
+    return;
+  }
+  await db.update(boardsTable).set({ lastSeenAt: new Date() }).where(eq(boardsTable.id, boardId));
+  res.json(SendHeartbeatResponse.parse({ ok: true }));
 });
 
 export default router;

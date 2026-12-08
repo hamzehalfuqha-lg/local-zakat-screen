@@ -1,6 +1,6 @@
-# Masjid Zakat Screens
+# Spread the Cloth
 
-Turns any masjid TV into a display of verified local zakat needs from LaunchGood. No user accounts. Hackathon project: judges open a public link and scan QR codes on a phone; working beats polished.
+(Formerly "Masjid Zakat Screens"; artifact slug is still `zakat-screens`.) Turns any masjid TV into a display of verified local zakat needs from LaunchGood. No user accounts. Hackathon project: judges open a public link and scan QR codes on a phone; working beats polished.
 
 ## Run & Operate
 
@@ -15,35 +15,42 @@ Turns any masjid TV into a display of verified local zakat needs from LaunchGood
 
 ## Where things live
 
+- **All user-facing wording: `lib/content/src/index.ts` (`@workspace/content`)**, shared by the web app and the API server (need sentences, met message, consent text). Edit copy there only. The story rotation card is marked PENDING SCHOLAR REVIEW there.
+
 - API contract: `lib/api-spec/openapi.yaml`
 - DB schema (boards, geocode cache): `lib/db/src/schema/boards.ts`
 - Campaign data source (single swap point: sample → CSV → LaunchGood API): `artifacts/api-server/src/lib/campaigns/`
 - Geocoding: `artifacts/api-server/src/lib/geocode.ts`; screen assembly: `artifacts/api-server/src/lib/screen.ts`
-- Frontend pages: `artifacts/zakat-screens/src/pages/setup.tsx` (`/`), `screen.tsx` (`/b/:boardId`), `stats.tsx` (`/stats`)
-- QR redirect `/s/:boardId/:campaignId` (served by the API server; its artifact routes `/api` and `/s`): `artifacts/api-server/src/routes/redirect.ts`; stats API: `routes/scans.ts`
+- Frontend pages: `setup.tsx` (`/`), `screen.tsx` (`/b/:boardId`, `/m/:code`), `admin.tsx` (`/admin/:token`), `ops.tsx` (`/ops`, `/stats`), `public-board.tsx` (`/poster/:code`, `/n/:code`)
+- QR redirect `/s/:boardId/:campaignId` (served by the API server; its artifact routes `/api` and `/s`): `artifacts/api-server/src/routes/redirect.ts`
+- Admin/ops API: `routes/admin.ts`, `routes/ops.ts`; security helpers (tokens, rate limits, name filter, ops password): `lib/security.ts`; dashboard numbers: `lib/dashboard.ts`; demo scans: `lib/demo-scans.ts`
 
 ## Milestone plan (agreed with user, revised: finish product on sample data first)
 
 - M1 (done): setup page + both layouts on sample data.
 - M2 (done): QR → `/s/:boardId/:campaignId` logs the scan and 302s straight to the campaign with UTM tags. Repeat hits within 10 s are collapsed by an anonymous `zs_sid` cookie set on the redirect. A scan without the cookie is always counted (no IP-based dedupe: shared masjid wifi would undercount; user decision). Insert is fire-and-forget. Any campaign still in the data redirects to its own page (even if funded/closed); only unknown IDs go to the LaunchGood homepage. No page in between. Also "$X to go" money line, header, sort by % funded then nearest, `/stats`.
-- M3: screen polish for a real masjid TV test (queued: board QR codes at least 2x bigger, or 3 needs per page).
-- M4: masjid admin tools.
-- M5 (later): real data. CSV loader and LaunchGood API stub already exist but are inactive (sample data is used unless `data/campaigns.csv` exists or `CAMPAIGN_SOURCE` is set).
+- M3 (done): urgent needs (max 2, soonest needed_by first, featured card on board, every other slide on single), human sentences + donor counts, rotation cards (now in the content file), 15 s celebration on refresh when a need hits 100% (`?demo=celebrate` forces one), "Recently met" card with dates (`met_needs` table records first time seen at 100%), monthly met count, 3 cards per page with 40vh QR codes, short TV links `/m/:code`.
+- M4 (done): two links per masjid. Screen link is public; the admin link (`/admin/<43-char token>`) is shown once after setup, only its SHA-256 hash is stored, and the API logs redact it. Lost links can be reissued on `/ops`. Settings (name, postcode, radius, layout, pause) reach the TV on its next refresh. Name max 60 chars + basic offensive-word filter. Boards are unlisted until approved on `/ops` (password = `OPS_PASSWORD` secret, `x-ops-password` header; 503 if unset). Rate limits are in memory: 10 board creations/hour/IP, 60 logged scans/10 min/IP (redirect always works), 10 failed ops logins/15 min. TV heartbeat every 5 min; "online" = seen in the last 12 min. Demo scans (`is_demo`) are seeded per board only while sample data is active and labelled "Demo data". Busiest-times uses a timezone estimated from longitude. No public community map exists yet; `approved` only gates future public listings.
+- M5 (done): "follow this need". TV QR codes open the phone page `/n/:boardId/:campaignId` (`pages/need.tsx`), which logs the scan via POST `/api/scans` when it opens. "Give on LaunchGood" is the main action and uses `/s/...?from=page` (redirect with UTM, not counted twice). Optional follow form stores only number (normalised +E.164; 10-digit = US/Canada), need, board, consent text, time (`follows` table). Numbers are never returned by any API; dashboard shows a count only. A 60 s checker creates one "need met" message per follower in the `outbox` table when a followed need reaches 100%; all sending goes through `artifacts/api-server/src/lib/notify/send.ts`, which has no provider yet (status `not_sent`). `/ops` shows the outbox with a phone-style preview and a "Demo: mark as met" button. "Remove my number" links (`/remove/<id>-<HMAC>`, signed with SESSION_SECRET) delete the follow and its messages. Links in messages use `PUBLIC_APP_URL` (set for production) or the dev domain.
+- M6 (done): community view `/community/:area` (`pages/community.tsx`, API `lib/community.ts`; areas defined in `lib/areas.ts`: gta, detroit). Approved masjids only, matched by distance from the area centre. Leaflet + OSM tiles, masjid pins only (never needs). Popup: needs met this month, scans this month, open needs nearby. Totals count distinct needs across screens (majority currency). List is alphabetical; no ranking. Six made-up GTA demo masjids (`lib/demo-masjids.ts`, ids `demo-gta-*`, `is_demo`, no admin link) are seeded at startup while sample data is in use; the page shows "Demo data".
+- M7 (later): real data. CSV loader and LaunchGood API stub already exist but are inactive (sample data is used unless `data/campaigns.csv` exists or `CAMPAIGN_SOURCE` is set).
 
 ## Product rules
 
 - Show only status=active and zakat_verified=true. Never show photos or personal names. No payments, no tax-deductible claims.
 - title = one-line description, city = neighbourhood.
-- 100% funded + active + verified = "Recently met": side panel only, removed from rotation.
+- 100% funded + active + verified = "Recently met": full-screen card in the rotation, removed from need slides.
 - Totals in the board's majority currency (labelled); each card shows its own currency. No exchange rates.
-- Board layout rotates pages of up to 4 every 20 s; single slide rotates every 12 s.
-- Screen footer: "Verified zakat-eligible needs on LaunchGood". Header: "Zakat needs near [masjid name]".
-- Scan counts never appear on screens; only on `/stats`.
+- Board layout rotates pages of 3 every 20 s; single slide rotates every 12 s. TV text: headings ~5vh, body >= 2.5vh.
+- Copy rules (Spread the Cloth brief): always "donation", never "gift"; never say Bilal collected zakat; no gender in the story; no names/photos of people in need; no guilt-based wording. Arabic is RTL in Amiri. Motif: faint linen texture + thin gold thread divider (`.arch-rule`).
+- Rotation: needs, then one full-screen card per full rotation (story → street → close to home → scholar placeholder, 12 s each), then "Met by this community". `?card=story` / `?demo=celebrate` force them for demos.
+- Scan counts never appear on screens; only on the masjid's own admin dashboard and the password-protected `/ops`.
 - QR redirect adds utm_source=masjid_screen&utm_medium=qr&utm_campaign=[boardId].
 
 ## Gotchas
 
 - Nominatim has poor Canadian postal-code coverage; Canadian codes fall back to an FSA centroid from Zippopotam.us. All lookups are cached in `geocode_cache`.
+- `drizzle-kit push` stops on an interactive prompt when adding a unique column to a non-empty table; add such columns with SQL first, then push shows "No changes".
 - Sample campaign URLs point to the LaunchGood homepage with a `?sample=` marker until real campaign URLs arrive.
 
 ## Pointers

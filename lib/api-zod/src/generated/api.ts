@@ -18,10 +18,10 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary Create a board (geocodes the postal code once)
+ * @summary Create a board (geocodes the postal code once). Returns the private admin token once.
  */
 export const createBoardBodyMasjidNameMin = 1;
-export const createBoardBodyMasjidNameMax = 120;
+export const createBoardBodyMasjidNameMax = 60;
 
 export const createBoardBodyPostalCodeMin = 3;
 export const createBoardBodyPostalCodeMax = 12;
@@ -39,6 +39,7 @@ export const CreateBoardBody = zod.object({
 })
 
 export const CreateBoardResponse = zod.object({
+  "board": zod.object({
   "id": zod.string(),
   "masjidName": zod.string(),
   "postalCode": zod.string(),
@@ -47,7 +48,12 @@ export const CreateBoardResponse = zod.object({
   "lat": zod.number(),
   "lng": zod.number(),
   "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
+  "shortCode": zod.string().describe('Short code for /m/:code, easy to type on a TV remote'),
+  "paused": zod.boolean(),
+  "approved": zod.boolean().describe('Unlisted until approved on /ops'),
   "createdAt": zod.coerce.date()
+}),
+  "adminToken": zod.string().describe('Secret for the private admin link. Shown once, never stored in plain text.')
 })
 
 
@@ -67,6 +73,32 @@ export const GetBoardResponse = zod.object({
   "lat": zod.number(),
   "lng": zod.number(),
   "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
+  "shortCode": zod.string().describe('Short code for /m/:code, easy to type on a TV remote'),
+  "paused": zod.boolean(),
+  "approved": zod.boolean().describe('Unlisted until approved on /ops'),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Look up a board by its short TV code (case-insensitive)
+ */
+export const GetBoardByCodeParams = zod.object({
+  "code": zod.coerce.string()
+})
+
+export const GetBoardByCodeResponse = zod.object({
+  "id": zod.string(),
+  "masjidName": zod.string(),
+  "postalCode": zod.string(),
+  "radiusKm": zod.int(),
+  "layout": zod.enum(['single', 'board']),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
+  "shortCode": zod.string().describe('Short code for /m/:code, easy to type on a TV remote'),
+  "paused": zod.boolean(),
+  "approved": zod.boolean().describe('Unlisted until approved on /ops'),
   "createdAt": zod.coerce.date()
 })
 
@@ -88,6 +120,9 @@ export const GetBoardScreenResponse = zod.object({
   "lat": zod.number(),
   "lng": zod.number(),
   "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
+  "shortCode": zod.string().describe('Short code for /m/:code, easy to type on a TV remote'),
+  "paused": zod.boolean(),
+  "approved": zod.boolean().describe('Unlisted until approved on /ops'),
   "createdAt": zod.coerce.date()
 }),
   "needs": zod.array(zod.object({
@@ -100,7 +135,12 @@ export const GetBoardScreenResponse = zod.object({
   "raised": zod.number(),
   "currency": zod.string().describe('ISO currency code, e.g. CAD or USD'),
   "percentFunded": zod.number().describe('0-100+, raised / goal * 100'),
-  "distanceKm": zod.number()
+  "distanceKm": zod.number(),
+  "sentence": zod.string().describe('Human sentence, e.g. "A single mother of three, 8 km from this masjid, needs $1,650 to keep her home."'),
+  "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
+  "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
+  "donorCount": zod.int(),
+  "metAt": zod.coerce.date().nullable()
 })).describe('Open needs (under 100% funded) to rotate through'),
   "recentlyMet": zod.array(zod.object({
   "id": zod.string(),
@@ -112,7 +152,12 @@ export const GetBoardScreenResponse = zod.object({
   "raised": zod.number(),
   "currency": zod.string().describe('ISO currency code, e.g. CAD or USD'),
   "percentFunded": zod.number().describe('0-100+, raised / goal * 100'),
-  "distanceKm": zod.number()
+  "distanceKm": zod.number(),
+  "sentence": zod.string().describe('Human sentence, e.g. "A single mother of three, 8 km from this masjid, needs $1,650 to keep her home."'),
+  "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
+  "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
+  "donorCount": zod.int(),
+  "metAt": zod.coerce.date().nullable()
 })).describe('Needs at 100% funded (side panel only)'),
   "totals": zod.object({
   "currency": zod.string().describe('Majority currency of local needs; totals only sum needs in this currency'),
@@ -123,14 +168,386 @@ export const GetBoardScreenResponse = zod.object({
 }),
   "radiusKm": zod.int().describe('Radius actually used for this result (widened 25/50/75/100 km when fewer than 3 needs)'),
   "requestedRadiusKm": zod.int().describe('Radius set on the board'),
+  "metThisMonth": zod.int().describe('Needs within the radius met this calendar month'),
   "refreshSeconds": zod.int().describe('How often the screen should re-fetch'),
   "generatedAt": zod.coerce.date()
 })
 
 
 /**
- * @summary Scan counts per board and per need
+ * @summary The TV reports it is on (every 5 minutes)
  */
+export const SendHeartbeatParams = zod.object({
+  "boardId": zod.coerce.string()
+})
+
+export const SendHeartbeatResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary Masjid dashboard for the private admin link
+ */
+export const GetAdminDashboardParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const GetAdminDashboardResponse = zod.object({
+  "followers": zod.int().describe('People following needs from this screen (count only)'),
+  "board": zod.object({
+  "id": zod.string(),
+  "masjidName": zod.string(),
+  "postalCode": zod.string(),
+  "radiusKm": zod.int(),
+  "layout": zod.enum(['single', 'board']),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
+  "shortCode": zod.string().describe('Short code for /m/:code, easy to type on a TV remote'),
+  "paused": zod.boolean(),
+  "approved": zod.boolean().describe('Unlisted until approved on /ops'),
+  "createdAt": zod.coerce.date()
+}),
+  "timezone": zod.string().describe('IANA zone used for days and hours (estimated from the masjid\'s location)'),
+  "hasDemoData": zod.boolean(),
+  "lastSeenAt": zod.coerce.date().nullable(),
+  "online": zod.boolean().describe('Heartbeat within the last 12 minutes'),
+  "stats": zod.object({
+  "metOnScreen": zod.int().describe('Needs met that were scanned from this screen'),
+  "metThisMonth": zod.int(),
+  "scansThisMonth": zod.int(),
+  "uniquePeopleThisMonth": zod.int(),
+  "openNeeds": zod.int()
+}),
+  "daily": zod.array(zod.object({
+  "date": zod.string().describe('YYYY-MM-DD in the masjid\'s timezone'),
+  "scans": zod.int()
+})).describe('Last 28 days, oldest first'),
+  "busiest": zod.array(zod.object({
+  "weekday": zod.int(),
+  "hour": zod.int(),
+  "scans": zod.int()
+})).describe('Scans in the last 28 days by weekday (0 = Sunday) and hour, local time'),
+  "needs": zod.array(zod.object({
+  "id": zod.string(),
+  "sentence": zod.string(),
+  "neighbourhood": zod.string(),
+  "status": zod.enum(['open', 'met']),
+  "scans": zod.int().describe('Scans from this masjid\'s screen (last 4 weeks)'),
+  "percentFunded": zod.number(),
+  "raised": zod.number(),
+  "goal": zod.number(),
+  "currency": zod.string(),
+  "metAt": zod.coerce.date().nullable()
+})),
+  "raised": zod.object({
+  "currency": zod.string(),
+  "amount": zod.number(),
+  "needCount": zod.int()
+}),
+  "generatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update board settings (reaches the TV on its next refresh)
+ */
+export const UpdateBoardSettingsParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const updateBoardSettingsBodyMasjidNameMin = 1;
+export const updateBoardSettingsBodyMasjidNameMax = 60;
+
+export const updateBoardSettingsBodyPostalCodeMin = 3;
+export const updateBoardSettingsBodyPostalCodeMax = 12;
+
+export const updateBoardSettingsBodyRadiusKmMin = 1;
+export const updateBoardSettingsBodyRadiusKmMax = 100;
+
+
+
+export const UpdateBoardSettingsBody = zod.object({
+  "masjidName": zod.string().min(updateBoardSettingsBodyMasjidNameMin).max(updateBoardSettingsBodyMasjidNameMax).optional(),
+  "postalCode": zod.string().min(updateBoardSettingsBodyPostalCodeMin).max(updateBoardSettingsBodyPostalCodeMax).optional(),
+  "radiusKm": zod.int().min(updateBoardSettingsBodyRadiusKmMin).max(updateBoardSettingsBodyRadiusKmMax).optional(),
+  "layout": zod.enum(['single', 'board']).optional(),
+  "paused": zod.boolean().optional()
+})
+
+export const UpdateBoardSettingsResponse = zod.object({
+  "id": zod.string(),
+  "masjidName": zod.string(),
+  "postalCode": zod.string(),
+  "radiusKm": zod.int(),
+  "layout": zod.enum(['single', 'board']),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
+  "shortCode": zod.string().describe('Short code for /m/:code, easy to type on a TV remote'),
+  "paused": zod.boolean(),
+  "approved": zod.boolean().describe('Unlisted until approved on /ops'),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary All boards, for approval (ops password required)
+ */
+export const ListOpsBoardsHeader = zod.object({
+  "x-ops-password": zod.string()
+})
+
+export const ListOpsBoardsResponseItem = zod.object({
+  "id": zod.string(),
+  "masjidName": zod.string(),
+  "placeName": zod.string(),
+  "shortCode": zod.string(),
+  "layout": zod.enum(['single', 'board']),
+  "approved": zod.boolean(),
+  "paused": zod.boolean(),
+  "lastSeenAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "scans": zod.int()
+})
+export const ListOpsBoardsResponse = zod.array(ListOpsBoardsResponseItem)
+
+
+/**
+ * @summary Approve or unlist a board (ops password required)
+ */
+export const SetBoardApprovalParams = zod.object({
+  "boardId": zod.coerce.string()
+})
+
+export const SetBoardApprovalHeader = zod.object({
+  "x-ops-password": zod.string()
+})
+
+export const SetBoardApprovalBody = zod.object({
+  "approved": zod.boolean()
+})
+
+export const SetBoardApprovalResponse = zod.object({
+  "id": zod.string(),
+  "masjidName": zod.string(),
+  "placeName": zod.string(),
+  "shortCode": zod.string(),
+  "layout": zod.enum(['single', 'board']),
+  "approved": zod.boolean(),
+  "paused": zod.boolean(),
+  "lastSeenAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "scans": zod.int()
+})
+
+
+/**
+ * @summary Issue a new private admin link for a board (old link stops working)
+ */
+export const ResetAdminLinkParams = zod.object({
+  "boardId": zod.coerce.string()
+})
+
+export const ResetAdminLinkHeader = zod.object({
+  "x-ops-password": zod.string()
+})
+
+export const ResetAdminLinkResponse = zod.object({
+  "adminToken": zod.string()
+})
+
+
+/**
+ * @summary One need, for the phone page a QR code opens
+ */
+export const GetNeedPageParams = zod.object({
+  "boardId": zod.coerce.string(),
+  "campaignId": zod.coerce.string()
+})
+
+export const GetNeedPageResponse = zod.object({
+  "board": zod.object({
+  "id": zod.string(),
+  "masjidName": zod.string(),
+  "postalCode": zod.string(),
+  "radiusKm": zod.int(),
+  "layout": zod.enum(['single', 'board']),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
+  "shortCode": zod.string().describe('Short code for /m/:code, easy to type on a TV remote'),
+  "paused": zod.boolean(),
+  "approved": zod.boolean().describe('Unlisted until approved on /ops'),
+  "createdAt": zod.coerce.date()
+}),
+  "need": zod.object({
+  "id": zod.string(),
+  "title": zod.string().describe('One-line description of the need'),
+  "url": zod.string().describe('Campaign page on LaunchGood (QR target)'),
+  "neighbourhood": zod.string(),
+  "postalCode": zod.string(),
+  "goal": zod.number(),
+  "raised": zod.number(),
+  "currency": zod.string().describe('ISO currency code, e.g. CAD or USD'),
+  "percentFunded": zod.number().describe('0-100+, raised / goal * 100'),
+  "distanceKm": zod.number(),
+  "sentence": zod.string().describe('Human sentence, e.g. "A single mother of three, 8 km from this masjid, needs $1,650 to keep her home."'),
+  "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
+  "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
+  "donorCount": zod.int(),
+  "metAt": zod.coerce.date().nullable()
+}),
+  "status": zod.enum(['open', 'met']),
+  "consentText": zod.string()
+})
+
+
+/**
+ * @summary Record a QR scan (the phone page calls this once when it opens)
+ */
+export const logScanBodyBoardIdMax = 32;
+
+export const logScanBodyCampaignIdMax = 64;
+
+
+
+export const LogScanBody = zod.object({
+  "boardId": zod.string().max(logScanBodyBoardIdMax),
+  "campaignId": zod.string().max(logScanBodyCampaignIdMax)
+})
+
+export const LogScanResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary Ask for one message when this need is met
+ */
+export const followNeedBodyBoardIdMax = 32;
+
+export const followNeedBodyCampaignIdMax = 64;
+
+export const followNeedBodyPhoneMax = 32;
+
+
+
+export const FollowNeedBody = zod.object({
+  "boardId": zod.string().max(followNeedBodyBoardIdMax),
+  "campaignId": zod.string().max(followNeedBodyCampaignIdMax),
+  "phone": zod.string().max(followNeedBodyPhoneMax),
+  "consent": zod.boolean()
+})
+
+export const FollowNeedResponse = zod.object({
+  "removeToken": zod.string().describe('For the "Remove my number" link')
+})
+
+
+/**
+ * @summary Remove a number (from the link in the confirmation or message)
+ */
+export const removeFollowBodyTokenMax = 64;
+
+
+
+export const RemoveFollowBody = zod.object({
+  "token": zod.string().max(removeFollowBodyTokenMax)
+})
+
+export const RemoveFollowResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary Need-met messages waiting to be sent, and followed needs (numbers never included)
+ */
+export const GetOutboxHeader = zod.object({
+  "x-ops-password": zod.string()
+})
+
+export const GetOutboxResponse = zod.object({
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "masjidName": zod.string(),
+  "campaignId": zod.string(),
+  "body": zod.string(),
+  "status": zod.enum(['not_sent', 'sent', 'failed']),
+  "statusDetail": zod.string().nullable(),
+  "simulated": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "followedNeeds": zod.array(zod.object({
+  "campaignId": zod.string(),
+  "title": zod.string(),
+  "percentFunded": zod.number(),
+  "followers": zod.int(),
+  "pending": zod.int().describe('Followers who have not had a message yet')
+}))
+})
+
+
+/**
+ * @summary Demo only. Create the need-met messages for a followed need as if it had reached 100%.
+ */
+export const SimulateNeedMetHeader = zod.object({
+  "x-ops-password": zod.string()
+})
+
+export const SimulateNeedMetBody = zod.object({
+  "campaignId": zod.string()
+})
+
+export const SimulateNeedMetResponse = zod.object({
+  "created": zod.int()
+})
+
+
+/**
+ * @summary Public community view for an area (approved masjids only, no locations of people in need)
+ */
+export const GetCommunityParams = zod.object({
+  "area": zod.coerce.string()
+})
+
+export const GetCommunityResponse = zod.object({
+  "slug": zod.string(),
+  "name": zod.string().describe('Short area name, e.g. GTA'),
+  "center": zod.object({
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "zoom": zod.int()
+}),
+  "masjidCount": zod.int(),
+  "metThisMonth": zod.int().describe('Distinct needs met this month near any participating masjid'),
+  "raised": zod.object({
+  "currency": zod.string(),
+  "amount": zod.number().describe('Raised for the distinct needs shown on participating screens')
+}),
+  "hasDemoData": zod.boolean(),
+  "masjids": zod.array(zod.object({
+  "id": zod.string(),
+  "masjidName": zod.string(),
+  "placeName": zod.string(),
+  "lat": zod.number().describe('Masjid\'s postal-code area (never a person in need)'),
+  "lng": zod.number(),
+  "metThisMonth": zod.int(),
+  "scansThisMonth": zod.int(),
+  "openNeeds": zod.int()
+})).describe('Alphabetical. No ranking.')
+})
+
+
+/**
+ * @summary Scan counts per board and per need (ops password required)
+ */
+export const GetStatsHeader = zod.object({
+  "x-ops-password": zod.string()
+})
+
 export const GetStatsResponse = zod.object({
   "totalScans": zod.int(),
   "boards": zod.array(zod.object({

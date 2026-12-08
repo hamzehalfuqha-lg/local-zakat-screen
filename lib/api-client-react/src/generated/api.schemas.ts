@@ -24,7 +24,7 @@ export const BoardLayout = {
 export interface BoardInput {
   /**
      * @minLength 1
-     * @maxLength 120
+     * @maxLength 60
      */
   masjidName: string;
   /**
@@ -50,6 +50,11 @@ export interface Board {
   lng: number;
   /** Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V" */
   placeName: string;
+  /** Short code for /m/:code, easy to type on a TV remote */
+  shortCode: string;
+  paused: boolean;
+  /** Unlisted until approved on /ops */
+  approved: boolean;
   createdAt: string;
 }
 
@@ -68,6 +73,18 @@ export interface Need {
   /** 0-100+, raised / goal * 100 */
   percentFunded: number;
   distanceKm: number;
+  /** Human sentence, e.g. "A single mother of three, 8 km from this masjid, needs $1,650 to keep her home." */
+  sentence: string;
+  /** Shown with the urgent label (at most 2 per board) */
+  urgent: boolean;
+  /**
+     * YYYY-MM-DD
+     * @nullable
+     */
+  neededBy: string | null;
+  donorCount: number;
+  /** @nullable */
+  metAt: string | null;
 }
 
 export interface LocalTotals {
@@ -92,6 +109,8 @@ export interface ScreenData {
   radiusKm: number;
   /** Radius set on the board */
   requestedRadiusKm: number;
+  /** Needs within the radius met this calendar month */
+  metThisMonth: number;
   /** How often the screen should re-fetch */
   refreshSeconds: number;
   generatedAt: string;
@@ -117,5 +136,251 @@ export interface Stats {
   totalScans: number;
   boards: StatsBoardsItem[];
   needs: StatsNeedsItem[];
+}
+
+export interface BoardCreated {
+  board: Board;
+  /** Secret for the private admin link. Shown once, never stored in plain text. */
+  adminToken: string;
+}
+
+export interface AdminLink {
+  adminToken: string;
+}
+
+export interface HeartbeatResult {
+  ok: boolean;
+}
+
+export interface BoardSettings {
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  masjidName?: string;
+  /**
+     * @minLength 3
+     * @maxLength 12
+     */
+  postalCode?: string;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  radiusKm?: number;
+  layout?: BoardLayout;
+  paused?: boolean;
+}
+
+export interface ApprovalInput {
+  approved: boolean;
+}
+
+export interface OpsBoard {
+  id: string;
+  masjidName: string;
+  placeName: string;
+  shortCode: string;
+  layout: BoardLayout;
+  approved: boolean;
+  paused: boolean;
+  /** @nullable */
+  lastSeenAt: string | null;
+  createdAt: string;
+  scans: number;
+}
+
+export type DashboardNeedStatus = typeof DashboardNeedStatus[keyof typeof DashboardNeedStatus];
+
+
+export const DashboardNeedStatus = {
+  open: 'open',
+  met: 'met',
+} as const;
+
+export interface DashboardNeed {
+  id: string;
+  sentence: string;
+  neighbourhood: string;
+  status: DashboardNeedStatus;
+  /** Scans from this masjid's screen (last 4 weeks) */
+  scans: number;
+  percentFunded: number;
+  raised: number;
+  goal: number;
+  currency: string;
+  /** @nullable */
+  metAt: string | null;
+}
+
+export type AdminDashboardStats = {
+  /** Needs met that were scanned from this screen */
+  metOnScreen: number;
+  metThisMonth: number;
+  scansThisMonth: number;
+  uniquePeopleThisMonth: number;
+  openNeeds: number;
+};
+
+export type AdminDashboardDailyItem = {
+  /** YYYY-MM-DD in the masjid's timezone */
+  date: string;
+  scans: number;
+};
+
+export type AdminDashboardBusiestItem = {
+  weekday: number;
+  hour: number;
+  scans: number;
+};
+
+export type AdminDashboardRaised = {
+  currency: string;
+  amount: number;
+  needCount: number;
+};
+
+export interface AdminDashboard {
+  /** People following needs from this screen (count only) */
+  followers: number;
+  board: Board;
+  /** IANA zone used for days and hours (estimated from the masjid's location) */
+  timezone: string;
+  hasDemoData: boolean;
+  /** @nullable */
+  lastSeenAt: string | null;
+  /** Heartbeat within the last 12 minutes */
+  online: boolean;
+  stats: AdminDashboardStats;
+  /** Last 28 days, oldest first */
+  daily: AdminDashboardDailyItem[];
+  /** Scans in the last 28 days by weekday (0 = Sunday) and hour, local time */
+  busiest: AdminDashboardBusiestItem[];
+  needs: DashboardNeed[];
+  raised: AdminDashboardRaised;
+  generatedAt: string;
+}
+
+export type NeedPageStatus = typeof NeedPageStatus[keyof typeof NeedPageStatus];
+
+
+export const NeedPageStatus = {
+  open: 'open',
+  met: 'met',
+} as const;
+
+export interface NeedPage {
+  board: Board;
+  need: Need;
+  status: NeedPageStatus;
+  consentText: string;
+}
+
+export interface ScanInput {
+  /** @maxLength 32 */
+  boardId: string;
+  /** @maxLength 64 */
+  campaignId: string;
+}
+
+export interface FollowInput {
+  /** @maxLength 32 */
+  boardId: string;
+  /** @maxLength 64 */
+  campaignId: string;
+  /** @maxLength 32 */
+  phone: string;
+  consent: boolean;
+}
+
+export interface FollowCreated {
+  /** For the "Remove my number" link */
+  removeToken: string;
+}
+
+export interface RemoveFollowInput {
+  /** @maxLength 64 */
+  token: string;
+}
+
+export interface SimulateMetInput {
+  campaignId: string;
+}
+
+export interface SimulateMetResult {
+  created: number;
+}
+
+export type OutboxMessageStatus = typeof OutboxMessageStatus[keyof typeof OutboxMessageStatus];
+
+
+export const OutboxMessageStatus = {
+  not_sent: 'not_sent',
+  sent: 'sent',
+  failed: 'failed',
+} as const;
+
+export interface OutboxMessage {
+  id: number;
+  masjidName: string;
+  campaignId: string;
+  body: string;
+  status: OutboxMessageStatus;
+  /** @nullable */
+  statusDetail: string | null;
+  simulated: boolean;
+  createdAt: string;
+}
+
+export interface FollowedNeed {
+  campaignId: string;
+  title: string;
+  percentFunded: number;
+  followers: number;
+  /** Followers who have not had a message yet */
+  pending: number;
+}
+
+export interface Outbox {
+  messages: OutboxMessage[];
+  followedNeeds: FollowedNeed[];
+}
+
+export interface CommunityMasjid {
+  id: string;
+  masjidName: string;
+  placeName: string;
+  /** Masjid's postal-code area (never a person in need) */
+  lat: number;
+  lng: number;
+  metThisMonth: number;
+  scansThisMonth: number;
+  openNeeds: number;
+}
+
+export type CommunityCenter = {
+  lat: number;
+  lng: number;
+  zoom: number;
+};
+
+export type CommunityRaised = {
+  currency: string;
+  /** Raised for the distinct needs shown on participating screens */
+  amount: number;
+};
+
+export interface Community {
+  slug: string;
+  /** Short area name, e.g. GTA */
+  name: string;
+  center: CommunityCenter;
+  masjidCount: number;
+  /** Distinct needs met this month near any participating masjid */
+  metThisMonth: number;
+  raised: CommunityRaised;
+  hasDemoData: boolean;
+  /** Alphabetical. No ranking. */
+  masjids: CommunityMasjid[];
 }
 

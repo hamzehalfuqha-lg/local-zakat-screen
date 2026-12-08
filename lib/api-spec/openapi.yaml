@@ -12,8 +12,14 @@ tags:
     description: Health operations
   - name: boards
     description: Masjid screen boards
-  - name: scans
-    description: QR scan stats
+  - name: admin
+    description: Private masjid admin link
+  - name: community
+    description: Public community view
+  - name: follow
+    description: Phone page for one need and "tell me when it's met"
+  - name: ops
+    description: Operator pages (password)
 paths:
   /healthz:
     get:
@@ -32,7 +38,7 @@ paths:
     post:
       operationId: createBoard
       tags: [boards]
-      summary: Create a board (geocodes the postal code once)
+      summary: Create a board (geocodes the postal code once). Returns the private admin token once.
       requestBody:
         required: true
         content:
@@ -45,7 +51,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Board"
+                $ref: "#/components/schemas/BoardCreated"
         "422":
           description: Postal code could not be located
           content:
@@ -59,6 +65,30 @@ paths:
       summary: Get a board's settings
       parameters:
         - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Board
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Board"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /boards/by-code/{code}:
+    get:
+      operationId: getBoardByCode
+      tags: [boards]
+      summary: Look up a board by its short TV code (case-insensitive)
+      parameters:
+        - name: code
           in: path
           required: true
           schema:
@@ -100,11 +130,363 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-  /stats:
+  /boards/{boardId}/heartbeat:
+    post:
+      operationId: sendHeartbeat
+      tags: [boards]
+      summary: The TV reports it is on (every 5 minutes)
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeartbeatResult"
+  /admin/{token}:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: Masjid dashboard for the private admin link
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+        "404":
+          description: Unknown admin link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateBoardSettings
+      tags: [admin]
+      summary: Update board settings (reaches the TV on its next refresh)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BoardSettings"
+      responses:
+        "200":
+          description: Updated board
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Board"
+        "404":
+          description: Unknown admin link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Invalid settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /ops/boards:
+    get:
+      operationId: listOpsBoards
+      tags: [ops]
+      summary: All boards, for approval (ops password required)
+      parameters:
+        - name: x-ops-password
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Boards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpsBoard"
+        "401":
+          description: Wrong password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /ops/boards/{boardId}:
+    patch:
+      operationId: setBoardApproval
+      tags: [ops]
+      summary: Approve or unlist a board (ops password required)
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: x-ops-password
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovalInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpsBoard"
+        "401":
+          description: Wrong password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /ops/boards/{boardId}/admin-link:
+    post:
+      operationId: resetAdminLink
+      tags: [ops]
+      summary: Issue a new private admin link for a board (old link stops working)
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: x-ops-password
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: New token (shown once)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLink"
+        "401":
+          description: Wrong password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /boards/{boardId}/needs/{campaignId}:
+    get:
+      operationId: getNeedPage
+      tags: [follow]
+      summary: One need, for the phone page a QR code opens
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: campaignId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Need
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NeedPage"
+        "404":
+          description: Unknown board or need
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /scans:
+    post:
+      operationId: logScan
+      tags: [follow]
+      summary: Record a QR scan (the phone page calls this once when it opens)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanInput"
+      responses:
+        "200":
+          description: Recorded (or skipped as a repeat)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeartbeatResult"
+  /follows:
+    post:
+      operationId: followNeed
+      tags: [follow]
+      summary: Ask for one message when this need is met
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FollowInput"
+      responses:
+        "201":
+          description: Following
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowCreated"
+        "422":
+          description: Invalid number or no consent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /follows/remove:
+    post:
+      operationId: removeFollow
+      tags: [follow]
+      summary: Remove a number (from the link in the confirmation or message)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemoveFollowInput"
+      responses:
+        "200":
+          description: Removed (also returned if it was already removed)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeartbeatResult"
+        "400":
+          description: Invalid link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /ops/outbox:
+    get:
+      operationId: getOutbox
+      tags: [ops]
+      summary: Need-met messages waiting to be sent, and followed needs (numbers never included)
+      parameters:
+        - name: x-ops-password
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Outbox
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Outbox"
+        "401":
+          description: Wrong password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /ops/follows/simulate-met:
+    post:
+      operationId: simulateNeedMet
+      tags: [ops]
+      summary: Demo only. Create the need-met messages for a followed need as if it had reached 100%.
+      parameters:
+        - name: x-ops-password
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateMetInput"
+      responses:
+        "200":
+          description: Messages created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulateMetResult"
+        "401":
+          description: Wrong password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /community/{area}:
+    get:
+      operationId: getCommunity
+      tags: [community]
+      summary: Public community view for an area (approved masjids only, no locations of people in need)
+      parameters:
+        - name: area
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Community
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Community"
+        "404":
+          description: Unknown area
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /ops/stats:
     get:
       operationId: getStats
-      tags: [scans]
-      summary: Scan counts per board and per need
+      tags: [ops]
+      summary: Scan counts per board and per need (ops password required)
+      parameters:
+        - name: x-ops-password
+          in: header
+          required: true
+          schema:
+            type: string
       responses:
         "200":
           description: Stats
@@ -137,7 +519,7 @@ components:
         masjidName:
           type: string
           minLength: 1
-          maxLength: 120
+          maxLength: 60
         postalCode:
           type: string
           minLength: 3
@@ -150,7 +532,7 @@ components:
           $ref: "#/components/schemas/BoardLayout"
     Board:
       type: object
-      required: [id, masjidName, postalCode, radiusKm, layout, lat, lng, placeName, createdAt]
+      required: [id, masjidName, postalCode, radiusKm, layout, lat, lng, placeName, shortCode, paused, approved, createdAt]
       properties:
         id:
           type: string
@@ -169,12 +551,20 @@ components:
         placeName:
           type: string
           description: Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"
+        shortCode:
+          type: string
+          description: Short code for /m/:code, easy to type on a TV remote
+        paused:
+          type: boolean
+        approved:
+          type: boolean
+          description: Unlisted until approved on /ops
         createdAt:
           type: string
           format: date-time
     Need:
       type: object
-      required: [id, title, url, neighbourhood, postalCode, goal, raised, currency, percentFunded, distanceKm]
+      required: [id, title, sentence, url, neighbourhood, postalCode, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, metAt]
       properties:
         id:
           type: string
@@ -200,6 +590,20 @@ components:
           description: 0-100+, raised / goal * 100
         distanceKm:
           type: number
+        sentence:
+          type: string
+          description: Human sentence, e.g. "A single mother of three, 8 km from this masjid, needs $1,650 to keep her home."
+        urgent:
+          type: boolean
+          description: Shown with the urgent label (at most 2 per board)
+        neededBy:
+          type: [string, "null"]
+          description: YYYY-MM-DD
+        donorCount:
+          type: integer
+        metAt:
+          type: [string, "null"]
+          format: date-time
     LocalTotals:
       type: object
       required: [currency, raised, goal, needCount, metCount]
@@ -219,7 +623,7 @@ components:
           description: Needs at 100% in the totals currency
     ScreenData:
       type: object
-      required: [board, needs, recentlyMet, totals, radiusKm, requestedRadiusKm, refreshSeconds, generatedAt]
+      required: [board, needs, recentlyMet, totals, radiusKm, requestedRadiusKm, refreshSeconds, metThisMonth, generatedAt]
       properties:
         board:
           $ref: "#/components/schemas/Board"
@@ -241,6 +645,9 @@ components:
         requestedRadiusKm:
           type: integer
           description: Radius set on the board
+        metThisMonth:
+          type: integer
+          description: Needs within the radius met this calendar month
         refreshSeconds:
           type: integer
           description: How often the screen should re-fetch
@@ -284,3 +691,353 @@ components:
                 type: string
               scans:
                 type: integer
+    BoardCreated:
+      type: object
+      required: [board, adminToken]
+      properties:
+        board:
+          $ref: "#/components/schemas/Board"
+        adminToken:
+          type: string
+          description: Secret for the private admin link. Shown once, never stored in plain text.
+    AdminLink:
+      type: object
+      required: [adminToken]
+      properties:
+        adminToken:
+          type: string
+    HeartbeatResult:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+    BoardSettings:
+      type: object
+      properties:
+        masjidName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        postalCode:
+          type: string
+          minLength: 3
+          maxLength: 12
+        radiusKm:
+          type: integer
+          minimum: 1
+          maximum: 100
+        layout:
+          $ref: "#/components/schemas/BoardLayout"
+        paused:
+          type: boolean
+    ApprovalInput:
+      type: object
+      required: [approved]
+      properties:
+        approved:
+          type: boolean
+    OpsBoard:
+      type: object
+      required: [id, masjidName, placeName, shortCode, layout, approved, paused, lastSeenAt, createdAt, scans]
+      properties:
+        id:
+          type: string
+        masjidName:
+          type: string
+        placeName:
+          type: string
+        shortCode:
+          type: string
+        layout:
+          $ref: "#/components/schemas/BoardLayout"
+        approved:
+          type: boolean
+        paused:
+          type: boolean
+        lastSeenAt:
+          type: [string, "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        scans:
+          type: integer
+    DashboardNeed:
+      type: object
+      required: [id, sentence, neighbourhood, status, scans, percentFunded, raised, goal, currency, metAt]
+      properties:
+        id:
+          type: string
+        sentence:
+          type: string
+        neighbourhood:
+          type: string
+        status:
+          type: string
+          enum: [open, met]
+        scans:
+          type: integer
+          description: Scans from this masjid's screen (last 4 weeks)
+        percentFunded:
+          type: number
+        raised:
+          type: number
+        goal:
+          type: number
+        currency:
+          type: string
+        metAt:
+          type: [string, "null"]
+          format: date-time
+    AdminDashboard:
+      type: object
+      required: [board, timezone, hasDemoData, lastSeenAt, online, stats, daily, busiest, needs, raised, followers, generatedAt]
+      properties:
+        followers:
+          type: integer
+          description: People following needs from this screen (count only)
+        board:
+          $ref: "#/components/schemas/Board"
+        timezone:
+          type: string
+          description: IANA zone used for days and hours (estimated from the masjid's location)
+        hasDemoData:
+          type: boolean
+        lastSeenAt:
+          type: [string, "null"]
+          format: date-time
+        online:
+          type: boolean
+          description: Heartbeat within the last 12 minutes
+        stats:
+          type: object
+          required: [metOnScreen, metThisMonth, scansThisMonth, uniquePeopleThisMonth, openNeeds]
+          properties:
+            metOnScreen:
+              type: integer
+              description: Needs met that were scanned from this screen
+            metThisMonth:
+              type: integer
+            scansThisMonth:
+              type: integer
+            uniquePeopleThisMonth:
+              type: integer
+            openNeeds:
+              type: integer
+        daily:
+          type: array
+          description: Last 28 days, oldest first
+          items:
+            type: object
+            required: [date, scans]
+            properties:
+              date:
+                type: string
+                description: YYYY-MM-DD in the masjid's timezone
+              scans:
+                type: integer
+        busiest:
+          type: array
+          description: Scans in the last 28 days by weekday (0 = Sunday) and hour, local time
+          items:
+            type: object
+            required: [weekday, hour, scans]
+            properties:
+              weekday:
+                type: integer
+              hour:
+                type: integer
+              scans:
+                type: integer
+        needs:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardNeed"
+        raised:
+          type: object
+          required: [currency, amount, needCount]
+          properties:
+            currency:
+              type: string
+            amount:
+              type: number
+            needCount:
+              type: integer
+        generatedAt:
+          type: string
+          format: date-time
+    NeedPage:
+      type: object
+      required: [board, need, status, consentText]
+      properties:
+        board:
+          $ref: "#/components/schemas/Board"
+        need:
+          $ref: "#/components/schemas/Need"
+        status:
+          type: string
+          enum: [open, met]
+        consentText:
+          type: string
+    ScanInput:
+      type: object
+      required: [boardId, campaignId]
+      properties:
+        boardId:
+          type: string
+          maxLength: 32
+        campaignId:
+          type: string
+          maxLength: 64
+    FollowInput:
+      type: object
+      required: [boardId, campaignId, phone, consent]
+      properties:
+        boardId:
+          type: string
+          maxLength: 32
+        campaignId:
+          type: string
+          maxLength: 64
+        phone:
+          type: string
+          maxLength: 32
+        consent:
+          type: boolean
+    FollowCreated:
+      type: object
+      required: [removeToken]
+      properties:
+        removeToken:
+          type: string
+          description: For the "Remove my number" link
+    RemoveFollowInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          maxLength: 64
+    SimulateMetInput:
+      type: object
+      required: [campaignId]
+      properties:
+        campaignId:
+          type: string
+    SimulateMetResult:
+      type: object
+      required: [created]
+      properties:
+        created:
+          type: integer
+    OutboxMessage:
+      type: object
+      required: [id, masjidName, campaignId, body, status, statusDetail, simulated, createdAt]
+      properties:
+        id:
+          type: integer
+        masjidName:
+          type: string
+        campaignId:
+          type: string
+        body:
+          type: string
+        status:
+          type: string
+          enum: [not_sent, sent, failed]
+        statusDetail:
+          type: [string, "null"]
+        simulated:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    FollowedNeed:
+      type: object
+      required: [campaignId, title, percentFunded, followers, pending]
+      properties:
+        campaignId:
+          type: string
+        title:
+          type: string
+        percentFunded:
+          type: number
+        followers:
+          type: integer
+        pending:
+          type: integer
+          description: Followers who have not had a message yet
+    Outbox:
+      type: object
+      required: [messages, followedNeeds]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OutboxMessage"
+        followedNeeds:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowedNeed"
+    CommunityMasjid:
+      type: object
+      required: [id, masjidName, placeName, lat, lng, metThisMonth, scansThisMonth, openNeeds]
+      properties:
+        id:
+          type: string
+        masjidName:
+          type: string
+        placeName:
+          type: string
+        lat:
+          type: number
+          description: Masjid's postal-code area (never a person in need)
+        lng:
+          type: number
+        metThisMonth:
+          type: integer
+        scansThisMonth:
+          type: integer
+        openNeeds:
+          type: integer
+    Community:
+      type: object
+      required: [slug, name, center, masjidCount, metThisMonth, raised, hasDemoData, masjids]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+          description: Short area name, e.g. GTA
+        center:
+          type: object
+          required: [lat, lng, zoom]
+          properties:
+            lat:
+              type: number
+            lng:
+              type: number
+            zoom:
+              type: integer
+        masjidCount:
+          type: integer
+        metThisMonth:
+          type: integer
+          description: Distinct needs met this month near any participating masjid
+        raised:
+          type: object
+          required: [currency, amount]
+          properties:
+            currency:
+              type: string
+            amount:
+              type: number
+              description: Raised for the distinct needs shown on participating screens
+        hasDemoData:
+          type: boolean
+        masjids:
+          type: array
+          description: Alphabetical. No ranking.
+          items:
+            $ref: "#/components/schemas/CommunityMasjid"

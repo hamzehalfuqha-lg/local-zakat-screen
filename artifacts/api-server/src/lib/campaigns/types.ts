@@ -12,6 +12,16 @@ export interface RawCampaign {
   currency: string;
   status: string;
   zakat_verified: boolean;
+  /** Time-sensitive need (e.g. eviction notice, shut-off). */
+  urgent: boolean;
+  /** YYYY-MM-DD, optional. */
+  needed_by: string | null;
+  donor_count: number;
+  /** Optional human copy: "A single mother of three" / "to keep her home". */
+  who: string | null;
+  purpose: string | null;
+  /** When the need reached 100%, if the source knows. Otherwise first seen at 100% is recorded. */
+  met_at: string | null;
 }
 
 /** A source of campaigns. Swap implementations (sample, CSV, LaunchGood API) without touching callers. */

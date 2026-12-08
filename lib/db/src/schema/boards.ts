@@ -1,4 +1,4 @@
-import { pgTable, text, integer, doublePrecision, timestamp, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, doublePrecision, timestamp, serial, boolean, index } from "drizzle-orm/pg-core";
 
 export const boardsTable = pgTable("boards", {
   id: text("id").primaryKey(),
@@ -9,6 +9,18 @@ export const boardsTable = pgTable("boards", {
   lat: doublePrecision("lat").notNull(),
   lng: doublePrecision("lng").notNull(),
   placeName: text("place_name").notNull(),
+  /** Short, TV-remote-friendly code for /m/:code, e.g. ALNOOR. Uppercase, unique. */
+  shortCode: text("short_code").unique(),
+  /** SHA-256 of the private admin link token. The token itself is shown once and never stored. */
+  adminTokenHash: text("admin_token_hash").unique(),
+  /** Unlisted by default. Only approved boards may appear on public pages (approved on /ops). */
+  approved: boolean("approved").notNull().default(false),
+  /** Set by the masjid admin; the TV shows a calm "paused" card instead of needs. */
+  paused: boolean("paused").notNull().default(false),
+  /** Sample masjid seeded for the demo (labelled "Demo data" on public pages). */
+  isDemo: boolean("is_demo").notNull().default(false),
+  /** Last heartbeat from the TV (sent every 5 minutes while the screen is open). */
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -27,11 +39,25 @@ export const geocodeCacheTable = pgTable("geocode_cache", {
 export type GeocodeCacheRow = typeof geocodeCacheTable.$inferSelect;
 
 /** One row per QR scan (repeat hits from the same device within 10 s are collapsed before insert). */
-export const scansTable = pgTable("scans", {
-  id: serial("id").primaryKey(),
-  boardId: text("board_id").notNull(),
-  campaignId: text("campaign_id").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const scansTable = pgTable(
+  "scans",
+  {
+    id: serial("id").primaryKey(),
+    boardId: text("board_id").notNull(),
+    campaignId: text("campaign_id").notNull(),
+    /** Anonymous random cookie ID of the phone (for "unique people"); null for scans logged before M4. */
+    visitorId: text("visitor_id"),
+    /** Seeded demo scans, labelled "Demo data" on the dashboard. */
+    isDemo: boolean("is_demo").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("scans_board_created_idx").on(t.boardId, t.createdAt)],
+);
 
 export type Scan = typeof scansTable.$inferSelect;
+
+/** When each campaign was first seen at 100% funded (drives "Recently met" dates and the monthly count). */
+export const metNeedsTable = pgTable("met_needs", {
+  campaignId: text("campaign_id").primaryKey(),
+  metAt: timestamp("met_at", { withTimezone: true }).notNull(),
+});

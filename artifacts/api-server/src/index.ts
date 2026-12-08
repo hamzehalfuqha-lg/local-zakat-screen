@@ -1,5 +1,9 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { backfillShortCodes } from "./lib/shortcode";
+import { seedAllDemoScans } from "./lib/demo-scans";
+import { startFollowChecker } from "./lib/follows";
+import { seedDemoMasjids } from "./lib/demo-masjids";
 
 const rawPort = process.env["PORT"];
 
@@ -22,4 +26,9 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+  backfillShortCodes()
+    .then(() => seedDemoMasjids())
+    .then(() => seedAllDemoScans())
+    .catch((err) => logger.error({ err }, "Startup backfill failed"));
+  startFollowChecker();
 });

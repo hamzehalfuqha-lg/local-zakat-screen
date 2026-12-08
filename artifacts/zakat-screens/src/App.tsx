@@ -5,8 +5,13 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Setup from '@/pages/setup';
-import Screen from '@/pages/screen';
-import Stats from '@/pages/stats';
+import Screen, { ShortCodeScreen } from '@/pages/screen';
+import Ops from '@/pages/ops';
+import Admin from '@/pages/admin';
+import { NeedsList, Poster } from '@/pages/public-board';
+import NeedPage from '@/pages/need';
+import RemoveNumber from '@/pages/remove';
+import CommunityPage from '@/pages/community';
 import {
   Route,
   Switch,
@@ -24,7 +29,15 @@ function Router() {
       <Switch>
         <Route path="/" component={Setup} />
         <Route path="/b/:boardId" component={Screen} />
-        <Route path="/stats" component={Stats} />
+        <Route path="/m/:code" component={ShortCodeScreen} />
+        <Route path="/admin/:token" component={Admin} />
+        <Route path="/ops" component={Ops} />
+        <Route path="/stats" component={Ops} />
+        <Route path="/poster/:code" component={Poster} />
+        <Route path="/n/:code" component={NeedsList} />
+        <Route path="/n/:boardId/:campaignId" component={NeedPage} />
+        <Route path="/remove/:token" component={RemoveNumber} />
+        <Route path="/community/:area" component={CommunityPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

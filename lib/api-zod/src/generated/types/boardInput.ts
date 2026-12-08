@@ -10,7 +10,7 @@ import type { BoardLayout } from './boardLayout';
 export interface BoardInput {
   /**
      * @minLength 1
-     * @maxLength 120
+     * @maxLength 60
      */
   masjidName: string;
   /**

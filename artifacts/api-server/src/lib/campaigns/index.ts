@@ -1,17 +1,19 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { inArray } from "drizzle-orm";
+import { db, metNeedsTable } from "@workspace/db";
 import { geocodeCampaignPlace } from "../geocode";
 import { logger } from "../logger";
 import { csvSource } from "./csv";
 import { launchGoodSource } from "./launchgood";
-import { SAMPLE_CAMPAIGNS } from "./sample";
+import { sampleCampaigns } from "./sample";
 import type { CampaignSource, RawCampaign } from "./types";
 
 export type { RawCampaign, CampaignSource } from "./types";
 
 const sampleSource: CampaignSource = {
   name: "sample",
-  load: async () => SAMPLE_CAMPAIGNS,
+  load: async () => sampleCampaigns(),
 };
 
 /** First existing CSV: CAMPAIGNS_CSV_PATH, else data/campaigns.csv in the api-server folder. */
@@ -71,6 +73,22 @@ async function fillCoordinates(all: RawCampaign[]): Promise<RawCampaign[]> {
   });
 }
 
+/**
+ * Records the first time each campaign is seen at 100% (or the source's own
+ * met_at) and attaches that stable date to the campaign.
+ */
+async function attachMetDates(campaigns: RawCampaign[]): Promise<RawCampaign[]> {
+  const met = campaigns.filter((c) => c.goal > 0 && c.raised >= c.goal);
+  if (!met.length) return campaigns;
+  await db
+    .insert(metNeedsTable)
+    .values(met.map((c) => ({ campaignId: c.id, metAt: c.met_at ? new Date(c.met_at) : new Date() })))
+    .onConflictDoNothing();
+  const rows = await db.select().from(metNeedsTable).where(inArray(metNeedsTable.campaignId, met.map((c) => c.id)));
+  const dates = new Map(rows.map((r) => [r.campaignId, r.metAt.toISOString()]));
+  return campaigns.map((c) => (dates.has(c.id) ? { ...c, met_at: dates.get(c.id)! } : c));
+}
+
 let cache: { at: number; source: string; all: RawCampaign[]; campaigns: RawCampaign[] } | null = null;
 let inflight: Promise<RawCampaign[]> | null = null;
 
@@ -86,7 +104,7 @@ export async function getEligibleCampaigns(): Promise<RawCampaign[]> {
     const source = pickSource();
     const all = await source.load();
     const eligible = all.filter((c) => c.status === "active" && c.zakat_verified === true);
-    const campaigns = await fillCoordinates(eligible);
+    const campaigns = await attachMetDates(await fillCoordinates(eligible));
     cache = { at: Date.now(), source: source.name, all, campaigns };
     logger.info({ source: source.name, total: all.length, eligible: eligible.length }, "Loaded campaigns");
     return campaigns;
@@ -103,4 +121,13 @@ export async function getEligibleCampaigns(): Promise<RawCampaign[]> {
 export async function findCampaign(id: string): Promise<RawCampaign | undefined> {
   await getEligibleCampaigns();
   return cache?.all.find((c) => c.id === id);
+}
+
+/** True while the demo sample data is in use (demo scans are only seeded then). */
+export function usingSampleData(): boolean {
+  try {
+    return pickSource().name === "sample";
+  } catch {
+    return false;
+  }
 }

@@ -20,6 +20,8 @@ export interface ScreenData {
   radiusKm: number;
   /** Radius set on the board */
   requestedRadiusKm: number;
+  /** Needs within the radius met this calendar month */
+  metThisMonth: number;
   /** How often the screen should re-fetch */
   refreshSeconds: number;
   generatedAt: Date;

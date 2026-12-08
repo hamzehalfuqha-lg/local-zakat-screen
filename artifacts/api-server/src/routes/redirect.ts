@@ -1,6 +1,8 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { randomBytes } from "node:crypto";
-import { db, scansTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { db, boardsTable, scansTable } from "@workspace/db";
+import { clientIp, createLimiter } from "../lib/security";
 import { findCampaign } from "../lib/campaigns";
 import { logger } from "../lib/logger";
 
@@ -11,6 +13,18 @@ const FALLBACK_URL = "https://www.launchgood.com/";
 const lastHit = new Map<string, number>();
 const COOKIE = "zs_sid";
 const COOKIE_RE = /^[a-f0-9]{32}$/;
+// Per-IP cap on logged scans. The redirect itself is never blocked.
+const scanLogLimit = createLimiter(60, 10 * 60 * 1000);
+
+// Known board IDs, so made-up links don't fill the scans table.
+const knownBoards = new Map<string, number>();
+async function boardExists(boardId: string): Promise<boolean> {
+  const at = knownBoards.get(boardId);
+  if (at && Date.now() - at < 10 * 60 * 1000) return true;
+  const [b] = await db.select({ id: boardsTable.id }).from(boardsTable).where(eq(boardsTable.id, boardId));
+  if (b) knownBoards.set(boardId, Date.now());
+  return !!b;
+}
 
 function readCookie(header: string | undefined, name: string): string | undefined {
   if (!header) return undefined;
@@ -43,12 +57,26 @@ function withUtm(url: string, boardId: string): string {
   }
 }
 
+/**
+ * Anonymous random ID per phone, used to collapse repeat hits within 10 s and
+ * to count unique people. Sets the cookie if the phone doesn't have one yet.
+ */
+export function visitorId(req: Request, res: Response): string {
+  const existing = readCookie(req.headers.cookie, COOKIE);
+  if (existing && COOKIE_RE.test(existing)) return existing;
+  const sid = randomBytes(16).toString("hex");
+  res.cookie(COOKIE, sid, { maxAge: 365 * 24 * 3600 * 1000, httpOnly: true, sameSite: "lax", secure: req.secure, path: "/" });
+  return sid;
+}
+
 /** Fire-and-forget: never awaited, never throws into the request. */
-function logScan(boardId: string, campaignId: string, sid: string) {
+export function logScan(boardId: string, campaignId: string, sid: string, ip: string, campaignKnown: boolean) {
   try {
+    if (!campaignKnown) return;
     if (isRepeat(`${sid}|${boardId}|${campaignId}`, Date.now())) return;
-    db.insert(scansTable)
-      .values({ boardId: boardId.slice(0, 32), campaignId: campaignId.slice(0, 64) })
+    if (!scanLogLimit.take(ip)) return;
+    boardExists(boardId)
+      .then((ok) => (ok ? db.insert(scansTable).values({ boardId, campaignId, visitorId: sid }) : undefined))
       .catch((err) => logger.error({ err }, "Failed to log scan"));
   } catch (err) {
     logger.error({ err }, "Failed to log scan");
@@ -56,37 +84,37 @@ function logScan(boardId: string, campaignId: string, sid: string) {
 }
 
 /**
- * QR target: /s/:boardId/:campaignId. Logs the scan and immediately
- * redirects to the campaign on LaunchGood with UTM tags. If logging fails,
- * the redirect still happens.
+ * Tracked campaign link: /s/:boardId/:campaignId redirects to the campaign on
+ * LaunchGood with UTM tags. QR codes on screens printed before M5 point here
+ * directly and are logged as scans. The "Give on LaunchGood" button on the
+ * phone page adds ?from=page: that scan was already logged when the page
+ * opened, so it isn't counted twice. If logging fails, the redirect still happens.
  */
 router.get("/s/:boardId/:campaignId", async (req, res) => {
   const boardId = String(req.params.boardId);
   const campaignId = String(req.params.campaignId);
 
+  // The target is always a URL from our campaign data, never anything taken from the link.
   let target = FALLBACK_URL;
+  let campaignKnown = false;
   try {
     // Any campaign still in the data (even if just funded) goes to its own page.
     const campaign = await findCampaign(campaignId);
-    if (campaign) target = campaign.url;
+    if (campaign) {
+      target = campaign.url;
+      campaignKnown = true;
+    }
   } catch (err) {
     logger.error({ err }, "Campaign lookup failed during redirect");
   }
 
-  // Anonymous random ID per phone, used only to collapse repeat hits within 10 s.
   // A scan without the cookie is always counted; it gets a new cookie so the
   // phone's repeat scans match it.
-  const existing = readCookie(req.headers.cookie, COOKIE);
-  const hasCookie = !!existing && COOKIE_RE.test(existing);
-  const sid = hasCookie ? existing! : randomBytes(16).toString("hex");
-
+  const sid = visitorId(req, res);
   res.set("Cache-Control", "no-store");
-  if (!hasCookie) {
-    res.cookie(COOKIE, sid, { maxAge: 365 * 24 * 3600 * 1000, httpOnly: true, sameSite: "lax", secure: req.secure, path: "/s" });
-  }
   res.redirect(302, withUtm(target, boardId));
 
-  logScan(boardId, campaignId, sid);
+  if (req.query.from !== "page") logScan(boardId, campaignId, sid, clientIp(req), campaignKnown);
 });
 
 export default router;

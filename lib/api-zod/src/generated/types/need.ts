@@ -21,4 +21,16 @@ export interface Need {
   /** 0-100+, raised / goal * 100 */
   percentFunded: number;
   distanceKm: number;
+  /** Human sentence, e.g. "A single mother of three, 8 km from this masjid, needs $1,650 to keep her home." */
+  sentence: string;
+  /** Shown with the urgent label (at most 2 per board) */
+  urgent: boolean;
+  /**
+     * YYYY-MM-DD
+     * @nullable
+     */
+  neededBy: string | null;
+  donorCount: number;
+  /** @nullable */
+  metAt: Date | null;
 }

@@ -9,7 +9,9 @@ import type { RawCampaign } from "./types";
  */
 const lg = (id: string) => `https://www.launchgood.com/?sample=${id}`;
 
-export const SAMPLE_CAMPAIGNS: RawCampaign[] = [
+type BaseCampaign = Omit<RawCampaign, "urgent" | "needed_by" | "donor_count" | "who" | "purpose" | "met_at">;
+
+const BASE: BaseCampaign[] = [
   // Toronto / GTA (CAD)
   { id: "gta-01", title: "Rent support for a single mother of three", url: lg("gta-01"), city: "Scarborough", postal_code: "M1K 1A1", lat: 43.7287, lng: -79.2645, goal: 4800, raised: 3150, currency: "CAD", status: "active", zakat_verified: true },
   { id: "gta-02", title: "Winter heating bills for an elderly couple", url: lg("gta-02"), city: "Thorncliffe Park", postal_code: "M4H 1A1", lat: 43.7053, lng: -79.3466, goal: 1800, raised: 1240, currency: "CAD", status: "active", zakat_verified: true },
@@ -39,3 +41,56 @@ export const SAMPLE_CAMPAIGNS: RawCampaign[] = [
   { id: "dbn-10", title: "Rent support for a newly arrived family", url: lg("dbn-10"), city: "Windsor, ON", postal_code: "N9A 1A1", lat: 42.3149, lng: -83.0364, goal: 3000, raised: 1740, currency: "CAD", status: "active", zakat_verified: true },
   { id: "dbn-11", title: "Heating repair for a home with young children", url: lg("dbn-11"), city: "Dearborn", postal_code: "48128", lat: 42.3170, lng: -83.2150, goal: 1300, raised: 200, currency: "USD", status: "draft", zakat_verified: false },
 ];
+
+const DAY = 24 * 3600 * 1000;
+/** Dates relative to now so the demo always has "this week" urgency. */
+const isoDate = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
+
+/**
+ * Human copy and screen-experience fields for the sample data.
+ * who + purpose build the sentence "<who>, 8 km from this masjid, needs $1,650 <purpose>."
+ * urgent/needed_by: due within days from now. metDaysAgo: when a 100% need was met.
+ */
+const EXTRA: Record<string, { who: string; purpose: string; donors: number; urgentInDays?: number; metDaysAgo?: number }> = {
+  "gta-01": { who: "A single mother of three", purpose: "to keep her home", donors: 23 },
+  "gta-02": { who: "An elderly couple", purpose: "to keep the heat on this winter", donors: 17 },
+  "gta-03": { who: "A newly arrived refugee family", purpose: "for groceries", donors: 41, metDaysAgo: 5 },
+  "gta-04": { who: "A father who recently lost his job", purpose: "to stop a utility shut-off", donors: 9, urgentInDays: 5 },
+  "gta-05": { who: "A family with an eviction notice", purpose: "to stay in their home", donors: 38, urgentInDays: 3 },
+  "gta-06": { who: "A mother of four", purpose: "for school supplies and winter coats", donors: 29, metDaysAgo: 12 },
+  "gta-07": { who: "A widow", purpose: "to travel to her medical treatment", donors: 7 },
+  "gta-08": { who: "A family leaving a shelter", purpose: "for first and last month's rent", donors: 44 },
+  "gta-09": { who: "A family of six", purpose: "for groceries this month", donors: 11 },
+  "gta-10": { who: "A father", purpose: "to repair the car he needs for work", donors: 26 },
+  "gta-11": { who: "A student caring for a parent", purpose: "to catch up on rent", donors: 14 },
+  "gta-12": { who: "A senior on a fixed income", purpose: "for dental treatment", donors: 22, metDaysAgo: 2 },
+  "gta-13": { who: "A family in an overcrowded flat", purpose: "for moving costs", donors: 4 },
+  "gta-14": { who: "A family with school-age children", purpose: "for phone and internet", donors: 2 },
+  "dbn-01": { who: "A single mother of two", purpose: "to keep her home", donors: 31 },
+  "dbn-02": { who: "An elderly widow", purpose: "to keep her utilities on", donors: 27, metDaysAgo: 4 },
+  "dbn-03": { who: "A family after a workplace injury", purpose: "for groceries", donors: 12 },
+  "dbn-04": { who: "A father awaiting surgery", purpose: "for medical bills", donors: 36 },
+  "dbn-05": { who: "A refugee family of five", purpose: "to catch up on rent before an eviction date", donors: 19, urgentInDays: 4 },
+  "dbn-06": { who: "A family with five children", purpose: "for winter clothing and boots", donors: 33 },
+  "dbn-07": { who: "A family with no savings", purpose: "for funeral costs", donors: 52, metDaysAgo: 9 },
+  "dbn-08": { who: "A nurse's aide", purpose: "to keep up with car payments", donors: 10 },
+  "dbn-09": { who: "A household after a medical emergency", purpose: "to clear urgent debts", donors: 21 },
+  "dbn-10": { who: "A newly arrived family", purpose: "for rent", donors: 18 },
+  "dbn-11": { who: "A home with young children", purpose: "for a heating repair", donors: 3 },
+};
+
+/** Built on each load so urgent dates stay within the coming week. */
+export function sampleCampaigns(): RawCampaign[] {
+  return BASE.map((c) => {
+  const x = EXTRA[c.id];
+  return {
+    ...c,
+    who: x?.who ?? null,
+    purpose: x?.purpose ?? null,
+    donor_count: x?.donors ?? 0,
+    urgent: x?.urgentInDays != null,
+    needed_by: x?.urgentInDays != null ? isoDate(x.urgentInDays) : null,
+    met_at: x?.metDaysAgo != null ? new Date(Date.now() - x.metDaysAgo * DAY).toISOString() : null,
+  };
+  });
+}
