@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Masjid Zakat Screens"
+description = "Turns any masjid TV into a display of verified local zakat needs from LaunchGood. A masjid admin sets name, postal code, radius and layout on a setup page; the saved board gets a public full-screen URL showing nearby active, zakat-verified campaigns with QR codes. No accounts."
+version = "1.0.0"
+id = "artifacts/zakat-screens"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18118
+
+[services.development]
+run = "pnpm --filter @workspace/zakat-screens run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/zakat-screens", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/zakat-screens/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18118"
+BASE_PATH = "/"

@@ -1,0 +1,229 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: boards
+    description: Masjid screen boards
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /boards:
+    post:
+      operationId: createBoard
+      tags: [boards]
+      summary: Create a board (geocodes the postal code once)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BoardInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Board"
+        "422":
+          description: Postal code could not be located
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /boards/{boardId}:
+    get:
+      operationId: getBoard
+      tags: [boards]
+      summary: Get a board's settings
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Board
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Board"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /boards/{boardId}/screen:
+    get:
+      operationId: getBoardScreen
+      tags: [boards]
+      summary: Everything the TV screen needs to render
+      parameters:
+        - name: boardId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Screen data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScreenData"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+    BoardLayout:
+      type: string
+      enum: [single, board]
+    BoardInput:
+      type: object
+      required: [masjidName, postalCode, radiusKm, layout]
+      properties:
+        masjidName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        postalCode:
+          type: string
+          minLength: 3
+          maxLength: 12
+        radiusKm:
+          type: integer
+          minimum: 1
+          maximum: 100
+        layout:
+          $ref: "#/components/schemas/BoardLayout"
+    Board:
+      type: object
+      required: [id, masjidName, postalCode, radiusKm, layout, lat, lng, placeName, createdAt]
+      properties:
+        id:
+          type: string
+        masjidName:
+          type: string
+        postalCode:
+          type: string
+        radiusKm:
+          type: integer
+        layout:
+          $ref: "#/components/schemas/BoardLayout"
+        lat:
+          type: number
+        lng:
+          type: number
+        placeName:
+          type: string
+          description: Human-readable place the postal code resolved to
+        createdAt:
+          type: string
+          format: date-time
+    Need:
+      type: object
+      required: [id, title, url, neighbourhood, postalCode, goal, raised, currency, percentFunded, distanceKm]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+          description: One-line description of the need
+        url:
+          type: string
+          description: Campaign page on LaunchGood (QR target)
+        neighbourhood:
+          type: string
+        postalCode:
+          type: string
+        goal:
+          type: number
+        raised:
+          type: number
+        currency:
+          type: string
+          description: ISO currency code, e.g. CAD or USD
+        percentFunded:
+          type: number
+          description: 0-100+, raised / goal * 100
+        distanceKm:
+          type: number
+    LocalTotals:
+      type: object
+      required: [currency, raised, goal, needCount, metCount]
+      properties:
+        currency:
+          type: string
+          description: Majority currency of local needs; totals only sum needs in this currency
+        raised:
+          type: number
+        goal:
+          type: number
+        needCount:
+          type: integer
+          description: Open needs (under 100%) in the totals currency
+        metCount:
+          type: integer
+          description: Needs at 100% in the totals currency
+    ScreenData:
+      type: object
+      required: [board, needs, recentlyMet, totals, radiusKm, generatedAt]
+      properties:
+        board:
+          $ref: "#/components/schemas/Board"
+        needs:
+          type: array
+          description: Open needs (under 100% funded) to rotate through
+          items:
+            $ref: "#/components/schemas/Need"
+        recentlyMet:
+          type: array
+          description: Needs at 100% funded (side panel only)
+          items:
+            $ref: "#/components/schemas/Need"
+        totals:
+          $ref: "#/components/schemas/LocalTotals"
+        radiusKm:
+          type: integer
+          description: Radius actually used for this result
+        generatedAt:
+          type: string
+          format: date-time
