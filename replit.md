@@ -25,7 +25,7 @@ Turns any masjid TV into a display of verified local zakat needs from LaunchGood
 ## Milestone plan (agreed with user, revised: finish product on sample data first)
 
 - M1 (done): setup page + both layouts on sample data.
-- M2 (done): QR → `/s/:boardId/:campaignId` logs the scan (repeat hits from one device, by IP+user-agent, within 10 s collapsed; insert is fire-and-forget) and 302s straight to the campaign with UTM tags. No page in between. Also "$X to go" money line, header, sort by % funded then nearest, `/stats`.
+- M2 (done): QR → `/s/:boardId/:campaignId` logs the scan and 302s straight to the campaign with UTM tags. Repeat hits within 10 s are collapsed by an anonymous `zs_sid` cookie set on the redirect; IP + user-agent only when no cookie (user's rule: shared masjid wifi makes IP-based dedupe undercount). Insert is fire-and-forget. Any campaign still in the data redirects to its own page (even if funded/closed); only unknown IDs go to the LaunchGood homepage. No page in between. Also "$X to go" money line, header, sort by % funded then nearest, `/stats`.
 - M3: screen polish for a real masjid TV test (queued: board QR codes at least 2x bigger, or 3 needs per page).
 - M4: masjid admin tools.
 - M5 (later): real data. CSV loader and LaunchGood API stub already exist but are inactive (sample data is used unless `data/campaigns.csv` exists or `CAMPAIGN_SOURCE` is set).

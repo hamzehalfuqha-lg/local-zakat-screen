@@ -71,7 +71,7 @@ async function fillCoordinates(all: RawCampaign[]): Promise<RawCampaign[]> {
   });
 }
 
-let cache: { at: number; source: string; campaigns: RawCampaign[] } | null = null;
+let cache: { at: number; source: string; all: RawCampaign[]; campaigns: RawCampaign[] } | null = null;
 let inflight: Promise<RawCampaign[]> | null = null;
 
 /**
@@ -87,11 +87,20 @@ export async function getEligibleCampaigns(): Promise<RawCampaign[]> {
     const all = await source.load();
     const eligible = all.filter((c) => c.status === "active" && c.zakat_verified === true);
     const campaigns = await fillCoordinates(eligible);
-    cache = { at: Date.now(), source: source.name, campaigns };
+    cache = { at: Date.now(), source: source.name, all, campaigns };
     logger.info({ source: source.name, total: all.length, eligible: eligible.length }, "Loaded campaigns");
     return campaigns;
   })().finally(() => {
     inflight = null;
   });
   return inflight;
+}
+
+/**
+ * Finds any campaign in the data by ID, including ones no longer shown on
+ * screens (funded, closed, unverified). Used by the QR redirect.
+ */
+export async function findCampaign(id: string): Promise<RawCampaign | undefined> {
+  await getEligibleCampaigns();
+  return cache?.all.find((c) => c.id === id);
 }
