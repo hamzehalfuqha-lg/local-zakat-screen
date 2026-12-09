@@ -13,6 +13,7 @@ import {
   type ScreenData,
 } from "@workspace/api-client-react";
 import { money, moneyWithCode, remaining, scanUrl } from "@/lib/format";
+import { VerifiedBadge } from "@/components/verified-badge";
 import { TV, ROTATION_CARDS, CELEBRATION, EMPTY_STATE, type RotationCard } from "@workspace/content";
 
 /*
@@ -280,20 +281,11 @@ function singleSlides(data: ScreenData): Slide[] {
 
 // ---------- layouts ----------
 
-const BADGE_COLORS = ["#d9534f", "#2f7d8c", "#7a5ea8", "#c27c2c", "#3f8a5a", "#4a6fa5"];
-
-/** Small coloured square with the charity's initials, then "Verified by …". */
+/** Charity logo / imam / ambassador badge, then "Verified by …". */
 function Verified({ need, size = BODY }: { need: Need; size?: number }) {
-  if (!need.verifiedBy) return null;
-  const name = need.verifiedBy;
-  const words = name.split(/\s+/);
-  // Acronym names (NZF, ICNA) use their first letter; others use two initials (Zakat Foundation → ZF).
-  const initials = /^[A-Z]{2,5}$/.test(words[0]!) ? words[0]![0]! : words.filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("") || name[0]!.toUpperCase();
-  const color = BADGE_COLORS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % BADGE_COLORS.length]!;
   return (
-    <span data-testid={`text-verified-${need.id}`} className="inline-flex items-center gap-[0.8vh] text-muted-foreground min-w-0" style={{ fontSize: `${size}vh` }}>
-      <span className="inline-flex items-center justify-center rounded-[0.5vh] text-white font-bold shrink-0" style={{ background: color, width: `${size * 1.25}vh`, height: `${size * 1.25}vh`, fontSize: `${size * 0.55}vh` }}>{initials}</span>
-      <span className="truncate">{TV.verifiedBy(name)}</span>
+    <span className="text-muted-foreground min-w-0 inline-flex" style={{ fontSize: `${size}vh` }}>
+      <VerifiedBadge need={need} size={`${size * 1.8}vh`} />
     </span>
   );
 }

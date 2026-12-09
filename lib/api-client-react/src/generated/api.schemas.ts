@@ -58,6 +58,18 @@ export interface Board {
   createdAt: string;
 }
 
+/**
+ * Who checked this need
+ */
+export type NeedVerifiedType = typeof NeedVerifiedType[keyof typeof NeedVerifiedType];
+
+
+export const NeedVerifiedType = {
+  charity: 'charity',
+  imam: 'imam',
+  ambassador: 'ambassador',
+} as const;
+
 export interface Need {
   id: string;
   /** One-line description of the need */
@@ -86,10 +98,12 @@ export interface Need {
   /** @nullable */
   metAt: string | null;
   /**
-     * Charity that checked this need, e.g. "NZF Canada"
+     * Charity that checked this need (e.g. "NZF Canada"), the imam's masjid, or the ambassador's area
      * @nullable
      */
   verifiedBy: string | null;
+  /** Who checked this need */
+  verifiedType: NeedVerifiedType;
   /**
      * When the need was posted
      * @nullable

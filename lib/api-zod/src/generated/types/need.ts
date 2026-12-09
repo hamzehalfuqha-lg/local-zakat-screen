@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { NeedVerifiedType } from './needVerifiedType';
 
 export interface Need {
   id: string;
@@ -34,10 +35,12 @@ export interface Need {
   /** @nullable */
   metAt: Date | null;
   /**
-     * Charity that checked this need, e.g. "NZF Canada"
+     * Charity that checked this need (e.g. "NZF Canada"), the imam's masjid, or the ambassador's area
      * @nullable
      */
   verifiedBy: string | null;
+  /** Who checked this need */
+  verifiedType: NeedVerifiedType;
   /**
      * When the need was posted
      * @nullable

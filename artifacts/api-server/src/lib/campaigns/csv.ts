@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { CampaignSource, RawCampaign } from "./types";
+import type { CampaignSource, RawCampaign, VerifiedType } from "./types";
 
 const COLUMNS = [
   "id",
@@ -61,6 +61,11 @@ function bool(v: string | undefined): boolean {
   return /^(true|yes|1|y)$/i.test((v ?? "").trim());
 }
 
+function verifiedType(v: string): VerifiedType {
+  const t = v.toLowerCase();
+  return t === "imam" || t === "ambassador" ? t : "charity";
+}
+
 /** Turns CSV text with the agreed 12 columns into campaigns. Throws on a missing column. */
 export function campaignsFromCsv(text: string): RawCampaign[] {
   const [header, ...rows] = parseCsv(text);
@@ -69,7 +74,7 @@ export function campaignsFromCsv(text: string): RawCampaign[] {
   const missing = COLUMNS.filter((c) => !idx.has(c));
   if (missing.length) throw new Error(`Campaign CSV is missing columns: ${missing.join(", ")}`);
   const get = (r: string[], c: (typeof COLUMNS)[number]) => (r[idx.get(c)!] ?? "").trim();
-  // Optional columns: urgent, needed_by, donor_count, who, purpose, met_at, verified_by, posted_at.
+  // Optional columns: urgent, needed_by, donor_count, who, purpose, met_at, verified_by, verified_type, posted_at.
   const opt = (r: string[], c: string) => (idx.has(c) ? (r[idx.get(c)!] ?? "").trim() : "");
 
   return rows
@@ -93,6 +98,7 @@ export function campaignsFromCsv(text: string): RawCampaign[] {
       purpose: opt(r, "purpose") || null,
       met_at: opt(r, "met_at") || null,
       verified_by: opt(r, "verified_by") || null,
+      verified_type: verifiedType(opt(r, "verified_type")),
       posted_at: opt(r, "posted_at") || null,
     }))
     .filter((c) => c.id && c.title && c.url);

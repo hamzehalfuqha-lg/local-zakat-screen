@@ -141,7 +141,8 @@ export const GetBoardScreenResponse = zod.object({
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
   "metAt": zod.coerce.date().nullable(),
-  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need (e.g. "NZF Canada"), the imam\'s masjid, or the ambassador\'s area'),
+  "verifiedType": zod.enum(['charity', 'imam', 'ambassador']).describe('Who checked this need'),
   "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 })).describe('Open needs (under 100% funded) to rotate through'),
   "recentlyMet": zod.array(zod.object({
@@ -160,7 +161,8 @@ export const GetBoardScreenResponse = zod.object({
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
   "metAt": zod.coerce.date().nullable(),
-  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need (e.g. "NZF Canada"), the imam\'s masjid, or the ambassador\'s area'),
+  "verifiedType": zod.enum(['charity', 'imam', 'ambassador']).describe('Who checked this need'),
   "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 })).describe('Needs at 100% funded (side panel only)'),
   "totals": zod.object({
@@ -228,7 +230,8 @@ export const GetScreenPreviewResponse = zod.object({
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
   "metAt": zod.coerce.date().nullable(),
-  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need (e.g. "NZF Canada"), the imam\'s masjid, or the ambassador\'s area'),
+  "verifiedType": zod.enum(['charity', 'imam', 'ambassador']).describe('Who checked this need'),
   "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 })).describe('Open needs (under 100% funded) to rotate through'),
   "recentlyMet": zod.array(zod.object({
@@ -247,7 +250,8 @@ export const GetScreenPreviewResponse = zod.object({
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
   "metAt": zod.coerce.date().nullable(),
-  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need (e.g. "NZF Canada"), the imam\'s masjid, or the ambassador\'s area'),
+  "verifiedType": zod.enum(['charity', 'imam', 'ambassador']).describe('Who checked this need'),
   "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 })).describe('Needs at 100% funded (side panel only)'),
   "totals": zod.object({
@@ -537,7 +541,8 @@ export const GetNeedPageResponse = zod.object({
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
   "metAt": zod.coerce.date().nullable(),
-  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need (e.g. "NZF Canada"), the imam\'s masjid, or the ambassador\'s area'),
+  "verifiedType": zod.enum(['charity', 'imam', 'ambassador']).describe('Who checked this need'),
   "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 }),
   "status": zod.enum(['open', 'met']),

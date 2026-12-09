@@ -1,3 +1,6 @@
+/** Who checked a need: a charity, the imam of a masjid, or a community ambassador. */
+export type VerifiedType = "charity" | "imam" | "ambassador";
+
 /** The agreed campaign data contract (matches the future CSV columns). */
 export interface RawCampaign {
   id: string;
@@ -24,6 +27,11 @@ export interface RawCampaign {
   met_at: string | null;
   /** Charity that checked this need, e.g. "NZF Canada". */
   verified_by: string | null;
+  /**
+   * Who checked it: "charity" (verified_by = charity name), "imam" (verified_by = the imam's masjid),
+   * or "ambassador" (a community ambassador; verified_by = area, optional). Defaults to "charity".
+   */
+  verified_type: VerifiedType;
   /** When the need was posted (ISO date-time), for "Waiting 3 weeks". */
   posted_at: string | null;
 }

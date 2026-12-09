@@ -606,7 +606,7 @@ components:
           format: date-time
     Need:
       type: object
-      required: [id, title, sentence, url, neighbourhood, postalCode, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, metAt, verifiedBy, postedAt]
+      required: [id, title, sentence, url, neighbourhood, postalCode, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, metAt, verifiedBy, verifiedType, postedAt]
       properties:
         id:
           type: string
@@ -648,7 +648,11 @@ components:
           format: date-time
         verifiedBy:
           type: [string, "null"]
-          description: Charity that checked this need, e.g. "NZF Canada"
+          description: Charity that checked this need (e.g. "NZF Canada"), the imam's masjid, or the ambassador's area
+        verifiedType:
+          type: string
+          enum: [charity, imam, ambassador]
+          description: Who checked this need
         postedAt:
           type: [string, "null"]
           format: date-time

@@ -6,9 +6,10 @@ import {
   useFollowNeed,
   logScan,
 } from "@workspace/api-client-react";
-import { Bell, Check, HeartHandshake, ShieldCheck } from "lucide-react";
+import { Bell, Check, HeartHandshake } from "lucide-react";
 import { money, moneyWithCode, giveUrl, remaining } from "@/lib/format";
 import { NEED_PAGE, TV } from "@workspace/content";
+import { VerifiedBadge } from "@/components/verified-badge";
 
 function neededLabel(neededBy: string | null): string {
   if (!neededBy) return TV.urgent(null);
@@ -64,11 +65,9 @@ export default function NeedPage() {
           {NEED_PAGE.raisedOf(money(need.raised, need.currency), moneyWithCode(need.goal, need.currency))}
           {need.donorCount > 0 && ` · ${TV.people(need.donorCount)}`} · {need.neighbourhood}
         </p>
-        {need.verifiedBy && (
-          <p data-testid="text-verified" className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-foreground/80">
-            <ShieldCheck className="h-4 w-4 text-primary" /> {TV.verifiedBy(need.verifiedBy)}
-          </p>
-        )}
+        <p className="mt-2 flex text-sm font-medium text-foreground/80">
+          <VerifiedBadge need={need} size="20px" testId="text-verified" />
+        </p>
       </div>
 
       <a

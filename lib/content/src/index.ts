@@ -120,6 +120,12 @@ export const TV = {
   // Scrolling list (the "Several needs at once" style)
   openCount: (n: number) => `${n} open ${plural(n, "need", "needs")} near this masjid`,
   verifiedBy: (charity: string) => `Verified by ${charity}`,
+  /** "Verified by …" line for any kind of checker: a charity, an imam, or a community ambassador. */
+  verifiedLine: (type: "charity" | "imam" | "ambassador", by: string | null): string | null => {
+    if (type === "imam") return by ? `Imam-verified · ${by}` : "Imam-verified";
+    if (type === "ambassador") return by ? `Verified by a community ambassador in ${by}` : "Verified by a community ambassador";
+    return by ? `Verified by ${by}` : null;
+  },
   /** How long a need has been waiting, from its posted date. */
   waiting: (days: number) => {
     if (days < 1) return "Posted today";

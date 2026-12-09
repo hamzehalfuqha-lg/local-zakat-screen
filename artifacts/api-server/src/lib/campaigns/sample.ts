@@ -1,4 +1,4 @@
-import type { RawCampaign } from "./types";
+import type { RawCampaign, VerifiedType } from "./types";
 
 /**
  * Sample campaigns for the demo, shaped exactly like the agreed data contract.
@@ -9,7 +9,7 @@ import type { RawCampaign } from "./types";
  */
 const lg = (id: string) => `https://www.launchgood.com/?sample=${id}`;
 
-type BaseCampaign = Omit<RawCampaign, "urgent" | "needed_by" | "donor_count" | "who" | "purpose" | "met_at" | "verified_by" | "posted_at">;
+type BaseCampaign = Omit<RawCampaign, "urgent" | "needed_by" | "donor_count" | "who" | "purpose" | "met_at" | "verified_by" | "verified_type" | "posted_at">;
 
 const BASE: BaseCampaign[] = [
   // Toronto / GTA (CAD)
@@ -83,32 +83,33 @@ const EXTRA: Record<string, { who: string; purpose: string; donors: number; urge
  * Which charity checked each sample need, and how many days ago it was posted.
  * Sample attributions for the demo only; real data carries its own verifier.
  */
-const VERIFIED: Record<string, [string, number]> = {
-  "gta-01": ["NZF Canada", 34],
-  "gta-02": ["ICNA Relief Canada", 61],
-  "gta-03": ["NZF Canada", 40],
-  "gta-04": ["Muslim Welfare Centre", 9],
-  "gta-05": ["NZF Canada", 18],
-  "gta-06": ["Islamic Relief Canada", 50],
-  "gta-07": ["ICNA Relief Canada", 95],
-  "gta-08": ["Muslim Welfare Centre", 27],
-  "gta-09": ["Islamic Relief Canada", 130],
-  "gta-10": ["NZF Canada", 44],
-  "gta-11": ["ICNA Relief Canada", 72],
-  "gta-12": ["Muslim Welfare Centre", 30],
-  "gta-13": ["NZF Canada", 20],
-  "gta-14": ["ICNA Relief Canada", 5],
-  "dbn-01": ["Zakat Foundation of America", 38],
-  "dbn-02": ["ICNA Relief USA", 45],
-  "dbn-03": ["Life for Relief and Development", 15],
-  "dbn-04": ["Zakat Foundation of America", 66],
-  "dbn-05": ["ICNA Relief USA", 11],
-  "dbn-06": ["Life for Relief and Development", 80],
-  "dbn-07": ["Zakat Foundation of America", 25],
-  "dbn-08": ["ICNA Relief USA", 120],
-  "dbn-09": ["Zakat Foundation of America", 52],
-  "dbn-10": ["NZF Canada", 33],
-  "dbn-11": ["ICNA Relief USA", 4],
+/** Sample attributions only (demo): [verifier, kind, days since posted]. Imam = their masjid; ambassador = their area. */
+const VERIFIED: Record<string, [string | null, VerifiedType, number]> = {
+  "gta-01": ["Muslims for Humanity", "charity", 34],
+  "gta-02": ["Canada Zakat", "charity", 61],
+  "gta-03": ["Masjid Al-Iman", "imam", 40],
+  "gta-04": ["Muslim Food Bank", "charity", 9],
+  "gta-05": ["Islamic Relief Canada", "charity", 18],
+  "gta-06": ["Muslims for Humanity", "charity", 50],
+  "gta-07": ["Canada Zakat", "charity", 95],
+  "gta-08": ["NZF Canada", "charity", 27],
+  "gta-09": [null, "ambassador", 130],
+  "gta-10": ["Jami Mosque", "imam", 44],
+  "gta-11": ["Muslim Food Bank", "charity", 72],
+  "gta-12": [null, "ambassador", 30],
+  "gta-13": ["Islamic Relief Canada", "charity", 20],
+  "gta-14": ["Muslims for Humanity", "charity", 5],
+  "dbn-01": ["Zakat Foundation of America", "charity", 38],
+  "dbn-02": ["ICNA Relief USA", "charity", 45],
+  "dbn-03": ["Islamic Center of America", "imam", 15],
+  "dbn-04": ["Zakat Foundation of America", "charity", 66],
+  "dbn-05": [null, "ambassador", 11],
+  "dbn-06": ["Life for Relief and Development", "charity", 80],
+  "dbn-07": ["Zakat Foundation of America", "charity", 25],
+  "dbn-08": ["ICNA Relief USA", "charity", 120],
+  "dbn-09": ["American Muslim Society", "imam", 52],
+  "dbn-10": [null, "ambassador", 33],
+  "dbn-11": ["ICNA Relief USA", "charity", 4],
 };
 
 /** Built on each load so urgent dates stay within the coming week. */
@@ -124,7 +125,8 @@ export function sampleCampaigns(): RawCampaign[] {
     needed_by: x?.urgentInDays != null ? isoDate(x.urgentInDays) : null,
     met_at: x?.metDaysAgo != null ? new Date(Date.now() - x.metDaysAgo * DAY).toISOString() : null,
     verified_by: VERIFIED[c.id]?.[0] ?? null,
-    posted_at: VERIFIED[c.id] ? new Date(Date.now() - VERIFIED[c.id]![1] * DAY).toISOString() : null,
+    verified_type: VERIFIED[c.id]?.[1] ?? "charity",
+    posted_at: VERIFIED[c.id] ? new Date(Date.now() - VERIFIED[c.id]![2] * DAY).toISOString() : null,
   };
   });
 }

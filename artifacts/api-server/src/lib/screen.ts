@@ -20,6 +20,7 @@ export interface Need {
   donorCount: number;
   metAt: string | null;
   verifiedBy: string | null;
+  verifiedType: "charity" | "imam" | "ambassador";
   postedAt: string | null;
 }
 
@@ -83,6 +84,7 @@ function withDistance(board: Board, campaigns: RawCampaign[]): Need[] {
       donorCount: c.donor_count,
       metAt: c.met_at,
       verifiedBy: c.verified_by ?? null,
+      verifiedType: c.verified_type ?? "charity",
       postedAt: c.posted_at ?? null,
     });
   }

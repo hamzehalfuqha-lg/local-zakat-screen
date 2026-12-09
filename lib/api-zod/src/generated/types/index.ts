@@ -35,6 +35,7 @@ export * from './localTotals';
 export * from './need';
 export * from './needPage';
 export * from './needPageStatus';
+export * from './needVerifiedType';
 export * from './opsBoard';
 export * from './outbox';
 export * from './outboxMessage';
