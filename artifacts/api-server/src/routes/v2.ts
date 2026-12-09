@@ -1,0 +1,164 @@
+import { Router, type IRouter, type Request } from "express";
+import { randomBytes } from "node:crypto";
+import { sql } from "drizzle-orm";
+import { db, boardsTable, type Board } from "@workspace/db";
+import {
+  GetLocalScreenQueryParams,
+  GetLocalScreenResponse,
+  SaveScreenBody,
+  SaveScreenResponse,
+  GetSavedScreenParams,
+  GetSavedScreenResponse,
+} from "@workspace/api-zod";
+import { geocodeNear } from "../lib/geocode";
+import { locateIp } from "../lib/ip-location";
+import { buildLocalScreen, type ScreenLocation } from "../lib/screen-v2";
+import { newShortCode } from "../lib/shortcode";
+import { checkMasjidName, clientIp, createLimiter, hashToken, newAdminToken } from "../lib/security";
+
+/**
+ * v2 preview of the zero-setup screen (web app at /v2). Additive only: the
+ * current app's routes are untouched. Saved v2 screens are rows in the same
+ * boards table, so the QR redirect, scan logging and admin dashboard work as before.
+ */
+const router: IRouter = Router();
+
+const saveLimit = createLimiter(10, 60 * 60 * 1000);
+const DEFAULT_RADIUS_KM = 25;
+
+const ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
+function newBoardId(): string {
+  return Array.from(randomBytes(8), (b) => ALPHABET[b % ALPHABET.length]).join("");
+}
+
+/** coerce.boolean() treats "false" as true, so read the flag by hand. Default: zakat needs only. */
+function zakatOnlyFrom(req: Request): boolean {
+  const v = String(req.query.zakatOnly ?? "").toLowerCase();
+  return !(v === "false" || v === "0" || v === "no");
+}
+
+router.get("/v2/screen", async (req, res) => {
+  const parsed = GetLocalScreenQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid screen settings" });
+    return;
+  }
+  const near = parsed.data.near?.trim() || null;
+  const radiusKm = parsed.data.radiusKm ?? DEFAULT_RADIUS_KM;
+
+  let point: { lat: number; lng: number } | null = null;
+  let location: ScreenLocation = { source: "none", label: null, query: near };
+  let notFound = false;
+  if (near) {
+    try {
+      const found = await geocodeNear(near);
+      if (found) {
+        point = found;
+        location = { source: "near", label: found.label, query: near };
+      } else notFound = true;
+    } catch (err) {
+      req.log.warn({ err }, "Area lookup failed");
+      notFound = true;
+    }
+  } else {
+    const found = await locateIp(clientIp(req));
+    if (found) {
+      point = found;
+      location = { source: "ip", label: found.label, query: null };
+    }
+  }
+
+  const payload = await buildLocalScreen({ point, location, notFound, radiusKm, zakatOnly: zakatOnlyFrom(req) });
+  res.set("Cache-Control", "no-store");
+  res.json(GetLocalScreenResponse.parse(payload));
+});
+
+function presentSaved(b: Board) {
+  return {
+    id: b.id,
+    shortCode: b.shortCode ?? "",
+    placeName: b.masjidName,
+    near: b.nearQuery ?? b.postalCode,
+    radiusKm: b.radiusKm,
+    layout: b.layout,
+    brandColor: b.brandColor,
+    zakatOnly: b.zakatOnly,
+  };
+}
+
+router.post("/v2/screens", async (req, res) => {
+  const parsed = SaveScreenBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Please check the settings." });
+    return;
+  }
+  const input = parsed.data;
+  const nameError = checkMasjidName(input.placeName);
+  if (nameError) {
+    res.status(422).json({ error: nameError.replace(/masjid/gi, "place") });
+    return;
+  }
+  if (!saveLimit.take(clientIp(req))) {
+    res.status(429).json({ error: "Too many screens saved from this network. Please try again in an hour." });
+    return;
+  }
+  let found;
+  try {
+    found = await geocodeNear(input.near);
+  } catch (err) {
+    req.log.error({ err }, "Area lookup failed");
+    res.status(502).json({ error: "The location service is busy. Please try again in a moment." });
+    return;
+  }
+  if (!found) {
+    res.status(422).json({ error: "We couldn't find that postcode or suburb. Please check it and try again." });
+    return;
+  }
+
+  const adminToken = newAdminToken();
+  const placeName = input.placeName.trim();
+  const [board] = await db
+    .insert(boardsTable)
+    .values({
+      id: newBoardId(),
+      adminTokenHash: hashToken(adminToken),
+      masjidName: placeName,
+      postalCode: input.near.trim().toUpperCase().slice(0, 12),
+      radiusKm: input.radiusKm,
+      layout: input.layout,
+      lat: found.lat,
+      lng: found.lng,
+      placeName: found.label,
+      shortCode: await newShortCode(placeName),
+      nearQuery: input.near.trim(),
+      brandColor: input.brandColor ?? null,
+      zakatOnly: input.zakatOnly,
+    })
+    .returning();
+
+  // The admin token is returned exactly once; only its hash is stored.
+  res.status(201).json(SaveScreenResponse.parse({ screen: presentSaved(board!), adminToken }));
+});
+
+router.get("/v2/screens/:code", async (req, res) => {
+  const { code } = GetSavedScreenParams.parse(req.params);
+  const [board] = await db
+    .select()
+    .from(boardsTable)
+    .where(sql`upper(${boardsTable.shortCode}) = ${code.trim().toUpperCase()}`);
+  if (!board) {
+    res.status(404).json({ error: "No screen with that link" });
+    return;
+  }
+  const data = await buildLocalScreen({
+    point: { lat: board.lat, lng: board.lng },
+    location: { source: "saved", label: board.placeName.split(",")[0] ?? board.placeName, query: board.nearQuery },
+    notFound: false,
+    radiusKm: board.radiusKm,
+    zakatOnly: board.zakatOnly,
+  });
+  res.set("Cache-Control", "no-store");
+  res.json(GetSavedScreenResponse.parse({ screen: presentSaved(board), data }));
+});
+
+export default router;

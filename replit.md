@@ -37,6 +37,12 @@
 - Demo tour (for judges): `/demo` (`pages/demo-flow.tsx`) is a system map: four lanes (admin, TV, phone, beyond), illustrated cards (`components/flow-art.tsx`), labelled gold threads between them (`DEMO_FLOW` in the content file). Numbered cards open tour steps (setup → TV board → one-at-a-time → message card → phone page → celebration → dashboard → poster → phone list → community); phones get a one-column version. A floating Back/Next bar (`components/tour-bar.tsx`, state in sessionStorage) follows the reviewer on every page. `/demo/dashboard` (API `GET /api/demo/dashboard`) shows the demo masjid `demo-gta-5` read-only, and only works for `is_demo` boards. Steps and wording live in `DEMO_TOUR` in the content file. `?layout=single` previews Spotlight on any screen.
 - M7 (later): real data. CSV loader and LaunchGood API stub already exist but are inactive (sample data is used unless `data/campaigns.csv` exists or `CAMPAIGN_SOURCE` is set).
 
+## v2 preview (`artifacts/screen-v2`, served at `/v2/`; not yet approved, `/` is unchanged)
+
+- Zero-setup screen from the reviewer-feedback spec: `/v2/` is the screen (location from `?near=`, else visitor IP via ipwho.is, else all needs), screen mode, settings drawer with optional save → short link `/v2/m/<code>` + admin link `/v2/admin/<token>`. Wording in `screen-v2/src/content.ts`.
+- API: `routes/v2.ts` + `lib/screen-v2.ts` (`GET /api/v2/screen`, `POST /api/v2/screens`, `GET /api/v2/screens/:code`). Saved v2 screens are rows in `boards` (`masjidName` = place name), so redirect/scan logging/admin dashboard are shared. Unsaved screens use boardId `v2-local` in QR links (redirect works, scans not logged).
+- Sample data now has `category` and pooled URLs with `src` (appended by the redirect). All changes are additive; swapping v2 to `/` waits for user approval.
+
 ## Product rules
 
 - Show only status=active and zakat_verified=true. Never show photos or personal names. No payments, no tax-deductible claims.

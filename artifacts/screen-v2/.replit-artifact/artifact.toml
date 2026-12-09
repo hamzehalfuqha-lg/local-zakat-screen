@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/v2/"
+title = "Local Needs Screen (v2 preview)"
+description = "Preview copy of the zero-setup redesign: the home page is the live screen of verified local needs, located by ?near= or IP, with a screen mode, optional settings and saving, category illustrations and two trust badges. Lives beside the current app until approved."
+version = "1.0.0"
+id = "artifacts/screen-v2"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/v2/" ]
+localPort = 20566
+
+[services.development]
+run = "pnpm --filter @workspace/screen-v2 run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/screen-v2", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/screen-v2/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20566"
+BASE_PATH = "/v2/"

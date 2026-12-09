@@ -22,6 +22,12 @@ export const boardsTable = pgTable("boards", {
   /** Last heartbeat from the TV (sent every 5 minutes while the screen is open). */
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** v2 preview screens only (null on v1 boards): what was typed in the area box, e.g. "M1K" or "Scarborough". */
+  nearQuery: text("near_query"),
+  /** v2: venue accent colour, #rrggbb. */
+  brandColor: text("brand_color"),
+  /** v2: true = zakat needs only (default), false = all local needs. */
+  zakatOnly: boolean("zakat_only").notNull().default(true),
 });
 
 export type Board = typeof boardsTable.$inferSelect;

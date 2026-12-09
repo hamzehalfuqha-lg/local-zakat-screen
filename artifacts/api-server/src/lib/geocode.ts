@@ -196,3 +196,48 @@ export function shortPlaceName(placeName: string, postalCode: string): string {
   const tail = [region, shortCode].filter(Boolean).join(" ");
   return [name, tail].filter(Boolean).join(", ") || placeName;
 }
+
+/** A located area for the v2 screen, with a short label for "Showing needs near X". */
+export interface NamedPoint {
+  lat: number;
+  lng: number;
+  label: string;
+}
+
+const looksLikePostcode = (s: string) => {
+  const c = normalisePostalCode(s);
+  return CA_FULL.test(c) || CA_FSA.test(c) || US_ZIP.test(c);
+};
+
+/** "M1K 1A1" -> "Scarborough, ON M1K"; "scarborough" -> "Scarborough". */
+function titleCase(s: string): string {
+  return s.trim().replace(/\s+/g, " ").replace(/\b\p{L}/gu, (m) => m.toUpperCase());
+}
+
+/**
+ * v2: locate a postcode or a suburb/town name. Postcodes use the normal
+ * postcode lookup. Names are searched in Nominatim (Canada and US only), cached.
+ * Returns null when nothing is found.
+ */
+export async function geocodeNear(input: string): Promise<NamedPoint | null> {
+  const text = input.trim().replace(/\s+/g, " ").slice(0, 60);
+  if (text.length < 2) return null;
+  if (looksLikePostcode(text)) {
+    const p = await geocodePostalCode(text);
+    if (!p) return null;
+    const label = shortPlaceName(p.placeName, text).split(",")[0] || normalisePostalCode(text);
+    return { lat: p.lat, lng: p.lng, label };
+  }
+  const key = `place:${text.toLowerCase()}`;
+  const [hit] = await db.select().from(geocodeCacheTable).where(eq(geocodeCacheTable.query, key));
+  if (hit) return { lat: hit.lat, lng: hit.lng, label: hit.placeName };
+  const url = `${NOMINATIM}?${new URLSearchParams({ q: text, countrycodes: "ca,us", format: "json", limit: "1" })}`;
+  const res = await throttled(() => fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } }));
+  if (!res.ok) throw new Error(`Nominatim responded ${res.status}`);
+  const rows = (await res.json()) as Array<{ lat: string; lon: string }>;
+  const first = rows[0];
+  if (!first) return null;
+  const found = { lat: Number(first.lat), lng: Number(first.lon), label: titleCase(text) };
+  await db.insert(geocodeCacheTable).values({ query: key, lat: found.lat, lng: found.lng, placeName: found.label }).onConflictDoNothing();
+  return found;
+}

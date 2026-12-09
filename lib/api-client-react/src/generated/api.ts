@@ -36,13 +36,18 @@ import type {
   ErrorResponse,
   FollowCreated,
   FollowInput,
+  GetLocalScreenParams,
   GetScreenPreviewParams,
   HealthStatus,
   HeartbeatResult,
+  LocalScreen,
   NeedPage,
   OpsBoard,
   Outbox,
   RemoveFollowInput,
+  SavedScreenCreated,
+  SavedScreenInput,
+  SavedScreenView,
   ScanInput,
   ScreenData,
   SimulateMetInput,
@@ -1975,6 +1980,287 @@ export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetLocalScreenUrl = (params?: GetLocalScreenParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v2/screen?${stringifiedParams}` : `/api/v2/screen`
+}
+
+/**
+ * @summary v2 preview: the live screen for wherever the visitor is (?near=, else IP estimate, else all needs)
+ */
+export const getLocalScreen = async (params?: GetLocalScreenParams, options?: Parameters<typeof customFetch>[1]): Promise<LocalScreen> => {
+
+  return customFetch<LocalScreen>(getGetLocalScreenUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalScreenQueryKey = (params?: GetLocalScreenParams,) => {
+    return [
+    `/api/v2/screen`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetLocalScreenQueryOptions = <TData = Awaited<ReturnType<typeof getLocalScreen>>, TError = ErrorType<unknown>>(params?: GetLocalScreenParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalScreen>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalScreenQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalScreen>>> = ({ signal }) => getLocalScreen(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalScreen>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLocalScreenQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalScreen>>>
+export type GetLocalScreenQueryError = ErrorType<unknown>
+
+
+/** @summary v2 preview: the live screen for wherever the visitor is (?near=, else IP estimate, else all needs) */
+export function useGetLocalScreen<TData = Awaited<ReturnType<typeof getLocalScreen>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetLocalScreenParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalScreen>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLocalScreen>>,
+          TError,
+          Awaited<ReturnType<typeof getLocalScreen>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary v2 preview: the live screen for wherever the visitor is (?near=, else IP estimate, else all needs) */
+export function useGetLocalScreen<TData = Awaited<ReturnType<typeof getLocalScreen>>, TError = ErrorType<unknown>>(
+ params?: GetLocalScreenParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalScreen>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLocalScreen>>,
+          TError,
+          Awaited<ReturnType<typeof getLocalScreen>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary v2 preview: the live screen for wherever the visitor is (?near=, else IP estimate, else all needs) */
+export function useGetLocalScreen<TData = Awaited<ReturnType<typeof getLocalScreen>>, TError = ErrorType<unknown>>(
+ params?: GetLocalScreenParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalScreen>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary v2 preview: the live screen for wherever the visitor is (?near=, else IP estimate, else all needs) */
+export function useGetLocalScreen<TData = Awaited<ReturnType<typeof getLocalScreen>>, TError = ErrorType<unknown>>(
+ params?: GetLocalScreenParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalScreen>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLocalScreenQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveScreenUrl = () => {
+
+
+
+
+  return `/api/v2/screens`
+}
+
+/**
+ * @summary v2 preview: save the current screen settings; returns a short link and the private admin token (shown once)
+ */
+export const saveScreen = async (savedScreenInput: SavedScreenInput, options?: Parameters<typeof customFetch>[1]): Promise<SavedScreenCreated> => {
+
+  return customFetch<SavedScreenCreated>(getSaveScreenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(savedScreenInput)
+  }
+);}
+
+
+
+
+
+export const getSaveScreenMutationKey = () => ['saveScreen'] as const;
+
+export const getSaveScreenMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveScreen>>, TError,SaveScreenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveScreen>>, TError,SaveScreenMutationVariables, TContext> => {
+
+const mutationKey = getSaveScreenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveScreen>>, SaveScreenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveScreen(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveScreenMutationResult = NonNullable<Awaited<ReturnType<typeof saveScreen>>>
+    export type SaveScreenMutationBody = BodyType<SavedScreenInput>
+    export type SaveScreenMutationError = ErrorType<ErrorResponse>
+    export type SaveScreenMutationVariables = {data: BodyType<SavedScreenInput>}
+
+    /** @summary v2 preview: save the current screen settings; returns a short link and the private admin token (shown once) */
+export const useSaveScreen = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveScreen>>, TError,SaveScreenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveScreen>>,
+        TError,
+        SaveScreenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveScreenMutationOptions(options), queryClient);
+    }
+
+export const getGetSavedScreenUrl = (code: string,) => {
+
+
+
+
+  return `/api/v2/screens/${code}`
+}
+
+/**
+ * @summary v2 preview: a saved screen by short code, with its live data
+ */
+export const getSavedScreen = async (code: string, options?: Parameters<typeof customFetch>[1]): Promise<SavedScreenView> => {
+
+  return customFetch<SavedScreenView>(getGetSavedScreenUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSavedScreenQueryKey = (code: string,) => {
+    return [
+    `/api/v2/screens/${code}`
+    ] as const;
+    }
+
+
+export const getGetSavedScreenQueryOptions = <TData = Awaited<ReturnType<typeof getSavedScreen>>, TError = ErrorType<ErrorResponse>>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSavedScreen>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSavedScreenQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSavedScreen>>> = ({ signal }) => getSavedScreen(code, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSavedScreen>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSavedScreenQueryResult = NonNullable<Awaited<ReturnType<typeof getSavedScreen>>>
+export type GetSavedScreenQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary v2 preview: a saved screen by short code, with its live data */
+export function useGetSavedScreen<TData = Awaited<ReturnType<typeof getSavedScreen>>, TError = ErrorType<ErrorResponse>>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSavedScreen>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSavedScreen>>,
+          TError,
+          Awaited<ReturnType<typeof getSavedScreen>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary v2 preview: a saved screen by short code, with its live data */
+export function useGetSavedScreen<TData = Awaited<ReturnType<typeof getSavedScreen>>, TError = ErrorType<ErrorResponse>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSavedScreen>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSavedScreen>>,
+          TError,
+          Awaited<ReturnType<typeof getSavedScreen>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary v2 preview: a saved screen by short code, with its live data */
+export function useGetSavedScreen<TData = Awaited<ReturnType<typeof getSavedScreen>>, TError = ErrorType<ErrorResponse>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSavedScreen>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary v2 preview: a saved screen by short code, with its live data */
+export function useGetSavedScreen<TData = Awaited<ReturnType<typeof getSavedScreen>>, TError = ErrorType<ErrorResponse>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSavedScreen>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSavedScreenQueryOptions(code,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

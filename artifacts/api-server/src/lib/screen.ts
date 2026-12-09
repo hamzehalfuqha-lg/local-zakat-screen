@@ -192,6 +192,7 @@ export async function buildPreview(postalCode: string, point: { lat: number; lng
     id: "preview", masjidName: "Your masjid", postalCode, radiusKm, layout: "board",
     lat: point.lat, lng: point.lng, placeName: point.placeName, shortCode: null, adminTokenHash: null,
     approved: false, paused: false, isDemo: false, lastSeenAt: null, createdAt: now,
+    nearQuery: null, brandColor: null, zakatOnly: true,
   };
   return assemble(board, await getEligibleCampaigns());
 }

@@ -89,7 +89,7 @@ async function attachMetDates(campaigns: RawCampaign[]): Promise<RawCampaign[]> 
   return campaigns.map((c) => (dates.has(c.id) ? { ...c, met_at: dates.get(c.id)! } : c));
 }
 
-let cache: { at: number; source: string; all: RawCampaign[]; campaigns: RawCampaign[] } | null = null;
+let cache: { at: number; source: string; all: RawCampaign[]; campaigns: RawCampaign[]; active: RawCampaign[] } | null = null;
 let inflight: Promise<RawCampaign[]> | null = null;
 
 /**
@@ -105,13 +105,22 @@ export async function getEligibleCampaigns(): Promise<RawCampaign[]> {
     const all = await source.load();
     const eligible = all.filter((c) => c.status === "active" && c.zakat_verified === true);
     const campaigns = await attachMetDates(await fillCoordinates(eligible));
-    cache = { at: Date.now(), source: source.name, all, campaigns };
+    // Active needs that are not zakat-eligible: only for v2 screens set to "All local needs".
+    const otherActive = all.filter((c) => c.status === "active" && c.zakat_verified !== true);
+    const active = [...campaigns, ...(otherActive.length ? await attachMetDates(await fillCoordinates(otherActive)) : [])];
+    cache = { at: Date.now(), source: source.name, all, campaigns, active };
     logger.info({ source: source.name, total: all.length, eligible: eligible.length }, "Loaded campaigns");
     return campaigns;
   })().finally(() => {
     inflight = null;
   });
   return inflight;
+}
+
+/** All active campaigns, zakat-eligible or not (v2 "All local needs"). */
+export async function getActiveCampaigns(): Promise<RawCampaign[]> {
+  await getEligibleCampaigns();
+  return cache?.active ?? [];
 }
 
 /**

@@ -45,9 +45,11 @@ function isRepeat(key: string, now: number): boolean {
   return prev != null && now - prev < REPEAT_WINDOW_MS;
 }
 
-function withUtm(url: string, boardId: string): string {
+function withUtm(url: string, boardId: string, src?: string | null): string {
   try {
     const u = new URL(url);
+    // Pooled campaigns: the tracking code tells LaunchGood which need the donation is for.
+    if (src) u.searchParams.set("src", src);
     u.searchParams.set("utm_source", "masjid_screen");
     u.searchParams.set("utm_medium", "qr");
     u.searchParams.set("utm_campaign", boardId);
@@ -97,11 +99,13 @@ router.get("/s/:boardId/:campaignId", async (req, res) => {
   // The target is always a URL from our campaign data, never anything taken from the link.
   let target = FALLBACK_URL;
   let campaignKnown = false;
+  let src: string | null = null;
   try {
     // Any campaign still in the data (even if just funded) goes to its own page.
     const campaign = await findCampaign(campaignId);
     if (campaign) {
       target = campaign.url;
+      src = campaign.src ?? null;
       campaignKnown = true;
     }
   } catch (err) {
@@ -112,7 +116,7 @@ router.get("/s/:boardId/:campaignId", async (req, res) => {
   // phone's repeat scans match it.
   const sid = visitorId(req, res);
   res.set("Cache-Control", "no-store");
-  res.redirect(302, withUtm(target, boardId));
+  res.redirect(302, withUtm(target, boardId, src));
 
   if (req.query.from !== "page") logScan(boardId, campaignId, sid, clientIp(req), campaignKnown);
 });

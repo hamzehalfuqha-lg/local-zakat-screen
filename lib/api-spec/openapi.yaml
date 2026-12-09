@@ -20,6 +20,8 @@ tags:
     description: Phone page for one need and "tell me when it's met"
   - name: ops
     description: Operator pages (password)
+  - name: v2
+    description: Preview of the zero-setup screen (served at /v2)
 paths:
   /healthz:
     get:
@@ -536,8 +538,247 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Stats"
+  /v2/screen:
+    get:
+      operationId: getLocalScreen
+      tags: [v2]
+      summary: "v2 preview: the live screen for wherever the visitor is (?near=, else IP estimate, else all needs)"
+      parameters:
+        - name: near
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 60
+        - name: radiusKm
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: zakatOnly
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Screen data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocalScreen"
+  /v2/screens:
+    post:
+      operationId: saveScreen
+      tags: [v2]
+      summary: "v2 preview: save the current screen settings; returns a short link and the private admin token (shown once)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedScreenInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedScreenCreated"
+        "422":
+          description: Invalid settings or place not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v2/screens/{code}:
+    get:
+      operationId: getSavedScreen
+      tags: [v2]
+      summary: "v2 preview: a saved screen by short code, with its live data"
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Saved screen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedScreenView"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
+    NeedCategory:
+      type: string
+      enum: [rent, utilities, food, medical, transport, school, newcomers]
+    Verifier:
+      type: object
+      required: [type, name, logo]
+      properties:
+        type:
+          type: string
+          enum: [org, masjid_imam, local_volunteer]
+        name:
+          type: [string, "null"]
+          description: Organisation name, or the imam's masjid; null for a local volunteer
+        logo:
+          type: [string, "null"]
+          description: Logo file name under the web app's /logos folder, if we have one
+    LocalNeed:
+      type: object
+      required: [id, sentence, neighbourhood, category, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, zakatEligible, verifier, metAt]
+      properties:
+        id:
+          type: string
+        sentence:
+          type: string
+        neighbourhood:
+          type: string
+        category:
+          $ref: "#/components/schemas/NeedCategory"
+        goal:
+          type: number
+        raised:
+          type: number
+        currency:
+          type: string
+        percentFunded:
+          type: number
+        distanceKm:
+          type: [number, "null"]
+          description: Null when no location is known
+        urgent:
+          type: boolean
+        neededBy:
+          type: [string, "null"]
+          description: YYYY-MM-DD
+        donorCount:
+          type: integer
+        zakatEligible:
+          type: boolean
+          description: Zakat-eligible, checked by LaunchGood
+        verifier:
+          oneOf:
+            - $ref: "#/components/schemas/Verifier"
+            - type: "null"
+        metAt:
+          type: [string, "null"]
+          format: date-time
+    ScreenLocation:
+      type: object
+      required: [source, label, query]
+      properties:
+        source:
+          type: string
+          enum: [near, ip, saved, none]
+          description: "none = location unknown or no needs near it: all needs are shown, soonest needed first"
+        label:
+          type: [string, "null"]
+          description: Short place name, e.g. "Scarborough"
+        query:
+          type: [string, "null"]
+          description: The ?near= text that was asked for (even if it was not found)
+    LocalScreen:
+      type: object
+      required: [location, notFound, needs, recentlyMet, metThisMonth, peopleGave, radiusKm, zakatOnly, refreshSeconds, generatedAt]
+      properties:
+        location:
+          $ref: "#/components/schemas/ScreenLocation"
+        notFound:
+          type: boolean
+          description: True when ?near= could not be located (all needs are shown instead)
+        needs:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocalNeed"
+        recentlyMet:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocalNeed"
+        metThisMonth:
+          type: integer
+        peopleGave:
+          type: integer
+          description: People who gave to the needs shown (open and met)
+        radiusKm:
+          type: integer
+        zakatOnly:
+          type: boolean
+        refreshSeconds:
+          type: integer
+        generatedAt:
+          type: string
+          format: date-time
+    SavedScreenInput:
+      type: object
+      required: [placeName, near, radiusKm, layout, zakatOnly]
+      properties:
+        placeName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        near:
+          type: string
+          minLength: 2
+          maxLength: 60
+        radiusKm:
+          type: integer
+          minimum: 1
+          maximum: 100
+        layout:
+          $ref: "#/components/schemas/BoardLayout"
+        brandColor:
+          type: [string, "null"]
+          pattern: "^#[0-9a-fA-F]{6}$"
+        zakatOnly:
+          type: boolean
+    SavedScreen:
+      type: object
+      required: [id, shortCode, placeName, near, radiusKm, layout, brandColor, zakatOnly]
+      properties:
+        id:
+          type: string
+        shortCode:
+          type: string
+        placeName:
+          type: string
+        near:
+          type: string
+        radiusKm:
+          type: integer
+        layout:
+          $ref: "#/components/schemas/BoardLayout"
+        brandColor:
+          type: [string, "null"]
+        zakatOnly:
+          type: boolean
+    SavedScreenCreated:
+      type: object
+      required: [screen, adminToken]
+      properties:
+        screen:
+          $ref: "#/components/schemas/SavedScreen"
+        adminToken:
+          type: string
+    SavedScreenView:
+      type: object
+      required: [screen, data]
+      properties:
+        screen:
+          $ref: "#/components/schemas/SavedScreen"
+        data:
+          $ref: "#/components/schemas/LocalScreen"
     HealthStatus:
       type: object
       properties:

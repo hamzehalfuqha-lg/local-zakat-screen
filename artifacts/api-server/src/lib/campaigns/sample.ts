@@ -1,4 +1,4 @@
-import type { RawCampaign, VerifiedType } from "./types";
+import type { NeedCategory, RawCampaign, VerifiedType } from "./types";
 
 /**
  * Sample campaigns for the demo, shaped exactly like the agreed data contract.
@@ -27,6 +27,8 @@ const BASE: BaseCampaign[] = [
   { id: "gta-12", title: "Dental treatment for a senior on a fixed income", url: lg("gta-12"), city: "East York", postal_code: "M4C 1A1", lat: 43.6912, lng: -79.3280, goal: 2000, raised: 2000, currency: "CAD", status: "active", zakat_verified: true },
   { id: "gta-13", title: "Moving costs for a family escaping overcrowding", url: lg("gta-13"), city: "Ajax", postal_code: "L1S 1A1", lat: 43.8509, lng: -79.0204, goal: 1900, raised: 300, currency: "CAD", status: "closed", zakat_verified: true },
   { id: "gta-14", title: "Phone and internet so children can attend school online", url: lg("gta-14"), city: "Scarborough", postal_code: "M1P 1A1", lat: 43.7574, lng: -79.2780, goal: 900, raised: 120, currency: "CAD", status: "active", zakat_verified: false },
+  // Active local needs that are not zakat-eligible (shown only when a v2 screen picks "All local needs").
+  { id: "gta-15", title: "Winter boots for a newcomer family", url: lg("gta-15"), city: "Thorncliffe Park", postal_code: "M4H 1A1", lat: 43.7060, lng: -79.3480, goal: 700, raised: 260, currency: "CAD", status: "active", zakat_verified: false },
 
   // Dearborn, Michigan and surrounding area (USD), plus Windsor, Ontario (CAD)
   { id: "dbn-01", title: "Rent support for a single mother of two", url: lg("dbn-01"), city: "East Dearborn", postal_code: "48126", lat: 42.3290, lng: -83.1760, goal: 4200, raised: 2730, currency: "USD", status: "active", zakat_verified: true },
@@ -66,6 +68,7 @@ const EXTRA: Record<string, { who: string; purpose: string; donors: number; urge
   "gta-12": { who: "A senior on a fixed income", purpose: "for dental treatment", donors: 22, metDaysAgo: 2 },
   "gta-13": { who: "A family in an overcrowded flat", purpose: "for moving costs", donors: 4 },
   "gta-14": { who: "A family with school-age children", purpose: "for phone and internet", donors: 2 },
+  "gta-15": { who: "A newcomer family", purpose: "for winter boots", donors: 6 },
   "dbn-01": { who: "A single mother of two", purpose: "to keep her home", donors: 31 },
   "dbn-02": { who: "An elderly widow", purpose: "to keep her utilities on", donors: 27, metDaysAgo: 4 },
   "dbn-03": { who: "A family after a workplace injury", purpose: "for groceries", donors: 12 },
@@ -99,6 +102,7 @@ const VERIFIED: Record<string, [string | null, VerifiedType, number]> = {
   "gta-12": [null, "ambassador", 30],
   "gta-13": ["Islamic Relief Canada", "charity", 20],
   "gta-14": ["Muslims for Humanity", "charity", 5],
+  "gta-15": [null, "ambassador", 8],
   "dbn-01": ["Zakat Foundation of America", "charity", 38],
   "dbn-02": ["ICNA Relief USA", "charity", 45],
   "dbn-03": ["Islamic Center of America", "imam", 15],
@@ -112,12 +116,37 @@ const VERIFIED: Record<string, [string | null, VerifiedType, number]> = {
   "dbn-11": ["ICNA Relief USA", "charity", 4],
 };
 
+/** Kind of need, for the v2 illustrations. */
+const CATEGORY: Record<string, NeedCategory> = {
+  "gta-01": "rent", "gta-02": "utilities", "gta-03": "newcomers", "gta-04": "utilities", "gta-05": "rent",
+  "gta-06": "school", "gta-07": "medical", "gta-08": "rent", "gta-09": "food", "gta-10": "transport",
+  "gta-11": "rent", "gta-12": "medical", "gta-13": "rent", "gta-14": "school", "gta-15": "newcomers",
+  "dbn-01": "rent", "dbn-02": "utilities", "dbn-03": "food", "dbn-04": "medical", "dbn-05": "newcomers",
+  "dbn-06": "school", "dbn-07": "food", "dbn-08": "transport", "dbn-09": "medical", "dbn-10": "newcomers",
+  "dbn-11": "utilities",
+};
+
+/**
+ * Pooled campaigns: these needs share one campaign page and are told apart by
+ * a tracking code (?src=). All other needs have their own campaign page.
+ */
+const POOLED: Record<string, [string, string]> = {
+  "gta-01": [lg("pooled-gta-rent"), "gta-rent-01"],
+  "gta-08": [lg("pooled-gta-rent"), "gta-rent-08"],
+  "gta-11": [lg("pooled-gta-rent"), "gta-rent-11"],
+  "dbn-03": [lg("pooled-dbn-food"), "dbn-food-03"],
+  "dbn-07": [lg("pooled-dbn-food"), "dbn-food-07"],
+};
+
 /** Built on each load so urgent dates stay within the coming week. */
 export function sampleCampaigns(): RawCampaign[] {
   return BASE.map((c) => {
   const x = EXTRA[c.id];
   return {
     ...c,
+    url: POOLED[c.id]?.[0] ?? c.url,
+    src: POOLED[c.id]?.[1] ?? null,
+    category: CATEGORY[c.id] ?? null,
     who: x?.who ?? null,
     purpose: x?.purpose ?? null,
     donor_count: x?.donors ?? 0,

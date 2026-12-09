@@ -1,0 +1,74 @@
+import type { LocalNeed } from "@workspace/api-client-react";
+import { V2 } from "@/content";
+
+const DOLLAR = new Set(["USD", "CAD", "AUD", "NZD"]);
+export function money(n: number, currency: string): string {
+  const v = Math.max(0, Math.round(n)).toLocaleString("en-US");
+  return DOLLAR.has(currency.toUpperCase()) ? `$${v}` : `${v} ${currency.toUpperCase()}`;
+}
+export const toGo = (n: LocalNeed) => money(n.goal - n.raised, n.currency);
+
+export function urgentLabel(neededBy: string | null): string {
+  if (!neededBy) return V2.urgent(null);
+  const [y, m, d] = neededBy.split("-").map(Number);
+  const due = new Date(y!, m! - 1, d!);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((due.getTime() - today.getTime()) / 86_400_000);
+  if (days <= 0) return V2.urgentToday;
+  if (days === 1) return V2.urgent("tomorrow");
+  if (days < 7) return V2.urgent(due.toLocaleDateString("en-US", { weekday: "long" }));
+  return V2.urgent(due.toLocaleDateString("en-US", { month: "long", day: "numeric" }));
+}
+
+export const almostThere = (n: LocalNeed) => !n.urgent && n.percentFunded >= 80 && n.percentFunded < 100;
+
+export const scanUrl = (boardId: string, needId: string) => `${window.location.origin}/s/${boardId}/${needId}`;
+
+export function initials(name: string): string {
+  const words = name.split(/\s+/);
+  if (/^[A-Z]{2,5}$/.test(words[0]!)) return words[0]!.slice(0, 3);
+  return words.filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("") || name[0]!.toUpperCase();
+}
+
+export type Layout = "board" | "single";
+export interface ScreenSettings {
+  placeName: string;
+  near: string;
+  radiusKm: number;
+  layout: Layout;
+  brandColor: string | null;
+  zakatOnly: boolean;
+}
+export const DEFAULTS: ScreenSettings = { placeName: "", near: "", radiusKm: 15, layout: "board", brandColor: null, zakatOnly: true };
+const LS = "v2-screen-settings";
+
+/** URL wins over localStorage, localStorage over defaults. */
+export function readSettings(): ScreenSettings {
+  let s: ScreenSettings = { ...DEFAULTS };
+  try { s = { ...s, ...JSON.parse(localStorage.getItem(LS) || "{}") }; } catch { /* ignore */ }
+  const p = new URLSearchParams(window.location.search);
+  if (p.has("near")) s.near = p.get("near") || "";
+  if (p.has("place")) s.placeName = p.get("place") || "";
+  if (p.get("radius")) s.radiusKm = Math.min(100, Math.max(1, Number(p.get("radius")) || s.radiusKm));
+  const l = p.get("layout");
+  if (l === "board" || l === "single") s.layout = l;
+  const c = p.get("color");
+  if (c && /^[0-9a-fA-F]{6}$/.test(c)) s.brandColor = `#${c}`;
+  if (p.get("all") === "1") s.zakatOnly = false;
+  return s;
+}
+
+export function writeSettings(s: ScreenSettings) {
+  try { localStorage.setItem(LS, JSON.stringify(s)); } catch { /* ignore */ }
+  const p = new URLSearchParams(window.location.search);
+  const set = (k: string, v: string | null) => (v ? p.set(k, v) : p.delete(k));
+  set("near", s.near.trim() || null);
+  set("place", s.placeName.trim() || null);
+  set("radius", s.radiusKm !== DEFAULTS.radiusKm ? String(s.radiusKm) : null);
+  set("layout", s.layout !== "board" ? s.layout : null);
+  set("color", s.brandColor ? s.brandColor.slice(1) : null);
+  set("all", s.zakatOnly ? null : "1");
+  const q = p.toString();
+  window.history.replaceState(null, "", window.location.pathname + (q ? `?${q}` : ""));
+}

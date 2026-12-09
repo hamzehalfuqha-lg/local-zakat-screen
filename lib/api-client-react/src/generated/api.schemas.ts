@@ -5,12 +5,111 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export interface HealthStatus {
-  status: string;
+export type NeedCategory = typeof NeedCategory[keyof typeof NeedCategory];
+
+
+export const NeedCategory = {
+  rent: 'rent',
+  utilities: 'utilities',
+  food: 'food',
+  medical: 'medical',
+  transport: 'transport',
+  school: 'school',
+  newcomers: 'newcomers',
+} as const;
+
+export type VerifierType = typeof VerifierType[keyof typeof VerifierType];
+
+
+export const VerifierType = {
+  org: 'org',
+  masjid_imam: 'masjid_imam',
+  local_volunteer: 'local_volunteer',
+} as const;
+
+export interface Verifier {
+  type: VerifierType;
+  /**
+     * Organisation name, or the imam's masjid; null for a local volunteer
+     * @nullable
+     */
+  name: string | null;
+  /**
+     * Logo file name under the web app's /logos folder, if we have one
+     * @nullable
+     */
+  logo: string | null;
 }
 
-export interface ErrorResponse {
-  error: string;
+export interface LocalNeed {
+  id: string;
+  sentence: string;
+  neighbourhood: string;
+  category: NeedCategory;
+  goal: number;
+  raised: number;
+  currency: string;
+  percentFunded: number;
+  /**
+     * Null when no location is known
+     * @nullable
+     */
+  distanceKm: number | null;
+  urgent: boolean;
+  /**
+     * YYYY-MM-DD
+     * @nullable
+     */
+  neededBy: string | null;
+  donorCount: number;
+  /** Zakat-eligible, checked by LaunchGood */
+  zakatEligible: boolean;
+  verifier: Verifier | null;
+  /** @nullable */
+  metAt: string | null;
+}
+
+/**
+ * none = location unknown or no needs near it: all needs are shown, soonest needed first
+ */
+export type ScreenLocationSource = typeof ScreenLocationSource[keyof typeof ScreenLocationSource];
+
+
+export const ScreenLocationSource = {
+  near: 'near',
+  ip: 'ip',
+  saved: 'saved',
+  none: 'none',
+} as const;
+
+export interface ScreenLocation {
+  /** none = location unknown or no needs near it: all needs are shown, soonest needed first */
+  source: ScreenLocationSource;
+  /**
+     * Short place name, e.g. "Scarborough"
+     * @nullable
+     */
+  label: string | null;
+  /**
+     * The ?near= text that was asked for (even if it was not found)
+     * @nullable
+     */
+  query: string | null;
+}
+
+export interface LocalScreen {
+  location: ScreenLocation;
+  /** True when ?near= could not be located (all needs are shown instead) */
+  notFound: boolean;
+  needs: LocalNeed[];
+  recentlyMet: LocalNeed[];
+  metThisMonth: number;
+  /** People who gave to the needs shown (open and met) */
+  peopleGave: number;
+  radiusKm: number;
+  zakatOnly: boolean;
+  refreshSeconds: number;
+  generatedAt: string;
 }
 
 export type BoardLayout = typeof BoardLayout[keyof typeof BoardLayout];
@@ -20,6 +119,61 @@ export const BoardLayout = {
   single: 'single',
   board: 'board',
 } as const;
+
+export interface SavedScreenInput {
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  placeName: string;
+  /**
+     * @minLength 2
+     * @maxLength 60
+     */
+  near: string;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  radiusKm: number;
+  layout: BoardLayout;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  brandColor?: string | null;
+  zakatOnly: boolean;
+}
+
+export interface SavedScreen {
+  id: string;
+  shortCode: string;
+  placeName: string;
+  near: string;
+  radiusKm: number;
+  layout: BoardLayout;
+  /** @nullable */
+  brandColor: string | null;
+  zakatOnly: boolean;
+}
+
+export interface SavedScreenCreated {
+  screen: SavedScreen;
+  adminToken: string;
+}
+
+export interface SavedScreenView {
+  screen: SavedScreen;
+  data: LocalScreen;
+}
+
+export interface HealthStatus {
+  status: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
 
 export interface BoardInput {
   /**
@@ -410,5 +564,16 @@ export interface Community {
 
 export type GetScreenPreviewParams = {
   postalCode: string;
+};
+
+export type GetLocalScreenParams = {
+  /** @maxLength 60 */
+  near?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  radiusKm?: number;
+  zakatOnly?: boolean;
 };
 

@@ -5,6 +5,7 @@ import adminRouter from "./admin";
 import opsRouter from "./ops";
 import followsRouter from "./follows";
 import communityRouter from "./community";
+import v2Router from "./v2";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(adminRouter);
 router.use(opsRouter);
 router.use(followsRouter);
 router.use(communityRouter);
+router.use(v2Router);
 
 export default router;

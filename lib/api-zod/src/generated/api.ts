@@ -712,3 +712,193 @@ export const GetStatsResponse = zod.object({
 })
 
 
+/**
+ * @summary v2 preview: the live screen for wherever the visitor is (?near=, else IP estimate, else all needs)
+ */
+export const getLocalScreenQueryNearMax = 60;
+
+export const getLocalScreenQueryRadiusKmMin = 1;
+export const getLocalScreenQueryRadiusKmMax = 100;
+
+
+
+export const GetLocalScreenQueryParams = zod.object({
+  "near": zod.coerce.string().max(getLocalScreenQueryNearMax).optional(),
+  "radiusKm": zod.coerce.number().int().min(getLocalScreenQueryRadiusKmMin).max(getLocalScreenQueryRadiusKmMax).optional(),
+  "zakatOnly": zod.coerce.boolean().optional()
+})
+
+export const GetLocalScreenResponse = zod.object({
+  "location": zod.object({
+  "source": zod.enum(['near', 'ip', 'saved', 'none']).describe('none = location unknown or no needs near it: all needs are shown, soonest needed first'),
+  "label": zod.string().nullable().describe('Short place name, e.g. "Scarborough"'),
+  "query": zod.string().nullable().describe('The ?near= text that was asked for (even if it was not found)')
+}),
+  "notFound": zod.boolean().describe('True when ?near= could not be located (all needs are shown instead)'),
+  "needs": zod.array(zod.object({
+  "id": zod.string(),
+  "sentence": zod.string(),
+  "neighbourhood": zod.string(),
+  "category": zod.enum(['rent', 'utilities', 'food', 'medical', 'transport', 'school', 'newcomers']),
+  "goal": zod.number(),
+  "raised": zod.number(),
+  "currency": zod.string(),
+  "percentFunded": zod.number(),
+  "distanceKm": zod.number().nullable().describe('Null when no location is known'),
+  "urgent": zod.boolean(),
+  "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
+  "donorCount": zod.int(),
+  "zakatEligible": zod.boolean().describe('Zakat-eligible, checked by LaunchGood'),
+  "verifier": zod.union([zod.object({
+  "type": zod.enum(['org', 'masjid_imam', 'local_volunteer']),
+  "name": zod.string().nullable().describe('Organisation name, or the imam\'s masjid; null for a local volunteer'),
+  "logo": zod.string().nullable().describe('Logo file name under the web app\'s /logos folder, if we have one')
+}),zod.null()]),
+  "metAt": zod.coerce.date().nullable()
+})),
+  "recentlyMet": zod.array(zod.object({
+  "id": zod.string(),
+  "sentence": zod.string(),
+  "neighbourhood": zod.string(),
+  "category": zod.enum(['rent', 'utilities', 'food', 'medical', 'transport', 'school', 'newcomers']),
+  "goal": zod.number(),
+  "raised": zod.number(),
+  "currency": zod.string(),
+  "percentFunded": zod.number(),
+  "distanceKm": zod.number().nullable().describe('Null when no location is known'),
+  "urgent": zod.boolean(),
+  "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
+  "donorCount": zod.int(),
+  "zakatEligible": zod.boolean().describe('Zakat-eligible, checked by LaunchGood'),
+  "verifier": zod.union([zod.object({
+  "type": zod.enum(['org', 'masjid_imam', 'local_volunteer']),
+  "name": zod.string().nullable().describe('Organisation name, or the imam\'s masjid; null for a local volunteer'),
+  "logo": zod.string().nullable().describe('Logo file name under the web app\'s /logos folder, if we have one')
+}),zod.null()]),
+  "metAt": zod.coerce.date().nullable()
+})),
+  "metThisMonth": zod.int(),
+  "peopleGave": zod.int().describe('People who gave to the needs shown (open and met)'),
+  "radiusKm": zod.int(),
+  "zakatOnly": zod.boolean(),
+  "refreshSeconds": zod.int(),
+  "generatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary v2 preview: save the current screen settings; returns a short link and the private admin token (shown once)
+ */
+export const saveScreenBodyPlaceNameMin = 1;
+export const saveScreenBodyPlaceNameMax = 60;
+
+export const saveScreenBodyNearMin = 2;
+export const saveScreenBodyNearMax = 60;
+
+export const saveScreenBodyRadiusKmMin = 1;
+export const saveScreenBodyRadiusKmMax = 100;
+
+export const saveScreenBodyBrandColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+
+
+export const SaveScreenBody = zod.object({
+  "placeName": zod.string().min(saveScreenBodyPlaceNameMin).max(saveScreenBodyPlaceNameMax),
+  "near": zod.string().min(saveScreenBodyNearMin).max(saveScreenBodyNearMax),
+  "radiusKm": zod.int().min(saveScreenBodyRadiusKmMin).max(saveScreenBodyRadiusKmMax),
+  "layout": zod.enum(['single', 'board']),
+  "brandColor": zod.string().regex(saveScreenBodyBrandColorRegExp).nullish(),
+  "zakatOnly": zod.boolean()
+})
+
+export const SaveScreenResponse = zod.object({
+  "screen": zod.object({
+  "id": zod.string(),
+  "shortCode": zod.string(),
+  "placeName": zod.string(),
+  "near": zod.string(),
+  "radiusKm": zod.int(),
+  "layout": zod.enum(['single', 'board']),
+  "brandColor": zod.string().nullable(),
+  "zakatOnly": zod.boolean()
+}),
+  "adminToken": zod.string()
+})
+
+
+/**
+ * @summary v2 preview: a saved screen by short code, with its live data
+ */
+export const GetSavedScreenParams = zod.object({
+  "code": zod.coerce.string()
+})
+
+export const GetSavedScreenResponse = zod.object({
+  "screen": zod.object({
+  "id": zod.string(),
+  "shortCode": zod.string(),
+  "placeName": zod.string(),
+  "near": zod.string(),
+  "radiusKm": zod.int(),
+  "layout": zod.enum(['single', 'board']),
+  "brandColor": zod.string().nullable(),
+  "zakatOnly": zod.boolean()
+}),
+  "data": zod.object({
+  "location": zod.object({
+  "source": zod.enum(['near', 'ip', 'saved', 'none']).describe('none = location unknown or no needs near it: all needs are shown, soonest needed first'),
+  "label": zod.string().nullable().describe('Short place name, e.g. "Scarborough"'),
+  "query": zod.string().nullable().describe('The ?near= text that was asked for (even if it was not found)')
+}),
+  "notFound": zod.boolean().describe('True when ?near= could not be located (all needs are shown instead)'),
+  "needs": zod.array(zod.object({
+  "id": zod.string(),
+  "sentence": zod.string(),
+  "neighbourhood": zod.string(),
+  "category": zod.enum(['rent', 'utilities', 'food', 'medical', 'transport', 'school', 'newcomers']),
+  "goal": zod.number(),
+  "raised": zod.number(),
+  "currency": zod.string(),
+  "percentFunded": zod.number(),
+  "distanceKm": zod.number().nullable().describe('Null when no location is known'),
+  "urgent": zod.boolean(),
+  "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
+  "donorCount": zod.int(),
+  "zakatEligible": zod.boolean().describe('Zakat-eligible, checked by LaunchGood'),
+  "verifier": zod.union([zod.object({
+  "type": zod.enum(['org', 'masjid_imam', 'local_volunteer']),
+  "name": zod.string().nullable().describe('Organisation name, or the imam\'s masjid; null for a local volunteer'),
+  "logo": zod.string().nullable().describe('Logo file name under the web app\'s /logos folder, if we have one')
+}),zod.null()]),
+  "metAt": zod.coerce.date().nullable()
+})),
+  "recentlyMet": zod.array(zod.object({
+  "id": zod.string(),
+  "sentence": zod.string(),
+  "neighbourhood": zod.string(),
+  "category": zod.enum(['rent', 'utilities', 'food', 'medical', 'transport', 'school', 'newcomers']),
+  "goal": zod.number(),
+  "raised": zod.number(),
+  "currency": zod.string(),
+  "percentFunded": zod.number(),
+  "distanceKm": zod.number().nullable().describe('Null when no location is known'),
+  "urgent": zod.boolean(),
+  "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
+  "donorCount": zod.int(),
+  "zakatEligible": zod.boolean().describe('Zakat-eligible, checked by LaunchGood'),
+  "verifier": zod.union([zod.object({
+  "type": zod.enum(['org', 'masjid_imam', 'local_volunteer']),
+  "name": zod.string().nullable().describe('Organisation name, or the imam\'s masjid; null for a local volunteer'),
+  "logo": zod.string().nullable().describe('Logo file name under the web app\'s /logos folder, if we have one')
+}),zod.null()]),
+  "metAt": zod.coerce.date().nullable()
+})),
+  "metThisMonth": zod.int(),
+  "peopleGave": zod.int().describe('People who gave to the needs shown (open and met)'),
+  "radiusKm": zod.int(),
+  "zakatOnly": zod.boolean(),
+  "refreshSeconds": zod.int(),
+  "generatedAt": zod.coerce.date()
+})
+})
+
+

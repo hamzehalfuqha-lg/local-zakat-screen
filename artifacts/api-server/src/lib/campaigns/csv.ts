@@ -74,7 +74,7 @@ export function campaignsFromCsv(text: string): RawCampaign[] {
   const missing = COLUMNS.filter((c) => !idx.has(c));
   if (missing.length) throw new Error(`Campaign CSV is missing columns: ${missing.join(", ")}`);
   const get = (r: string[], c: (typeof COLUMNS)[number]) => (r[idx.get(c)!] ?? "").trim();
-  // Optional columns: urgent, needed_by, donor_count, who, purpose, met_at, verified_by, verified_type, posted_at.
+  // Optional columns: urgent, needed_by, donor_count, who, purpose, met_at, verified_by, verified_type, posted_at, category, src.
   const opt = (r: string[], c: string) => (idx.has(c) ? (r[idx.get(c)!] ?? "").trim() : "");
 
   return rows
@@ -100,6 +100,8 @@ export function campaignsFromCsv(text: string): RawCampaign[] {
       verified_by: opt(r, "verified_by") || null,
       verified_type: verifiedType(opt(r, "verified_type")),
       posted_at: opt(r, "posted_at") || null,
+      category: (opt(r, "category") || null) as RawCampaign["category"],
+      src: opt(r, "src") || null,
     }))
     .filter((c) => c.id && c.title && c.url);
 }

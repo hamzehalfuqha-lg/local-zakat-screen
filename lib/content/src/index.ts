@@ -175,6 +175,17 @@ export function needSentence(who: string | null, distance: string, purpose: stri
   return `${who ?? "A neighbour"}, ${distance} away, ${verb}${purpose ? ` ${purpose}` : ""}.`;
 }
 
+/**
+ * v2 preview sentence. With a location: "A mother of three, 8 km away, needs help to keep her home."
+ * Without one: "A mother of three in Scarborough needs help to keep her home."
+ */
+export function needSentenceV2(who: string | null, place: { distance: string } | { neighbourhood: string }, purpose: string | null, met = false): string {
+  const verb = met ? "needed help" : "needs help";
+  const tail = purpose ? ` ${purpose}` : "";
+  if ("distance" in place) return `${who ?? "A neighbour"}, ${place.distance} away, ${verb}${tail}.`;
+  return `${who ?? "A neighbour"} in ${place.neighbourhood} ${verb}${tail}.`;
+}
+
 // ---------- Phone page after a scan ----------
 
 export const NEED_PAGE = {

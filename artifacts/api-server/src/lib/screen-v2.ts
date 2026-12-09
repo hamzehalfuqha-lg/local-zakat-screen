@@ -1,0 +1,169 @@
+import { needSentenceV2 } from "@workspace/content";
+import { getActiveCampaigns, getEligibleCampaigns, REFRESH_MS, type RawCampaign } from "./campaigns";
+import type { NeedCategory } from "./campaigns/types";
+
+/** v2 preview screen: one need as shown on the zero-setup screen. */
+export interface LocalNeed {
+  id: string;
+  sentence: string;
+  neighbourhood: string;
+  category: NeedCategory;
+  goal: number;
+  raised: number;
+  currency: string;
+  percentFunded: number;
+  distanceKm: number | null;
+  urgent: boolean;
+  neededBy: string | null;
+  donorCount: number;
+  zakatEligible: boolean;
+  verifier: { type: "org" | "masjid_imam" | "local_volunteer"; name: string | null; logo: string | null } | null;
+  metAt: string | null;
+}
+
+export interface ScreenLocation {
+  source: "near" | "ip" | "saved" | "none";
+  label: string | null;
+  query: string | null;
+}
+
+const MAX_URGENT = 2;
+const WIDEN_STEPS_KM = [25, 50, 75, 100];
+const MIN_NEEDS = 3;
+
+/** Logo files in the web app's /logos folder, by organisation name. */
+const LOGOS: Record<string, string> = {
+  "nzf canada": "nzf.png",
+  "canada zakat": "canada-zakat.png",
+  "muslims for humanity": "muslims-for-humanity.png",
+  "muslim food bank": "muslim-food-bank.png",
+  "islamic relief canada": "islamic-relief-canada.png",
+};
+
+/** Keyword guess when the data has no category. */
+function guessCategory(title: string): NeedCategory {
+  const t = title.toLowerCase();
+  if (/heat|utilit|hydro|electric|gas bill|shut-off/.test(t)) return "utilities";
+  if (/grocer|food|meal/.test(t)) return "food";
+  if (/medic|dental|surgery|treatment|hospital/.test(t)) return "medical";
+  if (/car|transport|bus|travel/.test(t)) return "transport";
+  if (/school|student|books|supplies/.test(t)) return "school";
+  if (/refugee|newcomer|newly arrived/.test(t)) return "newcomers";
+  return "rent";
+}
+
+function verifierFor(c: RawCampaign): LocalNeed["verifier"] {
+  if (c.verified_type === "imam") return c.verified_by ? { type: "masjid_imam", name: c.verified_by, logo: null } : null;
+  if (c.verified_type === "ambassador") return { type: "local_volunteer", name: null, logo: null };
+  if (!c.verified_by) return null;
+  return { type: "org", name: c.verified_by, logo: LOGOS[c.verified_by.toLowerCase()] ?? null };
+}
+
+function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(bLat - aLat);
+  const dLng = toRad(bLng - aLng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+function toNeed(c: RawCampaign, distanceKm: number | null): LocalNeed {
+  const met = c.goal - c.raised <= 0;
+  const place =
+    distanceKm == null
+      ? { neighbourhood: c.city }
+      : { distance: distanceKm < 1 ? "less than 1 km" : `${Math.round(distanceKm)} km` };
+  return {
+    id: c.id,
+    sentence: needSentenceV2(c.who ?? null, place, c.purpose ?? null, met),
+    neighbourhood: c.city,
+    category: c.category ?? guessCategory(c.title),
+    goal: c.goal,
+    raised: c.raised,
+    currency: c.currency,
+    percentFunded: Math.round((c.raised / c.goal) * 1000) / 10,
+    distanceKm,
+    urgent: c.urgent,
+    neededBy: c.needed_by,
+    donorCount: c.donor_count,
+    zakatEligible: c.zakat_verified === true,
+    verifier: verifierFor(c),
+    metAt: c.met_at,
+  };
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+const bySoonest = (a: LocalNeed, b: LocalNeed) =>
+  (a.neededBy ?? "9999").localeCompare(b.neededBy ?? "9999") || b.percentFunded - a.percentFunded;
+const byFundedThenNearest = (a: LocalNeed, b: LocalNeed) =>
+  b.percentFunded - a.percentFunded || (a.distanceKm ?? 0) - (b.distanceKm ?? 0);
+
+/** Urgent first (max 2, soonest due), then the rest in the given order. */
+function order(open: LocalNeed[], rest: (a: LocalNeed, b: LocalNeed) => number): LocalNeed[] {
+  const t = today();
+  const urgent = open
+    .filter((n) => n.urgent && (!n.neededBy || n.neededBy >= t))
+    .sort(bySoonest)
+    .slice(0, MAX_URGENT);
+  const ids = new Set(urgent.map((n) => n.id));
+  return [...urgent, ...open.filter((n) => !ids.has(n.id)).map((n) => ({ ...n, urgent: false })).sort(rest)];
+}
+
+export interface LocalScreenInput {
+  point: { lat: number; lng: number } | null;
+  location: ScreenLocation;
+  notFound: boolean;
+  radiusKm: number;
+  zakatOnly: boolean;
+}
+
+/**
+ * Builds the v2 screen. With a location: needs within the radius, widened
+ * 25/50/75/100 km until at least 3 open needs. Without one (or nothing within
+ * 100 km): every need, soonest needed first, and location.source = "none".
+ */
+export async function buildLocalScreen(input: LocalScreenInput) {
+  const campaigns = (input.zakatOnly ? await getEligibleCampaigns() : await getActiveCampaigns()).filter(
+    (c) => c.lat != null && c.lng != null && c.goal > 0,
+  );
+
+  let location = input.location;
+  let radiusKm = input.radiusKm;
+  let local: LocalNeed[] = [];
+  if (input.point) {
+    const { lat, lng } = input.point;
+    const all = campaigns.map((c) => toNeed(c, Math.round(haversineKm(lat, lng, c.lat!, c.lng!) * 10) / 10));
+    for (const r of [input.radiusKm, ...WIDEN_STEPS_KM.filter((s) => s > input.radiusKm)]) {
+      radiusKm = r;
+      local = all.filter((n) => n.distanceKm! <= r);
+      if (local.filter((n) => n.percentFunded < 100).length >= MIN_NEEDS) break;
+    }
+    if (!local.some((n) => n.percentFunded < 100)) local = [];
+  }
+  const located = local.length > 0;
+  if (!located) {
+    local = campaigns.map((c) => toNeed(c, null));
+    if (location.source !== "saved") location = { ...location, source: "none" };
+  }
+
+  const open = local.filter((n) => n.percentFunded < 100);
+  const needs = order(open, located ? byFundedThenNearest : bySoonest);
+  const recentlyMet = local
+    .filter((n) => n.percentFunded >= 100)
+    .map((n) => ({ ...n, urgent: false }))
+    .sort((a, b) => (b.metAt ?? "").localeCompare(a.metAt ?? ""));
+  const month = new Date().toISOString().slice(0, 7);
+
+  return {
+    location,
+    notFound: input.notFound,
+    needs,
+    recentlyMet,
+    metThisMonth: recentlyMet.filter((n) => n.metAt?.startsWith(month)).length,
+    peopleGave: local.reduce((s, n) => s + n.donorCount, 0),
+    radiusKm,
+    zakatOnly: input.zakatOnly,
+    refreshSeconds: REFRESH_MS / 1000,
+    generatedAt: new Date(),
+  };
+}

@@ -1,6 +1,9 @@
 /** Who checked a need: a charity, the imam of a masjid, or a community ambassador. */
 export type VerifiedType = "charity" | "imam" | "ambassador";
 
+/** Kind of need, for the v2 illustrations. */
+export type NeedCategory = "rent" | "utilities" | "food" | "medical" | "transport" | "school" | "newcomers";
+
 /** The agreed campaign data contract (matches the future CSV columns). */
 export interface RawCampaign {
   id: string;
@@ -34,6 +37,13 @@ export interface RawCampaign {
   verified_type: VerifiedType;
   /** When the need was posted (ISO date-time), for "Waiting 3 weeks". */
   posted_at: string | null;
+  /** Optional (v2): kind of need. Guessed from the title when missing. */
+  category?: NeedCategory | null;
+  /**
+   * Optional tracking code for pooled campaigns: several needs share one
+   * campaign URL and are told apart by ?src=<code> on the donation link.
+   */
+  src?: string | null;
 }
 
 /** A source of campaigns. Swap implementations (sample, CSV, LaunchGood API) without touching callers. */
