@@ -443,6 +443,8 @@
 .screen-root{position:fixed;inset:0;width:100vw;height:100vh;overflow:hidden;cursor:none;background:hsl(var(--background));
  background-image:radial-gradient(ellipse at 15% 0%,hsl(34 62% 46%/.07),transparent 55%),radial-gradient(ellipse at 100% 100%,hsl(186 52% 22%/.07),transparent 50%);}
 .screen-root *{cursor:none}
+/* TV screens use one font (Lora) for all text, headings and labels alike. */
+.screen-root{font-family:var(--app-font-serif)}
 .fade-in{animation:fadeIn .9s ease both}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 /* Thin gold divider. */
