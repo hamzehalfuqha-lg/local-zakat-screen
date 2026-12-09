@@ -7,6 +7,7 @@ import NotFound from '@/pages/not-found';
 import Home from '@/pages/home';
 import SavedScreenPage from '@/pages/saved';
 import AdminPage from '@/pages/admin';
+import SettingsPage from '@/pages/settings';
 import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 
 const queryClient = new QueryClient();
@@ -20,6 +21,7 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/settings" component={SettingsPage} />
         <Route path="/m/:code" component={SavedScreenPage} />
         <Route path="/admin/:token" component={AdminPage} />
         <Route path="/setup" component={ToHome} />

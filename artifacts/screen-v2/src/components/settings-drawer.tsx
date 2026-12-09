@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, X } from "lucide-react";
-import { useSaveScreen, type SavedScreenCreated } from "@workspace/api-client-react";
+import { Link } from "wouter";
+import { Check, ChevronRight, Copy, X } from "lucide-react";
+import { useSaveScreen, type LocalNeed, type SavedScreenCreated, type ScreenFilters } from "@workspace/api-client-react";
+import { applyScreenFilters } from "@workspace/content";
 import type { ScreenSettings } from "@/lib/fmt";
+import { CAMPAIGNS } from "@/content";
 
 const SWATCHES = ["#1d5a62", "#c98a2e", "#a8573f", "#3f7a55", "#38507a", "#6b4a7a"];
 
@@ -45,12 +48,15 @@ function CopyRow({ label, url, note, testId }: { label: string; url: string; not
   );
 }
 
-export function SettingsDrawer({ open, settings, onChange, onClose, onSaved }: {
+export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, filters, onFilters, found }: {
   open: boolean;
   settings: ScreenSettings;
   onChange: (s: ScreenSettings) => void;
   onClose: () => void;
-  onSaved: (id: string) => void;
+  onSaved: (r: SavedScreenCreated) => void;
+  filters: ScreenFilters;
+  onFilters: (f: ScreenFilters) => void;
+  found: LocalNeed[];
 }) {
   const [near, setNear] = useState(settings.near);
   const [saved, setSaved] = useState<SavedScreenCreated | null>(null);
@@ -70,8 +76,8 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved }: {
     if (!placeName) return setErr("Add a place name to save this screen.");
     if (n.length < 2) return setErr("Add an area or postcode to save this screen.");
     save.mutate(
-      { data: { placeName, near: n, radiusKm: settings.radiusKm, layout: settings.layout, brandColor: settings.brandColor, zakatOnly: settings.zakatOnly } },
-      { onSuccess: (r) => { setSaved(r); onSaved(r.screen.id); }, onError: () => setErr("Couldn't save right now. Please try again.") },
+      { data: { placeName, near: n, radiusKm: settings.radiusKm, layout: settings.layout, brandColor: settings.brandColor, zakatOnly: settings.zakatOnly, filters } },
+      { onSuccess: (r) => { setSaved(r); onSaved(r); }, onError: () => setErr("Couldn't save right now. Please try again.") },
     );
   };
 
@@ -115,6 +121,20 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved }: {
           <Field label="Which needs">
             <Segmented testId="button-zakat" value={settings.zakatOnly ? "zakat" : "all"} onChange={(v) => set({ zakatOnly: v === "zakat" })} options={[{ v: "zakat", label: "Zakat needs only" }, { v: "all", label: "All local needs" }]} />
           </Field>
+          <div data-testid="section-campaigns">
+            <span className="block text-[13px] font-semibold text-foreground">{CAMPAIGNS.drawerLabel}</span>
+            <div className="mt-2">
+              <Segmented testId="button-view" value={filters.mode} onChange={(v) => onFilters({ ...filters, mode: v })}
+                options={[{ v: "broad", label: CAMPAIGNS.broadShort }, { v: "curated", label: CAMPAIGNS.curatedShort }]} />
+            </div>
+            <p data-testid="text-campaign-summary" className="text-xs text-muted-foreground mt-2">
+              {CAMPAIGNS.drawerSummary(found.length, applyScreenFilters(found, { ...filters, mode: "curated" }).length, filters.mode)}
+            </p>
+            <Link href="/settings" data-testid="link-review-campaigns"
+              className="mt-3 flex items-center justify-between rounded-lg border border-card-border bg-background px-3 py-2.5 text-sm font-semibold hover:bg-muted transition-colors">
+              {CAMPAIGNS.review}<ChevronRight className="size-4 text-muted-foreground" />
+            </Link>
+          </div>
         </div>
         <div className="border-t border-card-border px-6 py-5 bg-background/60 space-y-4">
           {saved ? (

@@ -737,6 +737,8 @@ export const GetLocalScreenResponse = zod.object({
   "notFound": zod.boolean().describe('True when ?near= could not be located (all needs are shown instead)'),
   "needs": zod.array(zod.object({
   "id": zod.string(),
+  "accountId": zod.string().describe('LaunchGood account that runs the campaign (sample data uses made-up ids)'),
+  "accountName": zod.string(),
   "sentence": zod.string(),
   "neighbourhood": zod.string(),
   "category": zod.enum(['rent', 'utilities', 'food', 'medical', 'transport', 'school', 'newcomers']),
@@ -758,6 +760,8 @@ export const GetLocalScreenResponse = zod.object({
 })),
   "recentlyMet": zod.array(zod.object({
   "id": zod.string(),
+  "accountId": zod.string().describe('LaunchGood account that runs the campaign (sample data uses made-up ids)'),
+  "accountName": zod.string(),
   "sentence": zod.string(),
   "neighbourhood": zod.string(),
   "category": zod.enum(['rent', 'utilities', 'food', 'medical', 'transport', 'school', 'newcomers']),
@@ -799,6 +803,18 @@ export const saveScreenBodyRadiusKmMin = 1;
 export const saveScreenBodyRadiusKmMax = 100;
 
 export const saveScreenBodyBrandColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const saveScreenBodyFiltersHiddenItemMax = 64;
+
+export const saveScreenBodyFiltersHiddenMax = 500;
+
+export const saveScreenBodyFiltersVenueVerifiedItemMax = 64;
+
+export const saveScreenBodyFiltersVenueVerifiedMax = 500;
+
+export const saveScreenBodyFiltersAccountIdsItemMax = 64;
+
+export const saveScreenBodyFiltersAccountIdsMax = 50;
+
 
 
 export const SaveScreenBody = zod.object({
@@ -807,8 +823,30 @@ export const SaveScreenBody = zod.object({
   "radiusKm": zod.int().min(saveScreenBodyRadiusKmMin).max(saveScreenBodyRadiusKmMax),
   "layout": zod.enum(['single', 'board']),
   "brandColor": zod.string().regex(saveScreenBodyBrandColorRegExp).nullish(),
-  "zakatOnly": zod.boolean()
+  "zakatOnly": zod.boolean(),
+  "filters": zod.object({
+  "mode": zod.enum(['broad', 'curated']),
+  "hidden": zod.array(zod.string().max(saveScreenBodyFiltersHiddenItemMax)).max(saveScreenBodyFiltersHiddenMax),
+  "venueVerified": zod.array(zod.string().max(saveScreenBodyFiltersVenueVerifiedItemMax)).max(saveScreenBodyFiltersVenueVerifiedMax).describe('Campaign ids the venue has marked as checked by its own team'),
+  "onlyVenueVerified": zod.boolean(),
+  "accountIds": zod.array(zod.string().max(saveScreenBodyFiltersAccountIdsItemMax)).max(saveScreenBodyFiltersAccountIdsMax),
+  "onlyAccounts": zod.boolean()
+}).optional().describe('Pilot options for which campaigns a screen shows. "broad" shows every campaign found for the area; "curated" applies the hidden list and any switched-on filters.\n')
 })
+
+export const saveScreenResponseScreenFiltersHiddenItemMax = 64;
+
+export const saveScreenResponseScreenFiltersHiddenMax = 500;
+
+export const saveScreenResponseScreenFiltersVenueVerifiedItemMax = 64;
+
+export const saveScreenResponseScreenFiltersVenueVerifiedMax = 500;
+
+export const saveScreenResponseScreenFiltersAccountIdsItemMax = 64;
+
+export const saveScreenResponseScreenFiltersAccountIdsMax = 50;
+
+
 
 export const SaveScreenResponse = zod.object({
   "screen": zod.object({
@@ -819,7 +857,15 @@ export const SaveScreenResponse = zod.object({
   "radiusKm": zod.int(),
   "layout": zod.enum(['single', 'board']),
   "brandColor": zod.string().nullable(),
-  "zakatOnly": zod.boolean()
+  "zakatOnly": zod.boolean(),
+  "filters": zod.object({
+  "mode": zod.enum(['broad', 'curated']),
+  "hidden": zod.array(zod.string().max(saveScreenResponseScreenFiltersHiddenItemMax)).max(saveScreenResponseScreenFiltersHiddenMax),
+  "venueVerified": zod.array(zod.string().max(saveScreenResponseScreenFiltersVenueVerifiedItemMax)).max(saveScreenResponseScreenFiltersVenueVerifiedMax).describe('Campaign ids the venue has marked as checked by its own team'),
+  "onlyVenueVerified": zod.boolean(),
+  "accountIds": zod.array(zod.string().max(saveScreenResponseScreenFiltersAccountIdsItemMax)).max(saveScreenResponseScreenFiltersAccountIdsMax),
+  "onlyAccounts": zod.boolean()
+}).describe('Pilot options for which campaigns a screen shows. "broad" shows every campaign found for the area; "curated" applies the hidden list and any switched-on filters.\n')
 }),
   "adminToken": zod.string()
 })
@@ -832,6 +878,20 @@ export const GetSavedScreenParams = zod.object({
   "code": zod.coerce.string()
 })
 
+export const getSavedScreenResponseScreenFiltersHiddenItemMax = 64;
+
+export const getSavedScreenResponseScreenFiltersHiddenMax = 500;
+
+export const getSavedScreenResponseScreenFiltersVenueVerifiedItemMax = 64;
+
+export const getSavedScreenResponseScreenFiltersVenueVerifiedMax = 500;
+
+export const getSavedScreenResponseScreenFiltersAccountIdsItemMax = 64;
+
+export const getSavedScreenResponseScreenFiltersAccountIdsMax = 50;
+
+
+
 export const GetSavedScreenResponse = zod.object({
   "screen": zod.object({
   "id": zod.string(),
@@ -841,7 +901,15 @@ export const GetSavedScreenResponse = zod.object({
   "radiusKm": zod.int(),
   "layout": zod.enum(['single', 'board']),
   "brandColor": zod.string().nullable(),
-  "zakatOnly": zod.boolean()
+  "zakatOnly": zod.boolean(),
+  "filters": zod.object({
+  "mode": zod.enum(['broad', 'curated']),
+  "hidden": zod.array(zod.string().max(getSavedScreenResponseScreenFiltersHiddenItemMax)).max(getSavedScreenResponseScreenFiltersHiddenMax),
+  "venueVerified": zod.array(zod.string().max(getSavedScreenResponseScreenFiltersVenueVerifiedItemMax)).max(getSavedScreenResponseScreenFiltersVenueVerifiedMax).describe('Campaign ids the venue has marked as checked by its own team'),
+  "onlyVenueVerified": zod.boolean(),
+  "accountIds": zod.array(zod.string().max(getSavedScreenResponseScreenFiltersAccountIdsItemMax)).max(getSavedScreenResponseScreenFiltersAccountIdsMax),
+  "onlyAccounts": zod.boolean()
+}).describe('Pilot options for which campaigns a screen shows. "broad" shows every campaign found for the area; "curated" applies the hidden list and any switched-on filters.\n')
 }),
   "data": zod.object({
   "location": zod.object({
@@ -852,6 +920,8 @@ export const GetSavedScreenResponse = zod.object({
   "notFound": zod.boolean().describe('True when ?near= could not be located (all needs are shown instead)'),
   "needs": zod.array(zod.object({
   "id": zod.string(),
+  "accountId": zod.string().describe('LaunchGood account that runs the campaign (sample data uses made-up ids)'),
+  "accountName": zod.string(),
   "sentence": zod.string(),
   "neighbourhood": zod.string(),
   "category": zod.enum(['rent', 'utilities', 'food', 'medical', 'transport', 'school', 'newcomers']),
@@ -873,6 +943,8 @@ export const GetSavedScreenResponse = zod.object({
 })),
   "recentlyMet": zod.array(zod.object({
   "id": zod.string(),
+  "accountId": zod.string().describe('LaunchGood account that runs the campaign (sample data uses made-up ids)'),
+  "accountName": zod.string(),
   "sentence": zod.string(),
   "neighbourhood": zod.string(),
   "category": zod.enum(['rent', 'utilities', 'food', 'medical', 'transport', 'school', 'newcomers']),
@@ -899,6 +971,73 @@ export const GetSavedScreenResponse = zod.object({
   "refreshSeconds": zod.int(),
   "generatedAt": zod.coerce.date()
 })
+})
+
+
+/**
+ * @summary v2 preview: change which campaigns a saved screen shows (needs its admin token)
+ */
+export const UpdateScreenFiltersParams = zod.object({
+  "code": zod.coerce.string()
+})
+
+export const updateScreenFiltersBodyFiltersHiddenItemMax = 64;
+
+export const updateScreenFiltersBodyFiltersHiddenMax = 500;
+
+export const updateScreenFiltersBodyFiltersVenueVerifiedItemMax = 64;
+
+export const updateScreenFiltersBodyFiltersVenueVerifiedMax = 500;
+
+export const updateScreenFiltersBodyFiltersAccountIdsItemMax = 64;
+
+export const updateScreenFiltersBodyFiltersAccountIdsMax = 50;
+
+
+
+export const UpdateScreenFiltersBody = zod.object({
+  "adminToken": zod.string(),
+  "filters": zod.object({
+  "mode": zod.enum(['broad', 'curated']),
+  "hidden": zod.array(zod.string().max(updateScreenFiltersBodyFiltersHiddenItemMax)).max(updateScreenFiltersBodyFiltersHiddenMax),
+  "venueVerified": zod.array(zod.string().max(updateScreenFiltersBodyFiltersVenueVerifiedItemMax)).max(updateScreenFiltersBodyFiltersVenueVerifiedMax).describe('Campaign ids the venue has marked as checked by its own team'),
+  "onlyVenueVerified": zod.boolean(),
+  "accountIds": zod.array(zod.string().max(updateScreenFiltersBodyFiltersAccountIdsItemMax)).max(updateScreenFiltersBodyFiltersAccountIdsMax),
+  "onlyAccounts": zod.boolean()
+}).describe('Pilot options for which campaigns a screen shows. "broad" shows every campaign found for the area; "curated" applies the hidden list and any switched-on filters.\n')
+})
+
+export const updateScreenFiltersResponseFiltersHiddenItemMax = 64;
+
+export const updateScreenFiltersResponseFiltersHiddenMax = 500;
+
+export const updateScreenFiltersResponseFiltersVenueVerifiedItemMax = 64;
+
+export const updateScreenFiltersResponseFiltersVenueVerifiedMax = 500;
+
+export const updateScreenFiltersResponseFiltersAccountIdsItemMax = 64;
+
+export const updateScreenFiltersResponseFiltersAccountIdsMax = 50;
+
+
+
+export const UpdateScreenFiltersResponse = zod.object({
+  "id": zod.string(),
+  "shortCode": zod.string(),
+  "placeName": zod.string(),
+  "near": zod.string(),
+  "radiusKm": zod.int(),
+  "layout": zod.enum(['single', 'board']),
+  "brandColor": zod.string().nullable(),
+  "zakatOnly": zod.boolean(),
+  "filters": zod.object({
+  "mode": zod.enum(['broad', 'curated']),
+  "hidden": zod.array(zod.string().max(updateScreenFiltersResponseFiltersHiddenItemMax)).max(updateScreenFiltersResponseFiltersHiddenMax),
+  "venueVerified": zod.array(zod.string().max(updateScreenFiltersResponseFiltersVenueVerifiedItemMax)).max(updateScreenFiltersResponseFiltersVenueVerifiedMax).describe('Campaign ids the venue has marked as checked by its own team'),
+  "onlyVenueVerified": zod.boolean(),
+  "accountIds": zod.array(zod.string().max(updateScreenFiltersResponseFiltersAccountIdsItemMax)).max(updateScreenFiltersResponseFiltersAccountIdsMax),
+  "onlyAccounts": zod.boolean()
+}).describe('Pilot options for which campaigns a screen shows. "broad" shows every campaign found for the area; "curated" applies the hidden list and any switched-on filters.\n')
 })
 
 

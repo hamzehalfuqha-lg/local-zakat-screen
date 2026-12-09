@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { BoardLayout } from './boardLayout';
+import type { ScreenFilters } from './screenFilters';
 
 export interface SavedScreen {
   id: string;
@@ -17,4 +18,5 @@ export interface SavedScreen {
   /** @nullable */
   brandColor: string | null;
   zakatOnly: boolean;
+  filters: ScreenFilters;
 }

@@ -1,4 +1,4 @@
-import { pgTable, text, integer, doublePrecision, timestamp, serial, boolean, index } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, doublePrecision, timestamp, serial, boolean, index, jsonb } from "drizzle-orm/pg-core";
 
 export const boardsTable = pgTable("boards", {
   id: text("id").primaryKey(),
@@ -28,6 +28,15 @@ export const boardsTable = pgTable("boards", {
   brandColor: text("brand_color"),
   /** v2: true = zakat needs only (default), false = all local needs. */
   zakatOnly: boolean("zakat_only").notNull().default(true),
+  /** v2 pilot: which campaigns the screen shows (broad / curated, hidden ids, optional filters). Null = broad. */
+  screenFilters: jsonb("screen_filters").$type<{
+    mode: "broad" | "curated";
+    hidden: string[];
+    venueVerified: string[];
+    onlyVenueVerified: boolean;
+    accountIds: string[];
+    onlyAccounts: boolean;
+  }>(),
 });
 
 export type Board = typeof boardsTable.$inferSelect;

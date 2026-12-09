@@ -44,6 +44,9 @@ export interface RawCampaign {
    * campaign URL and are told apart by ?src=<code> on the donation link.
    */
   src?: string | null;
+  /** Optional (v2 pilot): LaunchGood account that runs the campaign. */
+  account_id?: string | null;
+  account_name?: string | null;
 }
 
 /** A source of campaigns. Swap implementations (sample, CSV, LaunchGood API) without touching callers. */

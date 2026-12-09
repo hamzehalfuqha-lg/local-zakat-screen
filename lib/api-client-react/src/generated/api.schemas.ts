@@ -5,6 +5,44 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type ScreenFiltersMode = typeof ScreenFiltersMode[keyof typeof ScreenFiltersMode];
+
+
+export const ScreenFiltersMode = {
+  broad: 'broad',
+  curated: 'curated',
+} as const;
+
+/**
+ * Pilot options for which campaigns a screen shows. "broad" shows every campaign found for the area; "curated" applies the hidden list and any switched-on filters.
+ */
+export interface ScreenFilters {
+  mode: ScreenFiltersMode;
+  /**
+     * @maxItems 500
+     * @items.maxLength 64
+     */
+  hidden: string[];
+  /**
+     * Campaign ids the venue has marked as checked by its own team
+     * @maxItems 500
+     * @items.maxLength 64
+     */
+  venueVerified: string[];
+  onlyVenueVerified: boolean;
+  /**
+     * @maxItems 50
+     * @items.maxLength 64
+     */
+  accountIds: string[];
+  onlyAccounts: boolean;
+}
+
+export interface UpdateScreenFiltersInput {
+  adminToken: string;
+  filters: ScreenFilters;
+}
+
 export type NeedCategory = typeof NeedCategory[keyof typeof NeedCategory];
 
 
@@ -43,6 +81,9 @@ export interface Verifier {
 
 export interface LocalNeed {
   id: string;
+  /** LaunchGood account that runs the campaign (sample data uses made-up ids) */
+  accountId: string;
+  accountName: string;
   sentence: string;
   neighbourhood: string;
   category: NeedCategory;
@@ -143,6 +184,7 @@ export interface SavedScreenInput {
      */
   brandColor?: string | null;
   zakatOnly: boolean;
+  filters?: ScreenFilters;
 }
 
 export interface SavedScreen {
@@ -155,6 +197,7 @@ export interface SavedScreen {
   /** @nullable */
   brandColor: string | null;
   zakatOnly: boolean;
+  filters: ScreenFilters;
 }
 
 export interface SavedScreenCreated {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getGetLocalScreenQueryKey, useGetLocalScreen, type LocalScreen } from "@workspace/api-client-react";
 import { V2 } from "@/content";
 import { readSettings, writeSettings, type ScreenSettings } from "@/lib/fmt";
@@ -6,6 +6,8 @@ import { Celebration, Header, ScreenBody, SkeletonBody, useCelebration } from "@
 import { GearButton, ScreenModeButton, ScreenShell } from "@/components/screen-shell";
 import { SettingsDrawer } from "@/components/settings-drawer";
 import { NearBox } from "@/components/near-box";
+import { applyScreenFilters } from "@workspace/content";
+import { isEmbed, useFilters, viewOverride, writeSavedOnDevice } from "@/lib/filters";
 
 const BOARD_KEY = "v2-saved-board-id";
 
@@ -37,7 +39,11 @@ export default function Home() {
       refetchIntervalInBackground: true,
     },
   });
-  const celebrating = useCelebration(data);
+  const [filters, setFilters] = useFilters();
+  const [embed] = useState(isEmbed);
+  const mode = viewOverride() ?? filters.mode;
+  const shown = useMemo(() => (data ? { ...data, needs: applyScreenFilters(data.needs, { ...filters, mode }) } : undefined), [data, filters, mode]);
+  const celebrating = useCelebration(shown);
   const unknown = !!data && (data.location.source === "none" || data.notFound);
   const place = settings.placeName.trim() || data?.location.label || null;
   const focusNear = () => document.getElementById("near-input")?.focus();
@@ -48,7 +54,7 @@ export default function Home() {
         <>
           <Header
             place={place}
-            right={!screenMode && (
+            right={!screenMode && !embed && (
               <div className="chrome flex flex-col items-end gap-2.5 shrink-0">
                 <div className="flex items-center gap-2">
                   <NearBox value={settings.near} onSubmit={(near) => update({ ...settings, near })} inputId="near-input" />
@@ -59,7 +65,7 @@ export default function Home() {
               </div>
             )}
           />
-          {unknown && !screenMode && (
+          {unknown && !screenMode && !embed && (
             <div data-testid="panel-near-prompt" className="chrome rise mt-[2vh] rounded-[2vh] border border-dashed border-accent/60 bg-card/70 flex flex-wrap items-center justify-between gap-4 shrink-0" style={{ padding: "2vh 2vw" }}>
               <div>
                 <p className="font-serif font-semibold text-foreground" style={{ fontSize: "3vh" }}>{V2.promptTitle}</p>
@@ -74,12 +80,19 @@ export default function Home() {
               <h2 className="font-serif font-semibold" style={{ fontSize: "5vh" }}>{V2.offline}</h2>
               <button data-testid="button-retry" onClick={() => refetch()} className="mt-[3vh] font-sans rounded-full brand-bg text-primary-foreground px-6 h-11 font-semibold">{V2.retry}</button>
             </div>
-          ) : data ? (
-            <ScreenBody data={data} layout={settings.layout} boardId={boardId} />
+          ) : shown ? (
+            <ScreenBody data={shown} layout={settings.layout} boardId={boardId} />
           ) : null}
           {celebrating && <Celebration need={celebrating} />}
-          <SettingsDrawer open={drawer} settings={settings} onChange={update} onClose={() => setDrawer(false)}
-            onSaved={(id) => { setBoardId(id); localStorage.setItem(BOARD_KEY, id); }} />
+          {!embed && (
+            <SettingsDrawer open={drawer} settings={settings} onChange={update} onClose={() => setDrawer(false)}
+              filters={filters} onFilters={setFilters} found={data?.needs ?? []}
+              onSaved={(r) => {
+                setBoardId(r.screen.id);
+                localStorage.setItem(BOARD_KEY, r.screen.id);
+                writeSavedOnDevice({ code: r.screen.shortCode, adminToken: r.adminToken, placeName: r.screen.placeName });
+              }} />
+          )}
         </>
       )}
     </ScreenShell>

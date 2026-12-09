@@ -9,7 +9,11 @@ import {
   SaveScreenResponse,
   GetSavedScreenParams,
   GetSavedScreenResponse,
+  UpdateScreenFiltersBody,
+  UpdateScreenFiltersParams,
+  UpdateScreenFiltersResponse,
 } from "@workspace/api-zod";
+import { applyScreenFilters, BROAD_FILTERS } from "@workspace/content";
 import { geocodeNear } from "../lib/geocode";
 import { locateIp } from "../lib/ip-location";
 import { buildLocalScreen, type ScreenLocation } from "../lib/screen-v2";
@@ -83,8 +87,11 @@ function presentSaved(b: Board) {
     layout: b.layout,
     brandColor: b.brandColor,
     zakatOnly: b.zakatOnly,
+    filters: b.screenFilters ?? BROAD_FILTERS,
   };
 }
+
+const byCode = (code: string) => sql`upper(${boardsTable.shortCode}) = ${code.trim().toUpperCase()}`;
 
 router.post("/v2/screens", async (req, res) => {
   const parsed = SaveScreenBody.safeParse(req.body);
@@ -133,6 +140,7 @@ router.post("/v2/screens", async (req, res) => {
       nearQuery: input.near.trim(),
       brandColor: input.brandColor ?? null,
       zakatOnly: input.zakatOnly,
+      screenFilters: input.filters ?? null,
     })
     .returning();
 
@@ -145,7 +153,7 @@ router.get("/v2/screens/:code", async (req, res) => {
   const [board] = await db
     .select()
     .from(boardsTable)
-    .where(sql`upper(${boardsTable.shortCode}) = ${code.trim().toUpperCase()}`);
+    .where(byCode(code));
   if (!board) {
     res.status(404).json({ error: "No screen with that link" });
     return;
@@ -157,8 +165,34 @@ router.get("/v2/screens/:code", async (req, res) => {
     radiusKm: board.radiusKm,
     zakatOnly: board.zakatOnly,
   });
+  data.needs = applyScreenFilters(data.needs, board.screenFilters);
   res.set("Cache-Control", "no-store");
   res.json(GetSavedScreenResponse.parse({ screen: presentSaved(board), data }));
+});
+
+/** Pilot: the venue changes which campaigns its saved screen shows. The TV picks it up on its next refresh. */
+router.put("/v2/screens/:code/filters", async (req, res) => {
+  const { code } = UpdateScreenFiltersParams.parse(req.params);
+  const parsed = UpdateScreenFiltersBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid filters" });
+    return;
+  }
+  const [board] = await db.select().from(boardsTable).where(byCode(code));
+  if (!board) {
+    res.status(404).json({ error: "No screen with that link" });
+    return;
+  }
+  if (board.adminTokenHash !== hashToken(parsed.data.adminToken)) {
+    res.status(403).json({ error: "That admin link doesn't match this screen." });
+    return;
+  }
+  const [updated] = await db
+    .update(boardsTable)
+    .set({ screenFilters: parsed.data.filters })
+    .where(sql`${boardsTable.id} = ${board.id}`)
+    .returning();
+  res.json(UpdateScreenFiltersResponse.parse(presentSaved(updated!)));
 });
 
 export default router;

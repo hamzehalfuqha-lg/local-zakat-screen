@@ -19,6 +19,8 @@ export interface LocalNeed {
   zakatEligible: boolean;
   verifier: { type: "org" | "masjid_imam" | "local_volunteer"; name: string | null; logo: string | null } | null;
   metAt: string | null;
+  accountId: string;
+  accountName: string;
 }
 
 export interface ScreenLocation {
@@ -59,6 +61,32 @@ function verifierFor(c: RawCampaign): LocalNeed["verifier"] {
   return { type: "org", name: c.verified_by, logo: LOGOS[c.verified_by.toLowerCase()] ?? null };
 }
 
+/**
+ * LaunchGood account that runs the campaign. Real data will carry its own
+ * account id; sample data gets made-up ids: the charity's account for charity
+ * needs, the masjid's account for imam-confirmed needs, else a personal organiser.
+ */
+const ORG_ACCOUNTS: Record<string, string> = {
+  "nzf canada": "LG-20417",
+  "canada zakat": "LG-31188",
+  "muslims for humanity": "LG-27503",
+  "muslim food bank": "LG-18842",
+  "islamic relief canada": "LG-10029",
+};
+function shortHash(s: string): string {
+  let h = 0;
+  for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return String(10000 + (h % 89999));
+}
+function accountFor(c: RawCampaign): { accountId: string; accountName: string } {
+  if (c.account_id) return { accountId: c.account_id, accountName: c.account_name ?? c.account_id };
+  const name = c.verified_by ?? "";
+  if (c.verified_type === "charity" && name)
+    return { accountId: ORG_ACCOUNTS[name.toLowerCase()] ?? `LG-${shortHash(name)}`, accountName: name };
+  if (c.verified_type === "imam" && name) return { accountId: `LG-${shortHash(name)}`, accountName: name };
+  return { accountId: `LG-${shortHash(c.id)}`, accountName: "Individual organiser" };
+}
+
 function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
   const toRad = (d: number) => (d * Math.PI) / 180;
   const dLat = toRad(bLat - aLat);
@@ -89,6 +117,7 @@ function toNeed(c: RawCampaign, distanceKm: number | null): LocalNeed {
     zakatEligible: c.zakat_verified === true,
     verifier: verifierFor(c),
     metAt: c.met_at,
+    ...accountFor(c),
   };
 }
 

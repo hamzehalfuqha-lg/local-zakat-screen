@@ -41,6 +41,7 @@
 
 - Zero-setup screen from the reviewer-feedback spec: `/v2/` is the screen (location from `?near=`, else visitor IP via ipwho.is, else all needs), screen mode, settings drawer with optional save → short link `/v2/m/<code>` + admin link `/v2/admin/<token>`. Wording in `screen-v2/src/content.ts`.
 - API: `routes/v2.ts` + `lib/screen-v2.ts` (`GET /api/v2/screen`, `POST /api/v2/screens`, `GET /api/v2/screens/:code`). Saved v2 screens are rows in `boards` (`masjidName` = place name), so redirect/scan logging/admin dashboard are shared. Unsaved screens use boardId `v2-local` in QR links (redirect works, scans not logged).
+- Campaign filters (pilot, policy NOT decided): `/v2/settings` lets a venue compare "All local campaigns" (broad) with "Your selection" (curated: hidden list + optional "checked by our team" and "only these LaunchGood account IDs" filters) via two live scaled previews (`?view=broad|curated&embed=1`). Filter logic is shared in `@workspace/content` (`applyScreenFilters`). Stored in localStorage; saved screens keep them in `boards.screen_filters` and apply them server-side; the device that saved a screen keeps its admin token locally and pushes changes via `PUT /api/v2/screens/:code/filters`. Sample account IDs are made up (`accountFor` in `lib/screen-v2.ts`; CSV can supply `account_id`/`account_name`). Nothing is added to the public display.
 - Sample data now has `category` and pooled URLs with `src` (appended by the redirect). All changes are additive; swapping v2 to `/` waits for user approval.
 
 ## Product rules

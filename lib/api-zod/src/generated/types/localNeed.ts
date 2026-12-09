@@ -10,6 +10,9 @@ import type { Verifier } from './verifier';
 
 export interface LocalNeed {
   id: string;
+  /** LaunchGood account that runs the campaign (sample data uses made-up ids) */
+  accountId: string;
+  accountName: string;
   sentence: string;
   neighbourhood: string;
   category: NeedCategory;

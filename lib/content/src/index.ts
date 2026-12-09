@@ -444,3 +444,33 @@ export const DEMO_FLOW = {
     { from: "dashboard", to: "community", label: "share image" },
   ] as FlowEdge[],
 };
+
+
+/* ---------- v2 pilot: which campaigns a screen shows (shared by API and web) ---------- */
+
+export interface ScreenFiltersLike {
+  mode: "broad" | "curated";
+  hidden: string[];
+  venueVerified: string[];
+  onlyVenueVerified: boolean;
+  accountIds: string[];
+  onlyAccounts: boolean;
+}
+
+export const BROAD_FILTERS: ScreenFiltersLike = {
+  mode: "broad", hidden: [], venueVerified: [], onlyVenueVerified: false, accountIds: [], onlyAccounts: false,
+};
+
+/** Broad = every campaign found for the area. Curated = minus hidden ones, then any switched-on pilot filter. */
+export function applyScreenFilters<T extends { id: string; accountId: string }>(needs: T[], f: ScreenFiltersLike | null | undefined): T[] {
+  if (!f || f.mode !== "curated") return needs;
+  const hidden = new Set(f.hidden);
+  const checked = new Set(f.venueVerified);
+  const accounts = new Set(f.accountIds.map((a) => a.trim().toUpperCase()).filter(Boolean));
+  return needs.filter(
+    (n) =>
+      !hidden.has(n.id) &&
+      (!f.onlyVenueVerified || checked.has(n.id)) &&
+      (!f.onlyAccounts || accounts.has(n.accountId.toUpperCase())),
+  );
+}

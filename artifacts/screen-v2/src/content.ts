@@ -38,3 +38,53 @@ export const V2 = {
   settings: "Settings",
   pageOf: (a: number, b: number) => `${a} of ${b}`,
 };
+
+/** Screen settings → campaigns (pilot). Venue-facing, never shown on the public screen. */
+export const CAMPAIGNS = {
+  drawerLabel: "Campaigns on this screen",
+  broadShort: "All local",
+  curatedShort: "Your selection",
+  drawerSummary: (found: number, picked: number, mode: "broad" | "curated") =>
+    mode === "broad"
+      ? `Showing all ${found} local campaigns.`
+      : `Showing ${picked} of ${found} local campaigns.`,
+  review: "Review campaigns",
+  back: "Back to screen",
+  title: "Screen settings",
+  intro: "Choose which local campaigns your screen shows. The screen keeps working while you decide.",
+  foundNear: (n: number, place: string | null, km: number) =>
+    place ? `${n} campaigns found within ${km} km of ${place}` : `${n} campaigns found (no area set yet)`,
+  showsTitle: "What the screen shows",
+  broadTitle: "All local campaigns",
+  broadText: "Every verified campaign near you. Nothing to manage.",
+  curatedTitle: "Your selection",
+  curatedText: "Hide campaigns, and try the pilot filters below.",
+  live: "On screen now",
+  useThis: "Show this",
+  count: (n: number) => `${n} ${n === 1 ? "campaign" : "campaigns"}`,
+  pilotTag: "Pilot · not final",
+  pilotTitle: "Pilot filters",
+  pilotText: "We are testing these with a few venues. They only change “Your selection”. Turn one on to see the effect.",
+  checkedTitle: "Only campaigns our team has checked",
+  checkedText: (n: number) => `Tick “Checked by us” on a campaign below. ${n} ticked so far.`,
+  accountsTitle: "Only campaigns from these LaunchGood accounts",
+  accountsText: "Add account IDs, for example a charity or masjid you work with.",
+  accountsPlaceholder: "LG-20417",
+  add: "Add",
+  suggested: "Accounts in your area:",
+  listTitle: "Campaigns near you",
+  broadNote: "You're showing all local campaigns, so these choices aren't in use yet.",
+  useSelection: "Show my selection",
+  shown: "Shown",
+  hiddenLbl: "Hidden",
+  checkedByUs: "Checked by us",
+  reason: { hidden: "Hidden by you", "not-checked": "Not checked by your team", account: "Account not in your list" } as const,
+  account: (id: string, name: string) => `${name} · ${id}`,
+  showAll: "Show all",
+  syncDevice: "Saved on this device. Save the screen from the gear menu to use these choices on another TV.",
+  syncSaved: (code: string) => `Changes also go to your saved screen ${code}. The TV picks them up on its next refresh.`,
+  syncing: "Saving…",
+  synced: "Saved",
+  syncFailed: "Couldn't save to your screen. Try again.",
+  emptySelection: "Your selection has no campaigns. The screen would show “No needs near here right now.”",
+};

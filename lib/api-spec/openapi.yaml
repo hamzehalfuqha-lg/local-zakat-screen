@@ -617,8 +617,79 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /v2/screens/{code}/filters:
+    put:
+      operationId: updateScreenFilters
+      tags: [v2]
+      summary: "v2 preview: change which campaigns a saved screen shows (needs its admin token)"
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateScreenFiltersInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedScreen"
+        "403":
+          description: Wrong admin token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
+    ScreenFilters:
+      type: object
+      description: >
+        Pilot options for which campaigns a screen shows. "broad" shows every campaign
+        found for the area; "curated" applies the hidden list and any switched-on filters.
+      required: [mode, hidden, venueVerified, onlyVenueVerified, accountIds, onlyAccounts]
+      properties:
+        mode:
+          type: string
+          enum: [broad, curated]
+        hidden:
+          type: array
+          maxItems: 500
+          items: { type: string, maxLength: 64 }
+        venueVerified:
+          type: array
+          maxItems: 500
+          description: Campaign ids the venue has marked as checked by its own team
+          items: { type: string, maxLength: 64 }
+        onlyVenueVerified:
+          type: boolean
+        accountIds:
+          type: array
+          maxItems: 50
+          items: { type: string, maxLength: 64 }
+        onlyAccounts:
+          type: boolean
+    UpdateScreenFiltersInput:
+      type: object
+      required: [adminToken, filters]
+      properties:
+        adminToken:
+          type: string
+        filters:
+          $ref: "#/components/schemas/ScreenFilters"
     NeedCategory:
       type: string
       enum: [rent, utilities, food, medical, transport, school, newcomers]
@@ -637,9 +708,14 @@ components:
           description: Logo file name under the web app's /logos folder, if we have one
     LocalNeed:
       type: object
-      required: [id, sentence, neighbourhood, category, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, zakatEligible, verifier, metAt]
+      required: [id, sentence, neighbourhood, category, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, zakatEligible, verifier, metAt, accountId, accountName]
       properties:
         id:
+          type: string
+        accountId:
+          type: string
+          description: LaunchGood account that runs the campaign (sample data uses made-up ids)
+        accountName:
           type: string
         sentence:
           type: string
@@ -743,9 +819,11 @@ components:
           pattern: "^#[0-9a-fA-F]{6}$"
         zakatOnly:
           type: boolean
+        filters:
+          $ref: "#/components/schemas/ScreenFilters"
     SavedScreen:
       type: object
-      required: [id, shortCode, placeName, near, radiusKm, layout, brandColor, zakatOnly]
+      required: [id, shortCode, placeName, near, radiusKm, layout, brandColor, zakatOnly, filters]
       properties:
         id:
           type: string
@@ -763,6 +841,8 @@ components:
           type: [string, "null"]
         zakatOnly:
           type: boolean
+        filters:
+          $ref: "#/components/schemas/ScreenFilters"
     SavedScreenCreated:
       type: object
       required: [screen, adminToken]

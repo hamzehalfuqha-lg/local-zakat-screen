@@ -45,6 +45,7 @@ import type {
   OpsBoard,
   Outbox,
   RemoveFollowInput,
+  SavedScreen,
   SavedScreenCreated,
   SavedScreenInput,
   SavedScreenView,
@@ -52,7 +53,8 @@ import type {
   ScreenData,
   SimulateMetInput,
   SimulateMetResult,
-  Stats
+  Stats,
+  UpdateScreenFiltersInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -2272,4 +2274,77 @@ export function useGetSavedScreen<TData = Awaited<ReturnType<typeof getSavedScre
 
 
 
+
+export const getUpdateScreenFiltersUrl = (code: string,) => {
+
+
+
+
+  return `/api/v2/screens/${code}/filters`
+}
+
+/**
+ * @summary v2 preview: change which campaigns a saved screen shows (needs its admin token)
+ */
+export const updateScreenFilters = async (code: string,
+    updateScreenFiltersInput: UpdateScreenFiltersInput, options?: Parameters<typeof customFetch>[1]): Promise<SavedScreen> => {
+
+  return customFetch<SavedScreen>(getUpdateScreenFiltersUrl(code),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateScreenFiltersInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateScreenFiltersMutationKey = () => ['updateScreenFilters'] as const;
+
+export const getUpdateScreenFiltersMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScreenFilters>>, TError,UpdateScreenFiltersMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateScreenFilters>>, TError,UpdateScreenFiltersMutationVariables, TContext> => {
+
+const mutationKey = getUpdateScreenFiltersMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateScreenFilters>>, UpdateScreenFiltersMutationVariables> = (props) => {
+          const {code,data} = props ?? {};
+
+          return  updateScreenFilters(code,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateScreenFiltersMutationResult = NonNullable<Awaited<ReturnType<typeof updateScreenFilters>>>
+    export type UpdateScreenFiltersMutationBody = BodyType<UpdateScreenFiltersInput>
+    export type UpdateScreenFiltersMutationError = ErrorType<ErrorResponse>
+    export type UpdateScreenFiltersMutationVariables = {code: string;data: BodyType<UpdateScreenFiltersInput>}
+
+    /** @summary v2 preview: change which campaigns a saved screen shows (needs its admin token) */
+export const useUpdateScreenFilters = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScreenFilters>>, TError,UpdateScreenFiltersMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateScreenFilters>>,
+        TError,
+        UpdateScreenFiltersMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateScreenFiltersMutationOptions(options), queryClient);
+    }
 
