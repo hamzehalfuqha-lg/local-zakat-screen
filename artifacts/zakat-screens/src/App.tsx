@@ -12,6 +12,7 @@ import DemoFlow from '@/pages/demo-flow';
 import { TourBar } from '@/components/tour-bar';
 import { NeedsList, Poster } from '@/pages/public-board';
 import NeedPage from '@/pages/need';
+import AskPage from '@/pages/ask';
 import RemoveNumber from '@/pages/remove';
 import CommunityPage from '@/pages/community';
 import {
@@ -42,6 +43,7 @@ function Router() {
         <Route path="/poster/:code" component={Poster} />
         <Route path="/n/:code" component={NeedsList} />
         <Route path="/n/:boardId/:campaignId" component={NeedPage} />
+        <Route path="/ask/:boardId" component={AskPage} />
         <Route path="/remove/:token" component={RemoveNumber} />
         <Route path="/community/:area" component={CommunityPage} />
         <Route component={NotFound} />

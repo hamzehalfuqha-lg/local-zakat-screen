@@ -119,6 +119,10 @@ export const TV = {
 
   // Scrolling list (the "Several needs at once" style)
   openCount: (n: number) => `${n} open ${plural(n, "need", "needs")} near this masjid`,
+  // Small "ask for help" QR on the TV (opens the ask page on a phone)
+  askHeading: "Need zakat?",
+  askText: "Ask for help for yourself or someone you know.",
+  askQrLabel: "Scan to ask",
   verifiedBy: (charity: string) => `Verified by ${charity}`,
   /** "Verified by …" line for any kind of checker: a charity, an imam, or a community ambassador. */
   verifiedLine: (type: "charity" | "imam" | "ambassador", by: string | null): string | null => {
@@ -198,6 +202,39 @@ export const NEED_PAGE = {
     consent: "Please tick the box to agree to one message.",
     generic: "Something went wrong. Please try again.",
   },
+};
+
+/** /ask/:boardId — opened from the small "Need zakat?" QR on the TV. */
+export const ASK_PAGE = {
+  topLine: "Ask for zakat",
+  heading: "Start a zakat request",
+  intro: "Zakat is meant for people in your community who are struggling. You can ask for yourself or for someone you know.",
+  startUrl: "https://www.launchgood.com/start",
+  policyUrl: "https://www.launchgood.com/zakatpolicy",
+  whoQuestion: "Who is this for?",
+  forSelf: "For myself",
+  forOther: "For someone I know",
+  stepsHeading: "What happens",
+  steps: {
+    self: [
+      "Start a fundraiser on LaunchGood and mark it as zakat eligible.",
+      "Say what you need and how much. You do not have to share your name or photo.",
+      "A local charity, imam or community ambassador checks it.",
+      "Once it is checked, it shows on screens at masjids near you.",
+    ],
+    other: [
+      "Ask them first. Only start a request with their permission.",
+      "Start a fundraiser on LaunchGood for them and mark it as zakat eligible.",
+      "A local charity, imam or community ambassador checks it.",
+      "Once it is checked, it shows on screens at masjids near them.",
+    ],
+  },
+  startButton: "Start on LaunchGood",
+  startNote: "Free to start on LaunchGood",
+  privacy: "Masjid screens never show names or photos of people in need.",
+  talkHeading: "Not sure if you qualify?",
+  talkText: "Speak to the imam or the masjid office. They can help you start the request.",
+  policyLink: "Read LaunchGood's zakat rules",
 };
 
 export const REMOVE_PAGE = {

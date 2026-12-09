@@ -12,7 +12,7 @@ import {
   type Need,
   type ScreenData,
 } from "@workspace/api-client-react";
-import { money, moneyWithCode, remaining, scanUrl } from "@/lib/format";
+import { askUrl, money, moneyWithCode, remaining, scanUrl } from "@/lib/format";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { TV, ROTATION_CARDS, CELEBRATION, EMPTY_STATE, type RotationCard } from "@workspace/content";
 
@@ -324,27 +324,43 @@ function ListCard({ need, boardId }: { need: Need; boardId: string }) {
   );
 }
 
+/** Small QR for people who need zakat: opens the ask page (for themselves or someone they know). */
+function AskBox({ boardId, qrVh = 11 }: { boardId: string; qrVh?: number }) {
+  return (
+    <div data-testid="panel-ask" className="flex items-center gap-[1.2vw] rounded-[1.6vh] border border-dashed border-accent/60 bg-card/60" style={{ padding: "1.4vh 1.2vw" }}>
+      <div className="shrink-0 bg-white rounded-[0.6vh]" style={{ width: `${qrVh}vh`, height: `${qrVh}vh` }}>
+        <QRCodeSVG value={askUrl(boardId)} marginSize={2} level="M" bgColor="#ffffff" fgColor="#0b1a1c" style={{ width: "100%", height: "100%" }} />
+      </div>
+      <div className="min-w-0">
+        <p className="font-semibold text-foreground" style={{ fontSize: "3vh", lineHeight: 1.1 }}>{TV.askHeading}</p>
+        <p className="text-muted-foreground mt-[0.5vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.25 }}>{TV.askText}</p>
+        <p className="uppercase font-semibold text-accent mt-[0.8vh]" style={{ fontSize: `${BODY - 0.2}vh`, letterSpacing: "0.12em" }}>{TV.askQrLabel}</p>
+      </div>
+    </div>
+  );
+}
+
 /** Left column: what this is, this community's impact, recently met needs. */
 function ImpactColumn({ data }: { data: ScreenData }) {
   return (
     <div className="h-full flex flex-col min-h-0">
-      <h1 data-testid="text-screen-header" className="font-serif font-semibold text-foreground" style={{ fontSize: "5.8vh", lineHeight: 1.08 }}>{TV.header}</h1>
-      <p data-testid="text-near" className="text-muted-foreground mt-[1.6vh]" style={{ fontSize: "3vh" }}>{TV.subHeader}</p>
-      <div data-testid="panel-community" className="mt-[3.5vh] rounded-[2vh] bg-card border border-card-border flex-1 min-h-0 flex flex-col overflow-hidden" style={{ padding: "3vh 1.8vw" }}>
+      <h1 data-testid="text-screen-header" className="font-serif font-semibold text-foreground" style={{ fontSize: "5.2vh", lineHeight: 1.08 }}>{TV.header}</h1>
+      <p data-testid="text-near" className="text-muted-foreground mt-[1vh]" style={{ fontSize: "2.8vh" }}>{TV.subHeader}</p>
+      <div data-testid="panel-community" className="mt-[2.4vh] rounded-[2vh] bg-card border border-card-border flex-1 min-h-0 flex flex-col overflow-hidden" style={{ padding: "2.4vh 1.8vw" }}>
         <p className="flex items-center gap-[0.8vh] uppercase font-semibold text-muted-foreground" style={{ fontSize: `${BODY}vh`, letterSpacing: "0.14em" }}>
           <span className="inline-block rounded-full bg-primary" style={{ width: "1.1vh", height: "1.1vh" }} />{TV.impactHeading}
         </p>
-        <div className="grid grid-cols-[auto_1fr] gap-x-[2.4vw] mt-[2vh]">
-          <p data-testid="text-impact-met" className="font-serif font-semibold text-foreground" style={{ fontSize: "7vh", lineHeight: 1 }}>{data.metThisMonth}</p>
-          <p data-testid="text-impact-given" className="font-serif font-semibold text-foreground" style={{ fontSize: "7vh", lineHeight: 1 }}>{money(data.totals.raised, data.totals.currency)}</p>
+        <div className="grid grid-cols-[auto_1fr] gap-x-[2.4vw] mt-[1.4vh]">
+          <p data-testid="text-impact-met" className="font-serif font-semibold text-foreground" style={{ fontSize: "6.2vh", lineHeight: 1 }}>{data.metThisMonth}</p>
+          <p data-testid="text-impact-given" className="font-serif font-semibold text-foreground" style={{ fontSize: "6.2vh", lineHeight: 1 }}>{money(data.totals.raised, data.totals.currency)}</p>
           <p className="uppercase text-muted-foreground mt-[1vh]" style={{ fontSize: `${BODY - 0.3}vh`, letterSpacing: "0.1em", lineHeight: 1.2 }}>{TV.impactMet}</p>
           <p className="uppercase text-muted-foreground mt-[1vh]" style={{ fontSize: `${BODY - 0.3}vh`, letterSpacing: "0.1em", lineHeight: 1.2 }}>{TV.impactGiven}</p>
         </div>
         {data.recentlyMet.length > 0 && (
           <>
-            <div className="border-t border-card-border my-[2.6vh]" />
+            <div className="border-t border-card-border my-[1.8vh]" />
             <p className="uppercase font-semibold text-muted-foreground" style={{ fontSize: `${BODY}vh`, letterSpacing: "0.14em" }}>{TV.recentlyMetHeading}</p>
-            <ul className="mt-[1.4vh] space-y-[1.8vh] min-h-0 overflow-hidden">
+            <ul className="mt-[1vh] space-y-[1.2vh] min-h-0 overflow-hidden">
               {data.recentlyMet.slice(0, 2).map((n) => (
                 <li key={n.id} data-testid={`row-met-${n.id}`} className="flex items-center justify-between gap-[1vw]">
                   <div className="min-w-0">
@@ -358,9 +374,9 @@ function ImpactColumn({ data }: { data: ScreenData }) {
           </>
         )}
       </div>
-      <div className="shrink-0 mt-[2vh]" style={{ fontSize: `${BODY}vh` }}>
+      <div className="shrink-0 mt-[1.8vh]"><AskBox boardId={data.board.id} /></div>
+      <div className="shrink-0 mt-[1.4vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.3 }}>
         <p data-testid="text-footer-masjid" className="font-semibold text-foreground/80 truncate">{data.board.masjidName}</p>
-        <p className="text-muted-foreground">{TV.footerRight}</p>
       </div>
     </div>
   );
@@ -405,9 +421,10 @@ function SingleNeed({ need, boardId }: { need: Need; boardId: string }) {
           <Neighbourhood need={need} />
           <Tag need={need} size={3} />
         </div>
-        <h2 data-testid="text-need-sentence" className="font-serif font-semibold text-foreground mt-[2.4vh]" style={{ fontSize: "6.2vh", lineHeight: 1.1 }}>{need.sentence}</h2>
-        <div className="mt-[5vh] max-w-[46vw]"><Money need={need} big={7} /></div>
+        <h2 data-testid="text-need-sentence" className="font-serif font-semibold text-foreground mt-[2vh]" style={{ fontSize: "5.6vh", lineHeight: 1.12 }}>{need.sentence}</h2>
+        <div className="mt-[3.5vh] max-w-[46vw]"><Money need={need} big={6.4} /></div>
         <div className="mt-[3vh]"><Verified need={need} size={2.8} /></div>
+        <div className="mt-[3vh] max-w-[30vw]"><AskBox boardId={boardId} qrVh={10} /></div>
       </div>
       <Qr url={scanUrl(boardId, need.id)} sizeVh={52} />
     </div>

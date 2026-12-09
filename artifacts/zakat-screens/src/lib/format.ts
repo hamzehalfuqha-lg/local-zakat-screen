@@ -23,6 +23,11 @@ export function scanUrl(boardId: string, campaignId: string): string {
   return window.location.origin + import.meta.env.BASE_URL + "n/" + encodeURIComponent(boardId) + "/" + encodeURIComponent(campaignId);
 }
 
+/** The small "Need zakat?" QR on the TV: opens the ask page for this board. */
+export function askUrl(boardId: string): string {
+  return window.location.origin + import.meta.env.BASE_URL + "ask/" + encodeURIComponent(boardId);
+}
+
 /** "Give on LaunchGood": the tracked campaign link. from=page because the scan was already logged. */
 export function giveUrl(boardId: string, campaignId: string): string {
   return import.meta.env.BASE_URL + "s/" + encodeURIComponent(boardId) + "/" + encodeURIComponent(campaignId) + "?from=page";
