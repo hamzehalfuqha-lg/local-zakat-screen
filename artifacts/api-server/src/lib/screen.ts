@@ -179,6 +179,17 @@ export function invalidateBoardScreen(boardId: string) {
 // campaign list it was built from is still the current one.
 const boardCache = new Map<string, { at: number; campaigns: RawCampaign[]; payload: ScreenPayload }>();
 
+/** Screen for a postcode before any masjid is saved (setup preview). Not cached per board. */
+export async function buildPreview(postalCode: string, point: { lat: number; lng: number; placeName: string }, radiusKm: number): Promise<ScreenPayload> {
+  const now = new Date();
+  const board: Board = {
+    id: "preview", masjidName: "Your masjid", postalCode, radiusKm, layout: "board",
+    lat: point.lat, lng: point.lng, placeName: point.placeName, shortCode: null, adminTokenHash: null,
+    approved: false, paused: false, isDemo: false, lastSeenAt: null, createdAt: now,
+  };
+  return assemble(board, await getEligibleCampaigns());
+}
+
 export async function buildScreen(board: Board): Promise<ScreenPayload> {
   const campaigns = await getEligibleCampaigns();
   const hit = boardCache.get(board.id);

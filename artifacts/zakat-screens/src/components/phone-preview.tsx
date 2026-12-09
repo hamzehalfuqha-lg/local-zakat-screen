@@ -1,3 +1,4 @@
+import { BRAND } from "@workspace/content";
 /** Phone-style preview of an outgoing message (demo only; nothing is sent yet). */
 export function PhonePreview({ sender, body, time }: { sender: string; body: string; time: string }) {
   // Turn the remove link into a tappable-looking link.
@@ -9,7 +10,7 @@ export function PhonePreview({ sender, body, time }: { sender: string; body: str
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-sm font-semibold">{sender.charAt(0)}</span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold leading-tight">{sender}</p>
-            <p className="text-[11px] text-white/70">Spread the Cloth</p>
+            <p className="text-[11px] text-white/70">{BRAND.name}</p>
           </div>
         </div>
         <div className="min-h-[360px] px-3 py-4">

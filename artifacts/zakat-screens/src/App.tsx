@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Setup from '@/pages/setup';
-import Screen, { ShortCodeScreen } from '@/pages/screen';
+import Screen, { PreviewScreen, ShortCodeScreen } from '@/pages/screen';
 import Ops from '@/pages/ops';
 import Admin, { DemoDashboard } from '@/pages/admin';
 import DemoFlow from '@/pages/demo-flow';
@@ -32,6 +32,7 @@ function Router() {
         <Route path="/" component={Setup} />
         <Route path="/b/:boardId" component={Screen} />
         <Route path="/m/:code" component={ShortCodeScreen} />
+        <Route path="/preview/:postcode" component={PreviewScreen} />
         <Route path="/admin/:token" component={Admin} />
         <Route path="/demo" component={DemoFlow} />
         <Route path="/demo/dashboard" component={DemoDashboard} />

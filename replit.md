@@ -1,6 +1,6 @@
-# Spread the Cloth
+# Local Zakat Screen
 
-(Formerly "Masjid Zakat Screens"; artifact slug is still `zakat-screens`.) Turns any masjid TV into a display of verified local zakat needs from LaunchGood. No user accounts. Hackathon project: judges open a public link and scan QR codes on a phone; working beats polished.
+(Formerly "Spread the Cloth" and "Masjid Zakat Screens"; artifact slug is still `zakat-screens`.) Turns any masjid TV into a display of verified local zakat needs from LaunchGood. No user accounts. Hackathon project: judges open a public link and scan QR codes on a phone; working beats polished.
 
 ## Run & Operate
 
@@ -15,12 +15,13 @@
 
 ## Where things live
 
-- **All user-facing wording: `lib/content/src/index.ts` (`@workspace/content`)**, shared by the web app and the API server (need sentences, met message, consent text). Edit copy there only. The story rotation card is marked PENDING SCHOLAR REVIEW there.
+- **All user-facing wording: `lib/content/src/index.ts` (`@workspace/content`)**, shared by the web app and the API server (need sentences, met message, consent text). Edit copy there only. Copy direction (CEO, overrides earlier copy): super obvious, plain words, no metaphors; no Arabic line, no "cloth" wording, no Bilal story card, no linen texture.
 
 - API contract: `lib/api-spec/openapi.yaml`
 - DB schema (boards, geocode cache): `lib/db/src/schema/boards.ts`
 - Campaign data source (single swap point: sample → CSV → LaunchGood API): `artifacts/api-server/src/lib/campaigns/`
 - Geocoding: `artifacts/api-server/src/lib/geocode.ts`; screen assembly: `artifacts/api-server/src/lib/screen.ts`
+- Setup flow (`setup.tsx`, `/`): postcode → live preview (`GET /api/preview?postalCode=`, nothing saved; rendered via iframe of `/preview/:postcode` at 1920×1080 scaled down) → masjid name + style → screen link. Landing shows `public/example-screen.jpg` (a screenshot of `/b/demo-gta-5`; retake it if the TV design changes).
 - Frontend pages: `setup.tsx` (`/`), `screen.tsx` (`/b/:boardId`, `/m/:code`), `admin.tsx` (`/admin/:token`), `ops.tsx` (`/ops`, `/stats`), `public-board.tsx` (`/poster/:code`, `/n/:code`)
 - QR redirect `/s/:boardId/:campaignId` (served by the API server; its artifact routes `/api` and `/s`): `artifacts/api-server/src/routes/redirect.ts`
 - Admin/ops API: `routes/admin.ts`, `routes/ops.ts`; security helpers (tokens, rate limits, name filter, ops password): `lib/security.ts`; dashboard numbers: `lib/dashboard.ts`; demo scans: `lib/demo-scans.ts`
@@ -33,7 +34,7 @@
 - M4 (done): two links per masjid. Screen link is public; the admin link (`/admin/<43-char token>`) is shown once after setup, only its SHA-256 hash is stored, and the API logs redact it. Lost links can be reissued on `/ops`. Settings (name, postcode, radius, layout, pause) reach the TV on its next refresh. Name max 60 chars + basic offensive-word filter. Boards are unlisted until approved on `/ops` (password = `OPS_PASSWORD` secret, `x-ops-password` header; 503 if unset). Rate limits are in memory: 10 board creations/hour/IP, 60 logged scans/10 min/IP (redirect always works), 10 failed ops logins/15 min. TV heartbeat every 5 min; "online" = seen in the last 12 min. Demo scans (`is_demo`) are seeded per board only while sample data is active and labelled "Demo data". Busiest-times uses a timezone estimated from longitude. No public community map exists yet; `approved` only gates future public listings.
 - M5 (done): "follow this need". TV QR codes open the phone page `/n/:boardId/:campaignId` (`pages/need.tsx`), which logs the scan via POST `/api/scans` when it opens. "Give on LaunchGood" is the main action and uses `/s/...?from=page` (redirect with UTM, not counted twice). Optional follow form stores only number (normalised +E.164; 10-digit = US/Canada), need, board, consent text, time (`follows` table). Numbers are never returned by any API; dashboard shows a count only. A 60 s checker creates one "need met" message per follower in the `outbox` table when a followed need reaches 100%; all sending goes through `artifacts/api-server/src/lib/notify/send.ts`, which has no provider yet (status `not_sent`). `/ops` shows the outbox with a phone-style preview and a "Demo: mark as met" button. "Remove my number" links (`/remove/<id>-<HMAC>`, signed with SESSION_SECRET) delete the follow and its messages. Links in messages use `PUBLIC_APP_URL` (set for production) or the dev domain.
 - M6 (done): community view `/community/:area` (`pages/community.tsx`, API `lib/community.ts`; areas defined in `lib/areas.ts`: gta, detroit). Approved masjids only, matched by distance from the area centre. Leaflet + OSM tiles, masjid pins only (never needs). Popup: needs met this month, scans this month, open needs nearby. Totals count distinct needs across screens (majority currency). List is alphabetical; no ranking. Six made-up GTA demo masjids (`lib/demo-masjids.ts`, ids `demo-gta-*`, `is_demo`, no admin link) are seeded at startup while sample data is in use; the page shows "Demo data".
-- Demo tour (for judges): `/demo` (`pages/demo-flow.tsx`) is a system map: four lanes (admin, TV, phone, beyond), illustrated cards (`components/flow-art.tsx`), labelled gold threads between them (`DEMO_FLOW` in the content file). Numbered cards open tour steps (setup → TV board → Spotlight → story card → phone page → celebration → dashboard → poster → phone list → community); phones get a one-column version. A floating Back/Next bar (`components/tour-bar.tsx`, state in sessionStorage) follows the reviewer on every page. `/demo/dashboard` (API `GET /api/demo/dashboard`) shows the demo masjid `demo-gta-5` read-only, and only works for `is_demo` boards. Steps and wording live in `DEMO_TOUR` in the content file. `?layout=single` previews Spotlight on any screen.
+- Demo tour (for judges): `/demo` (`pages/demo-flow.tsx`) is a system map: four lanes (admin, TV, phone, beyond), illustrated cards (`components/flow-art.tsx`), labelled gold threads between them (`DEMO_FLOW` in the content file). Numbered cards open tour steps (setup → TV board → one-at-a-time → message card → phone page → celebration → dashboard → poster → phone list → community); phones get a one-column version. A floating Back/Next bar (`components/tour-bar.tsx`, state in sessionStorage) follows the reviewer on every page. `/demo/dashboard` (API `GET /api/demo/dashboard`) shows the demo masjid `demo-gta-5` read-only, and only works for `is_demo` boards. Steps and wording live in `DEMO_TOUR` in the content file. `?layout=single` previews Spotlight on any screen.
 - M7 (later): real data. CSV loader and LaunchGood API stub already exist but are inactive (sample data is used unless `data/campaigns.csv` exists or `CAMPAIGN_SOURCE` is set).
 
 ## Product rules
@@ -43,8 +44,8 @@
 - 100% funded + active + verified = "Recently met": full-screen card in the rotation, removed from need slides.
 - Totals in the board's majority currency (labelled); each card shows its own currency. No exchange rates.
 - Board layout rotates pages of 3 every 20 s; single slide rotates every 12 s. TV text: headings ~5vh, body >= 2.5vh.
-- Copy rules (Spread the Cloth brief): always "donation", never "gift"; never say Bilal collected zakat; no gender in the story; no names/photos of people in need; no guilt-based wording. Arabic is RTL in Amiri. Motif: faint linen texture + thin gold thread divider (`.arch-rule`).
-- Rotation: needs, then one full-screen card per full rotation (story → street → close to home → scholar placeholder, 12 s each), then "Met by this community". `?card=story` / `?demo=celebrate` force them for demos.
+- Copy rules: always "donation", never "gift"; no names/photos of people in need; no guilt-based wording. Plain language, no metaphors. Thin gold divider (`.arch-rule`) is kept as the visual accent.
+- Rotation: needs, then one full-screen message card per full rotation (3 cards incl. scholar placeholder, 12 s each), then "Recently met". `?card=1..3` / `?demo=celebrate` force them for demos. Celebration uses soft confetti (transform/opacity only).
 - Scan counts never appear on screens; only on the masjid's own admin dashboard and the password-protected `/ops`.
 - QR redirect adds utm_source=masjid_screen&utm_medium=qr&utm_campaign=[boardId].
 

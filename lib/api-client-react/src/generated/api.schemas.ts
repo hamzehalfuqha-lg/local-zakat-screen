@@ -384,3 +384,7 @@ export interface Community {
   masjids: CommunityMasjid[];
 }
 
+export type GetScreenPreviewParams = {
+  postalCode: string;
+};
+

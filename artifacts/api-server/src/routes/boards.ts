@@ -14,9 +14,11 @@ import {
   GetBoardByCodeParams,
   GetBoardByCodeResponse,
   GetBoardScreenResponse,
+  GetScreenPreviewQueryParams,
+  GetScreenPreviewResponse,
 } from "@workspace/api-zod";
 import { geocodePostalCode, normalisePostalCode } from "../lib/geocode";
-import { buildScreen, presentBoard } from "../lib/screen";
+import { buildPreview, buildScreen, presentBoard } from "../lib/screen";
 import { ensureShortCode, newShortCode } from "../lib/shortcode";
 import { checkMasjidName, clientIp, createLimiter, hashToken, newAdminToken } from "../lib/security";
 import { seedDemoScans } from "../lib/demo-scans";
@@ -123,6 +125,34 @@ router.get("/boards/:boardId/screen", async (req, res) => {
     return;
   }
   res.json(GetBoardScreenResponse.parse(await buildScreen(await ensureShortCode(board))));
+});
+
+// Setup step 2: show the needs near a postcode before anything is saved.
+const previewLimit = createLimiter(60, 10 * 60 * 1000);
+router.get("/preview", async (req, res) => {
+  const parsed = GetScreenPreviewQueryParams.safeParse(req.query);
+  if (!parsed.success || parsed.data.postalCode.trim().length < 3) {
+    res.status(422).json({ error: SETUP.postcodeError });
+    return;
+  }
+  if (!previewLimit.take(clientIp(req))) {
+    res.status(429).json({ error: "Too many requests. Please try again in a few minutes." });
+    return;
+  }
+  const postalCode = normalisePostalCode(parsed.data.postalCode);
+  let point;
+  try {
+    point = await geocodePostalCode(postalCode);
+  } catch (err) {
+    req.log.error({ err }, "Geocoding service error");
+    res.status(502).json({ error: "The location service is busy. Please try again in a moment." });
+    return;
+  }
+  if (!point) {
+    res.status(422).json({ error: SETUP.postcodeError });
+    return;
+  }
+  res.json(GetScreenPreviewResponse.parse(await buildPreview(postalCode, point, SETUP.defaultRadiusKm)));
 });
 
 router.post("/boards/:boardId/heartbeat", async (req, res) => {

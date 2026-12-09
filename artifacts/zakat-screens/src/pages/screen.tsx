@@ -7,6 +7,8 @@ import {
   getGetBoardScreenQueryKey,
   useGetBoardByCode,
   getGetBoardByCodeQueryKey,
+  useGetScreenPreview,
+  getGetScreenPreviewQueryKey,
   type Need,
   type ScreenData,
 } from "@workspace/api-client-react";
@@ -88,7 +90,7 @@ function Header({ data }: { data: ScreenData }) {
           {TV.header}
         </h1>
         <p data-testid="text-near" className="text-muted-foreground mt-[0.6vh] truncate" style={{ fontSize: `${BODY + 0.3}vh` }}>
-          {TV.near(data.board.masjidName)}
+          {TV.subHeader}
         </p>
       </div>
       <CommunityPanel data={data} />
@@ -180,19 +182,7 @@ function Neighbourhood({ need }: { need: Need }) {
 
 // ---------- full-screen cards (both layouts) ----------
 
-function StoryCard({ card }: { card: Extract<RotationCard, { kind: "story" }> }) {
-  return (
-    <div data-testid="card-story" className="h-full flex flex-col items-center justify-center text-center fade-in px-[9vw]">
-      <p lang="ar" dir="rtl" className="font-arabic text-accent" style={{ fontSize: "9vh", lineHeight: 1.4 }}>{card.arabic}</p>
-      <div className="arch-rule w-[22vw] my-[3.5vh]" />
-      <p className="text-foreground/85 max-w-[70vw]" style={{ fontSize: "3.4vh", lineHeight: 1.45 }}>{card.english}</p>
-      <p className="font-serif font-semibold text-foreground mt-[4vh]" style={{ fontSize: "6.4vh", lineHeight: 1.1 }}>{card.closing}</p>
-      <p className="text-muted-foreground mt-[3vh]" style={{ fontSize: `${BODY}vh` }}>{card.source}</p>
-    </div>
-  );
-}
-
-function LineCard({ card }: { card: Extract<RotationCard, { kind: "line" }> }) {
+function LineCard({ card }: { card: RotationCard }) {
   return (
     <div data-testid="card-zakat-line" className="h-full flex flex-col items-center justify-center text-center fade-in px-[8vw]">
       <div className="arch-rule w-[18vw] mb-[5vh]" />
@@ -223,11 +213,14 @@ function RecentlyMetCard({ data }: { data: ScreenData }) {
   );
 }
 
-// Rings: fixed positions so every TV renders the same light animation.
-const RINGS = Array.from({ length: 16 }, (_, i) => ({
-  left: 8 + ((i * 41) % 84),
-  dx: `${((50 - (8 + ((i * 41) % 84))) * 0.8).toFixed(1)}vw`,
-  size: 1.6 + ((i * 7) % 6) / 4,
+// Confetti: fixed positions so every TV renders the same light animation.
+const CONFETTI_COLORS = ["hsl(42 80% 58%)", "hsl(186 45% 35%)", "hsl(34 70% 70%)", "hsl(150 35% 55%)"];
+const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
+  left: 4 + ((i * 37) % 92),
+  dx: `${(((i * 17) % 11) - 5) * 1.2}vw`,
+  w: 0.9 + ((i * 7) % 4) * 0.25,
+  h: 1.6 + ((i * 5) % 3) * 0.4,
+  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length]!,
   duration: 7 + ((i * 5) % 5),
   delay: -((i * 13) % 10) / 1.5,
 }));
@@ -236,22 +229,10 @@ function Celebration({ need }: { need: Need }) {
   return (
     <div data-testid="screen-celebration" className="screen-root flex items-center justify-center overflow-hidden fade-in">
       <div className="celebrate-light" />
-      {RINGS.map((r, i) => (
-        <span key={i} className="ring" style={{ left: `${r.left}%`, width: `${r.size}vh`, height: `${r.size}vh`, animationDuration: `${r.duration}s`, animationDelay: `${r.delay}s`, ["--dx" as string]: r.dx }} />
+      {CONFETTI.map((c, i) => (
+        <span key={i} className="confetti" style={{ left: `${c.left}%`, width: `${c.w}vh`, height: `${c.h}vh`, background: c.color, animationDuration: `${c.duration}s`, animationDelay: `${c.delay}s`, ["--dx" as string]: c.dx }} />
       ))}
-      {/* The open cloth at the foot of the screen. */}
-      <svg className="cloth" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <radialGradient id="clothGlow" cx="50%" cy="30%" r="60%">
-            <stop offset="0%" stopColor="hsl(44 95% 80%)" />
-            <stop offset="100%" stopColor="hsl(40 85% 65%)" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <path d="M10 18 Q200 -2 390 18 L360 96 Q200 84 40 96 Z" fill="hsl(36 40% 88%)" stroke="hsl(40 60% 55%)" strokeWidth="1.2" />
-        <path d="M60 30 Q200 18 340 30 M80 55 Q200 45 320 55" stroke="hsl(36 30% 75%)" strokeWidth="1" fill="none" />
-        <path className="cloth-light" d="M10 18 Q200 -2 390 18 L360 96 Q200 84 40 96 Z" fill="url(#clothGlow)" />
-      </svg>
-      <div className="relative z-10 text-center px-[10vw] -mt-[12vh]">
+      <div className="relative z-10 text-center px-[10vw]">
         <div className="arch-rule w-[20vw] mx-auto mb-[4vh]" />
         <h1 className="font-serif font-semibold text-foreground" style={{ fontSize: "7.6vh", lineHeight: 1.1 }}>{CELEBRATION.large}</h1>
         <p className="text-foreground/80 mt-[2vh]" style={{ fontSize: "3.6vh" }}>{CELEBRATION.under}</p>
@@ -362,7 +343,7 @@ function Rotation({ data, slides, needMs, startCard, jumpToCard }: { data: Scree
       <div className="flex-1 min-h-0" key={`${rotation}-${idx}`}>
         {slide.kind === "page" && <BoardPage needs={slide.needs} boardId={data.board.id} />}
         {slide.kind === "need" && <SingleNeed need={slide.need} boardId={data.board.id} />}
-        {slide.kind === "card" && (card.kind === "story" ? <StoryCard card={card} /> : <LineCard card={card} />)}
+        {slide.kind === "card" && <LineCard card={card} />}
         {slide.kind === "met" && <RecentlyMetCard data={data} />}
       </div>
       <Footer data={data} position={isNeed && needSlides > 1 ? TV.pageOf(position, needSlides) : undefined} />
@@ -452,9 +433,9 @@ export function BoardScreen({ boardId }: { boardId: string }) {
   useHeartbeat(boardId);
   const params = new URLSearchParams(useSearch());
   const demo = params.get("demo") === "celebrate";
-  // ?card=story (or 1-4) starts the rotation on that card, for demos and screenshots.
+  // ?card=1-3 starts the rotation on that card, for demos and screenshots.
   const cardParam = params.get("card");
-  const startCard = cardParam === "story" ? 0 : Math.max(0, (Number(cardParam) || 1) - 1);
+  const startCard = Math.max(0, (Number(cardParam) || 1) - 1);
   const jumpToCard = cardParam != null;
   const { data, isLoading, error } = useGetBoardScreen(boardId, {
     query: {
@@ -498,4 +479,21 @@ export function ShortCodeScreen() {
   if (isLoading) return <Calm title={TV.loading} />;
   if (error || !data) return <Calm title={TV.noCode(code.toUpperCase())} sub={TV.noCodeSub} />;
   return <BoardScreen boardId={data.id} />;
+}
+
+/**
+ * /preview/:postcode — the screen for a postcode before the masjid is saved (setup step 2).
+ * The setup page shows it scaled down in an iframe, so it renders at real TV proportions.
+ */
+export function PreviewScreen() {
+  const { postcode = "" } = useParams<{ postcode: string }>();
+  const params = { postalCode: decodeURIComponent(postcode) };
+  const { data, isLoading, error } = useGetScreenPreview(params, {
+    query: { enabled: !!postcode, queryKey: getGetScreenPreviewQueryKey(params), retry: false, staleTime: 5 * 60_000 },
+  });
+  const slides = useMemo(() => (data ? boardSlides(data) : []), [data]);
+  if (isLoading) return <Calm title={TV.loading} />;
+  if (error || !data) return <Calm title={TV.offline} />;
+  if (data.needs.length === 0) return <Referral data={data} />;
+  return <Rotation data={data} slides={slides} startCard={0} jumpToCard={false} needMs={BOARD_PAGE_MS} />;
 }

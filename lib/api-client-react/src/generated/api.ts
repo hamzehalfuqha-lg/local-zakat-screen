@@ -36,6 +36,7 @@ import type {
   ErrorResponse,
   FollowCreated,
   FollowInput,
+  GetScreenPreviewParams,
   HealthStatus,
   HeartbeatResult,
   NeedPage,
@@ -656,6 +657,114 @@ export const useSendHeartbeat = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getSendHeartbeatMutationOptions(options), queryClient);
     }
+
+export const getGetScreenPreviewUrl = (params: GetScreenPreviewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/preview?${stringifiedParams}` : `/api/preview`
+}
+
+/**
+ * @summary Screen data for a postcode before any masjid is set up (setup step 2). Nothing is saved.
+ */
+export const getScreenPreview = async (params: GetScreenPreviewParams, options?: Parameters<typeof customFetch>[1]): Promise<ScreenData> => {
+
+  return customFetch<ScreenData>(getGetScreenPreviewUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetScreenPreviewQueryKey = (params?: GetScreenPreviewParams,) => {
+    return [
+    `/api/preview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetScreenPreviewQueryOptions = <TData = Awaited<ReturnType<typeof getScreenPreview>>, TError = ErrorType<ErrorResponse>>(params: GetScreenPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScreenPreview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetScreenPreviewQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScreenPreview>>> = ({ signal }) => getScreenPreview(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScreenPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetScreenPreviewQueryResult = NonNullable<Awaited<ReturnType<typeof getScreenPreview>>>
+export type GetScreenPreviewQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary Screen data for a postcode before any masjid is set up (setup step 2). Nothing is saved. */
+export function useGetScreenPreview<TData = Awaited<ReturnType<typeof getScreenPreview>>, TError = ErrorType<ErrorResponse>>(
+ params: GetScreenPreviewParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScreenPreview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getScreenPreview>>,
+          TError,
+          Awaited<ReturnType<typeof getScreenPreview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Screen data for a postcode before any masjid is set up (setup step 2). Nothing is saved. */
+export function useGetScreenPreview<TData = Awaited<ReturnType<typeof getScreenPreview>>, TError = ErrorType<ErrorResponse>>(
+ params: GetScreenPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScreenPreview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getScreenPreview>>,
+          TError,
+          Awaited<ReturnType<typeof getScreenPreview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Screen data for a postcode before any masjid is set up (setup step 2). Nothing is saved. */
+export function useGetScreenPreview<TData = Awaited<ReturnType<typeof getScreenPreview>>, TError = ErrorType<ErrorResponse>>(
+ params: GetScreenPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScreenPreview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Screen data for a postcode before any masjid is set up (setup step 2). Nothing is saved. */
+export function useGetScreenPreview<TData = Awaited<ReturnType<typeof getScreenPreview>>, TError = ErrorType<ErrorResponse>>(
+ params: GetScreenPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScreenPreview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetScreenPreviewQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetDemoDashboardUrl = () => {
 

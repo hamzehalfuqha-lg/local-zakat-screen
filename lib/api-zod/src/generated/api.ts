@@ -187,6 +187,77 @@ export const SendHeartbeatResponse = zod.object({
 
 
 /**
+ * @summary Screen data for a postcode before any masjid is set up (setup step 2). Nothing is saved.
+ */
+export const GetScreenPreviewQueryParams = zod.object({
+  "postalCode": zod.coerce.string()
+})
+
+export const GetScreenPreviewResponse = zod.object({
+  "board": zod.object({
+  "id": zod.string(),
+  "masjidName": zod.string(),
+  "postalCode": zod.string(),
+  "radiusKm": zod.int(),
+  "layout": zod.enum(['single', 'board']),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "placeName": zod.string().describe('Short place the postal code resolved to, e.g. "Downtown Toronto, ON M5V"'),
+  "shortCode": zod.string().describe('Short code for /m/:code, easy to type on a TV remote'),
+  "paused": zod.boolean(),
+  "approved": zod.boolean().describe('Unlisted until approved on /ops'),
+  "createdAt": zod.coerce.date()
+}),
+  "needs": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string().describe('One-line description of the need'),
+  "url": zod.string().describe('Campaign page on LaunchGood (QR target)'),
+  "neighbourhood": zod.string(),
+  "postalCode": zod.string(),
+  "goal": zod.number(),
+  "raised": zod.number(),
+  "currency": zod.string().describe('ISO currency code, e.g. CAD or USD'),
+  "percentFunded": zod.number().describe('0-100+, raised / goal * 100'),
+  "distanceKm": zod.number(),
+  "sentence": zod.string().describe('Human sentence, e.g. "A single mother of three, 8 km from this masjid, needs $1,650 to keep her home."'),
+  "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
+  "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
+  "donorCount": zod.int(),
+  "metAt": zod.coerce.date().nullable()
+})).describe('Open needs (under 100% funded) to rotate through'),
+  "recentlyMet": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string().describe('One-line description of the need'),
+  "url": zod.string().describe('Campaign page on LaunchGood (QR target)'),
+  "neighbourhood": zod.string(),
+  "postalCode": zod.string(),
+  "goal": zod.number(),
+  "raised": zod.number(),
+  "currency": zod.string().describe('ISO currency code, e.g. CAD or USD'),
+  "percentFunded": zod.number().describe('0-100+, raised / goal * 100'),
+  "distanceKm": zod.number(),
+  "sentence": zod.string().describe('Human sentence, e.g. "A single mother of three, 8 km from this masjid, needs $1,650 to keep her home."'),
+  "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
+  "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
+  "donorCount": zod.int(),
+  "metAt": zod.coerce.date().nullable()
+})).describe('Needs at 100% funded (side panel only)'),
+  "totals": zod.object({
+  "currency": zod.string().describe('Majority currency of local needs; totals only sum needs in this currency'),
+  "raised": zod.number(),
+  "goal": zod.number(),
+  "needCount": zod.int().describe('Open needs (under 100%) in the totals currency'),
+  "metCount": zod.int().describe('Needs at 100% in the totals currency')
+}),
+  "radiusKm": zod.int().describe('Radius actually used for this result (widened 25/50/75/100 km when fewer than 3 needs)'),
+  "requestedRadiusKm": zod.int().describe('Radius set on the board'),
+  "metThisMonth": zod.int().describe('Needs within the radius met this calendar month'),
+  "refreshSeconds": zod.int().describe('How often the screen should re-fetch'),
+  "generatedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Read-only dashboard of the demo masjid, for the public demo tour (no admin link needed)
  */
 export const GetDemoDashboardResponse = zod.object({

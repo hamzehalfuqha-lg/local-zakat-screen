@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowRight, RotateCcw } from "lucide-react";
-import { DEMO_FLOW, DEMO_TOUR, SETUP, type FlowLane, type FlowNode } from "@workspace/content";
+import { DEMO_FLOW, DEMO_TOUR, type FlowLane, type FlowNode } from "@workspace/content";
 import { FlowArt } from "@/components/flow-art";
 import { setTour, useTourPaths } from "@/lib/tour";
 
@@ -86,7 +86,6 @@ export default function DemoFlow() {
       <main className="mx-auto max-w-6xl px-5 py-12 md:py-16 fade-in">
         <header className="max-w-3xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">{DEMO_FLOW.eyebrow}</p>
-          <p lang="ar" dir="rtl" className="font-arabic text-accent text-3xl mt-2" style={{ textAlign: "left" }}>{SETUP.arabic}</p>
           <h1 className="font-serif text-4xl md:text-5xl font-semibold leading-tight mt-1">{DEMO_FLOW.heading}</h1>
           <p className="text-lg text-muted-foreground mt-3 leading-relaxed">{DEMO_FLOW.intro}</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">

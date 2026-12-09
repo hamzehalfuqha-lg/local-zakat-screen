@@ -148,6 +148,30 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HeartbeatResult"
+  /preview:
+    get:
+      operationId: getScreenPreview
+      tags: [boards]
+      summary: Screen data for a postcode before any masjid is set up (setup step 2). Nothing is saved.
+      parameters:
+        - name: postalCode
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Screen data for a temporary, unsaved board (id "preview")
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScreenData"
+        "422":
+          description: Postcode not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /demo/dashboard:
     get:
       operationId: getDemoDashboard

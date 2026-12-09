@@ -61,16 +61,18 @@ const ART: Record<string, React.ReactNode> = {
   ),
   story: (
     <Tv>
-      <path d="M28 18c10 4 22-4 32 0s22-4 32 0v26c-10-4-22 4-32 0s-22 4-32 0z" fill={L} stroke={G} strokeWidth={1.6} />
-      <path d="M44 31h32" stroke={T} strokeWidth={1.4} strokeDasharray="2 3" />
-      <circle cx={60} cy={25} r={1.6} fill={T} />
+      <path d="M42 20h36" stroke={G} strokeWidth={1.6} />
+      <path d="M32 30h56M40 37h40" stroke={T} strokeWidth={2.2} strokeLinecap="round" />
+      <path d="M46 46h28" stroke={T} strokeWidth={1.2} opacity={0.5} />
     </Tv>
   ),
   celebrate: (
     <Tv>
-      <path d="M28 18c10 4 22-4 32 0s22-4 32 0v26c-10-4-22 4-32 0s-22 4-32 0z" fill="hsl(40 70% 86%)" stroke={G} strokeWidth={1.6} />
-      <path d="M60 22l2.4 6 6.4.4-5 4 1.6 6.2L60 35l-5.4 3.6 1.6-6.2-5-4 6.4-.4z" fill={G} />
-      {[[36, 24], [84, 26], [42, 38], [80, 38]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.6} fill={G} />)}
+      <circle cx={60} cy={30} r={11} fill="hsl(40 70% 86%)" stroke={G} strokeWidth={1.6} />
+      <path d="M54.5 30l4 4 7-8" {...sw} strokeWidth={2.2} />
+      {[[30, 18, G], [88, 20, T], [36, 42, T], [84, 42, G], [46, 14, G], [76, 48, T]].map(([x, y, c], i) => (
+        <rect key={i} x={x as number} y={y as number} width={2.4} height={4} rx={0.6} fill={c as string} transform={`rotate(${i * 35} ${x} ${y})`} />
+      ))}
     </Tv>
   ),
   poster: (

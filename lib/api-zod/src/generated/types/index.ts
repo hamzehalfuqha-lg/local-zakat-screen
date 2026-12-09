@@ -28,6 +28,7 @@ export * from './errorResponse';
 export * from './followCreated';
 export * from './followedNeed';
 export * from './followInput';
+export * from './getScreenPreviewParams';
 export * from './healthStatus';
 export * from './heartbeatResult';
 export * from './localTotals';

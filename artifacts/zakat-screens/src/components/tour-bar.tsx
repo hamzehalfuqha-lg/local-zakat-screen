@@ -18,7 +18,7 @@ export function TourBar() {
 
   useEffect(() => { if (on && idx >= 0) setTour(true, idx); }, [on, idx]);
 
-  if (!on || !paths || location === "/demo" || location === "/demo/flow") return null;
+  if (!on || !paths || location === "/demo" || location.startsWith("/preview/")) return null;
   const total = paths.length;
   const current = idx >= 0 ? idx : lastStep();
   const step = DEMO_TOUR.steps[current]!;

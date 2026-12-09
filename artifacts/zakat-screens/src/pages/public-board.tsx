@@ -29,7 +29,7 @@ export function Poster() {
       </div>
       <article data-testid="poster" className="poster-sheet mx-auto flex flex-col items-center bg-[hsl(42_45%_98%)] text-center shadow-xl print:shadow-none"
         style={{ width: "210mm", height: "297mm", padding: "22mm 20mm" }}>
-        <p lang="ar" dir="rtl" className="font-arabic text-accent" style={{ fontSize: "26pt", lineHeight: 1.3 }}>{POSTER.arabic}</p>
+        <p className="text-accent font-semibold uppercase tracking-[0.18em]" style={{ fontSize: "13pt" }}>{b.masjidName}</p>
         <div className="arch-rule w-40 my-6" />
         <h1 className="font-serif font-semibold leading-[1.05] text-foreground" style={{ fontSize: "40pt" }}>{POSTER.headline}</h1>
         <div className="mt-12 rounded-2xl border-2 border-accent/50 bg-white p-6">
@@ -57,7 +57,7 @@ export function NeedsList() {
   return (
     <div className="min-h-[100dvh] w-full">
       <div className="mx-auto max-w-xl px-5 py-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{TV.near(board.data.masjidName)}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{board.data.masjidName} · {TV.subHeader}</p>
         <h1 className="font-serif text-4xl font-semibold leading-tight mt-2">{TV.header}</h1>
         <div className="arch-rule my-6" />
         {!d || d.needs.length === 0 ? (

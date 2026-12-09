@@ -51,11 +51,6 @@ export async function drawImpactCard(opts: { masjidName: string; met: number; pe
   ctx.stroke();
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#b8802f";
-  ctx.font = "400 52px Amiri, 'Noto Naskh Arabic', serif";
-  ctx.direction = "rtl";
-  ctx.fillText(SHARE_CARD.arabic, S / 2, 260);
-  ctx.direction = "ltr";
 
   ctx.fillStyle = "#17302f";
   ctx.font = "600 78px 'Cormorant Garamond', Georgia, serif";

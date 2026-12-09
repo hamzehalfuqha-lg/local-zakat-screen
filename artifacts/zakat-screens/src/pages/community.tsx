@@ -3,9 +3,9 @@ import { Link, useParams } from "wouter";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useGetCommunity, getGetCommunityQueryKey, type Community, type CommunityMasjid } from "@workspace/api-client-react";
-import { COMMUNITY, BRAND, SETUP } from "@workspace/content";
+import { COMMUNITY, BRAND } from "@workspace/content";
 
-const BRAND_LINE = `${BRAND.tagline}. ${SETUP.underButton}.`;
+const BRAND_LINE = `${BRAND.tagline} No account needed.`;
 
 /** /community/:area — how local masjids are doing together. Masjid pins only; no ranking. */
 export default function CommunityPage() {
@@ -32,9 +32,9 @@ export default function CommunityPage() {
           {d.hasDemoData && <span data-testid="badge-demo" className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">{COMMUNITY.demoData}</span>}
         </div>
         <h1 data-testid="text-community-total" className="mt-3 font-serif text-[1.9rem] md:text-[2.6rem] leading-[1.15] font-semibold text-foreground max-w-4xl">
-          {COMMUNITY.headline}
+          {COMMUNITY.headline(d.name)}
         </h1>
-        <p data-testid="text-community-sub" className="mt-2 text-lg text-muted-foreground">{COMMUNITY.sub(d.masjidCount, d.name, d.metThisMonth)}</p>
+        <p data-testid="text-community-sub" className="mt-2 text-lg text-muted-foreground">{COMMUNITY.sub(d.masjidCount, d.metThisMonth)}</p>
         <div className="arch-rule mt-5 max-w-xs" />
 
         <CommunityMap community={d} />
