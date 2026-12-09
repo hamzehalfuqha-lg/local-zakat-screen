@@ -52,7 +52,7 @@ export const SETUP = {
   },
   namePlaceholder: "Masjid Al-Noor",
   layouts: {
-    board: { name: "Several needs at once", description: "Three needs per page, with this month's progress" },
+    board: { name: "Several needs at once", description: "All nearby needs scroll slowly, with this month's impact" },
     single: { name: "One need at a time", description: "One large need, easy to scan from far away" },
   },
   button: "Get my screen link",
@@ -116,6 +116,22 @@ export const TV = {
   noCode: (code: string) => `No screen with the code ${code}`,
   noCodeSub: "Check the code on the setup page.",
   pageOf: (n: number, total: number) => `${n} of ${total}`,
+
+  // Scrolling list (the "Several needs at once" style)
+  openCount: (n: number) => `${n} open ${plural(n, "need", "needs")} near this masjid`,
+  verifiedBy: (charity: string) => `Verified by ${charity}`,
+  /** How long a need has been waiting, from its posted date. */
+  waiting: (days: number) => {
+    if (days < 1) return "Posted today";
+    if (days < 14) return `Waiting ${days} ${plural(days, "day", "days")}`;
+    if (days < 60) return `Waiting ${Math.round(days / 7)} weeks`;
+    return `Waiting ${Math.round(days / 30)} months`;
+  },
+  peopleShort: (n: number) => `${n} ${plural(n, "person has", "people have")} given`,
+  impactHeading: "Community impact",
+  impactMet: "Needs met this month",
+  impactGiven: "Given to local needs",
+  metChip: "Met",
 };
 
 /** Full-screen rotation cards: 12 seconds each, one per full rotation, in this order. */

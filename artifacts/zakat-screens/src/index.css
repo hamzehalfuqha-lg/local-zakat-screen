@@ -469,3 +469,8 @@
 .cm-place { font-size: 12px; color: #6b7472; margin-bottom: 6px; }
 .cm-row { font-size: 13px; color: #36403f; margin-top: 2px; }
 .cm-row strong { color: hsl(186 52% 22%); }
+
+/* Scrolling needs list (TV, several needs at once): transform only, so weak TV browsers keep up. */
+@keyframes needScroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-50%,0)}}
+.need-scroll{animation:needScroll linear infinite;will-change:transform}
+.scroll-mask{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4vh,#000 calc(100% - 6vh),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 4vh,#000 calc(100% - 6vh),transparent 100%)}

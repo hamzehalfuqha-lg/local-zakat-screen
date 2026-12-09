@@ -19,6 +19,8 @@ export interface Need {
   neededBy: string | null;
   donorCount: number;
   metAt: string | null;
+  verifiedBy: string | null;
+  postedAt: string | null;
 }
 
 /** At most this many needs carry the urgent label at once, so it keeps its meaning. */
@@ -80,6 +82,8 @@ function withDistance(board: Board, campaigns: RawCampaign[]): Need[] {
       neededBy: c.needed_by,
       donorCount: c.donor_count,
       metAt: c.met_at,
+      verifiedBy: c.verified_by ?? null,
+      postedAt: c.posted_at ?? null,
     });
   }
   return out;

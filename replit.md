@@ -43,7 +43,7 @@
 - title = one-line description, city = neighbourhood.
 - 100% funded + active + verified = "Recently met": full-screen card in the rotation, removed from need slides.
 - Totals in the board's majority currency (labelled); each card shows its own currency. No exchange rates.
-- Board layout rotates pages of 3 every 20 s; single slide rotates every 12 s. TV text: headings ~5vh, body >= 2.5vh.
+- Board layout ("Several needs at once"): impact column on the left (needs met this month, total given, 2 recently met) and all open needs scrolling up in a CSS-transform loop on the right (7 s per need; one loop, then a message card). Each card shows "Verified by <charity>" (initials badge) and "Waiting N weeks" from `verified_by` / `posted_at` (optional CSV columns; sample attributions are demo-only). Single slide rotates every 12 s. TV text: headings ~5vh, body >= 2.5vh.
 - Copy rules: always "donation", never "gift"; no names/photos of people in need; no guilt-based wording. Plain language, no metaphors. Thin gold divider (`.arch-rule`) is kept as the visual accent.
 - Rotation: needs, then one full-screen message card per full rotation (3 cards incl. scholar placeholder, 12 s each), then "Recently met". `?card=1..3` / `?demo=celebrate` force them for demos. Celebration uses soft confetti (transform/opacity only).
 - Scan counts never appear on screens; only on the masjid's own admin dashboard and the password-protected `/ops`.

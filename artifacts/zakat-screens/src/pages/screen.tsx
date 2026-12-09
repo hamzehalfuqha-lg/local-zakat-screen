@@ -24,7 +24,8 @@ const BOARD_PAGE_MS = 20_000;
 const SINGLE_SLIDE_MS = 12_000;
 const CARD_MS = 12_000;
 const CELEBRATION_MS = 15_000;
-const NEEDS_PER_PAGE = 3;
+/** Scrolling list: seconds each need takes to pass by (one full loop = needs × this). */
+const SCROLL_SEC_PER_NEED = 7;
 
 // ---------- small helpers ----------
 
@@ -248,7 +249,7 @@ function Celebration({ need }: { need: Need }) {
 // ---------- slide sequences ----------
 
 type Slide =
-  | { kind: "page"; needs: Need[] }
+  | { kind: "scroll" }
   | { kind: "need"; need: Need }
   | { kind: "card" }
   | { kind: "met" };
@@ -261,10 +262,9 @@ function endOfRotation(data: ScreenData): Slide[] {
   return out;
 }
 
-function boardSlides(data: ScreenData): Slide[] {
-  const out: Slide[] = [];
-  for (let i = 0; i < data.needs.length; i += NEEDS_PER_PAGE) out.push({ kind: "page", needs: data.needs.slice(i, i + NEEDS_PER_PAGE) });
-  return [...out, ...endOfRotation(data)];
+/** Several needs at once: one full loop of the scrolling list, then the next message card. */
+function boardSlides(): Slide[] {
+  return [{ kind: "scroll" }, ...(ROTATION_CARDS.length ? [{ kind: "card" } as Slide] : [])];
 }
 
 /** Spotlight: an urgent need every other slide. */
@@ -280,35 +280,127 @@ function singleSlides(data: ScreenData): Slide[] {
 
 // ---------- layouts ----------
 
-function BoardCard({ need, boardId, featured }: { need: Need; boardId: string; featured: boolean }) {
-  const tagged = need.urgent || almostThere(need);
+const BADGE_COLORS = ["#d9534f", "#2f7d8c", "#7a5ea8", "#c27c2c", "#3f8a5a", "#4a6fa5"];
+
+/** Small coloured square with the charity's initials, then "Verified by …". */
+function Verified({ need, size = BODY }: { need: Need; size?: number }) {
+  if (!need.verifiedBy) return null;
+  const name = need.verifiedBy;
+  const words = name.split(/\s+/);
+  // Acronym names (NZF, ICNA) use their first letter; others use two initials (Zakat Foundation → ZF).
+  const initials = /^[A-Z]{2,5}$/.test(words[0]!) ? words[0]![0]! : words.filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("") || name[0]!.toUpperCase();
+  const color = BADGE_COLORS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % BADGE_COLORS.length]!;
   return (
-    <div
-      data-testid={`card-need-${need.id}`}
-      className={`rounded-[1.2vh] border border-card-border bg-card flex flex-col min-h-0 min-w-0 overflow-hidden ${need.urgent ? "urgent-card" : ""}`}
-      style={{ padding: "1.8vh 1.3vw" }}
-    >
-      <div className="shrink-0 flex items-center justify-between gap-[1vw] min-w-0" style={{ minHeight: "3.6vh" }}>
-        {/* Narrow cards show the tag instead of the neighbourhood (the sentence already says how far). */}
-        {(!tagged || featured) && <Neighbourhood need={need} />}
-        <Tag need={need} size={featured ? 2.8 : BODY} />
+    <span data-testid={`text-verified-${need.id}`} className="inline-flex items-center gap-[0.8vh] text-muted-foreground min-w-0" style={{ fontSize: `${size}vh` }}>
+      <span className="inline-flex items-center justify-center rounded-[0.5vh] text-white font-bold shrink-0" style={{ background: color, width: `${size * 1.25}vh`, height: `${size * 1.25}vh`, fontSize: `${size * 0.55}vh` }}>{initials}</span>
+      <span className="truncate">{TV.verifiedBy(name)}</span>
+    </span>
+  );
+}
+
+function waitingLabel(postedAt: string | null): string | null {
+  if (!postedAt) return null;
+  return TV.waiting(Math.max(0, Math.floor((Date.now() - new Date(postedAt).getTime()) / 86_400_000)));
+}
+
+function ListCard({ need, boardId }: { need: Need; boardId: string }) {
+  const waiting = waitingLabel(need.postedAt);
+  return (
+    <div data-testid={`card-need-${need.id}`} className={`rounded-[1.8vh] bg-card border border-card-border flex items-stretch ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "2.4vh 2vw", gap: "2vw" }}>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex items-center gap-[1vw] min-w-0" style={{ minHeight: "3.4vh" }}>
+          <Neighbourhood need={need} />
+          <Tag need={need} />
+        </div>
+        <p className="font-serif font-semibold text-foreground mt-[0.8vh] line-clamp-2" style={{ fontSize: "3.6vh", lineHeight: 1.15 }}>{need.sentence}</p>
+        <div className="flex-1 min-h-[1.2vh]" />
+        <div className="flex justify-between items-baseline">
+          <p data-testid={`text-to-go-${need.id}`} className="font-serif font-semibold text-foreground" style={{ fontSize: "3.6vh", lineHeight: 1 }}>
+            {money(remaining(need.goal, need.raised), need.currency)} <span className="text-primary">{TV.toGo}</span>
+          </p>
+          <span className="text-muted-foreground" style={{ fontSize: `${BODY}vh` }}>{TV.of(moneyWithCode(need.goal, need.currency))}</span>
+        </div>
+        <div className="mt-[1vh]"><Bar pct={need.percentFunded} h={0.9} /></div>
+        <div className="flex justify-between items-baseline gap-[1.4vw] mt-[0.8vh]" style={{ fontSize: `${BODY}vh` }}>
+          <span className="text-foreground/80 truncate">{need.donorCount > 0 ? TV.peopleShort(need.donorCount) : ""}</span>
+          {waiting && <span data-testid={`text-waiting-${need.id}`} className="text-muted-foreground shrink-0">{waiting}</span>}
+        </div>
+        <div className="mt-[1.2vh] min-w-0 flex"><Verified need={need} /></div>
       </div>
-      <p className="shrink-0 font-serif font-semibold text-foreground mt-[1vh] line-clamp-4" style={{ fontSize: featured ? "3.8vh" : "3vh", lineHeight: 1.15 }}>
-        {need.sentence}
-      </p>
-      <div className="flex-1 min-h-[0.6vh]" />
-      <div className="shrink-0 flex justify-center"><Qr url={scanUrl(boardId, need.id)} sizeVh={36} /></div>
-      <div className="shrink-0 mt-[1.2vh]"><Money need={need} big={featured ? 5.2 : 4.4} /></div>
+      <div className="shrink-0 border-l border-card-border pl-[2vw] flex items-center"><Qr url={scanUrl(boardId, need.id)} sizeVh={25} /></div>
     </div>
   );
 }
 
-function BoardPage({ needs, boardId }: { needs: Need[]; boardId: string }) {
-  const featured = needs[0]?.urgent === true;
-  const cols = featured ? "1.35fr 1fr 1fr" : `repeat(${NEEDS_PER_PAGE}, 1fr)`;
+/** Left column: what this is, this community's impact, recently met needs. */
+function ImpactColumn({ data }: { data: ScreenData }) {
   return (
-    <div className="h-full grid gap-[1.4vw] fade-in" style={{ gridTemplateColumns: cols }}>
-      {needs.map((n, i) => <BoardCard key={n.id} need={n} boardId={boardId} featured={featured && i === 0} />)}
+    <div className="h-full flex flex-col min-h-0">
+      <h1 data-testid="text-screen-header" className="font-serif font-semibold text-foreground" style={{ fontSize: "6.2vh", lineHeight: 1.04 }}>{TV.header}</h1>
+      <p data-testid="text-near" className="text-muted-foreground mt-[1.6vh]" style={{ fontSize: "3vh" }}>{TV.subHeader}</p>
+      <div data-testid="panel-community" className="mt-[3.5vh] rounded-[2vh] bg-card border border-card-border flex-1 min-h-0 flex flex-col overflow-hidden" style={{ padding: "3vh 1.8vw" }}>
+        <p className="flex items-center gap-[0.8vh] uppercase font-semibold text-muted-foreground" style={{ fontSize: `${BODY}vh`, letterSpacing: "0.14em" }}>
+          <span className="inline-block rounded-full bg-primary" style={{ width: "1.1vh", height: "1.1vh" }} />{TV.impactHeading}
+        </p>
+        <div className="grid grid-cols-[auto_1fr] gap-x-[2.4vw] mt-[2vh]">
+          <p data-testid="text-impact-met" className="font-serif font-semibold text-foreground" style={{ fontSize: "7vh", lineHeight: 1 }}>{data.metThisMonth}</p>
+          <p data-testid="text-impact-given" className="font-serif font-semibold text-foreground" style={{ fontSize: "7vh", lineHeight: 1 }}>{money(data.totals.raised, data.totals.currency)}</p>
+          <p className="uppercase text-muted-foreground mt-[1vh]" style={{ fontSize: `${BODY - 0.3}vh`, letterSpacing: "0.1em", lineHeight: 1.2 }}>{TV.impactMet}</p>
+          <p className="uppercase text-muted-foreground mt-[1vh]" style={{ fontSize: `${BODY - 0.3}vh`, letterSpacing: "0.1em", lineHeight: 1.2 }}>{TV.impactGiven}</p>
+        </div>
+        {data.recentlyMet.length > 0 && (
+          <>
+            <div className="border-t border-card-border my-[2.6vh]" />
+            <p className="uppercase font-semibold text-muted-foreground" style={{ fontSize: `${BODY}vh`, letterSpacing: "0.14em" }}>{TV.recentlyMetHeading}</p>
+            <ul className="mt-[1.4vh] space-y-[1.8vh] min-h-0 overflow-hidden">
+              {data.recentlyMet.slice(0, 2).map((n) => (
+                <li key={n.id} data-testid={`row-met-${n.id}`} className="flex items-center justify-between gap-[1vw]">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground truncate" style={{ fontSize: `${BODY + 0.2}vh` }}>{n.title}</p>
+                    <p className="uppercase text-muted-foreground truncate" style={{ fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}>{n.neighbourhood}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-card-border bg-background font-semibold text-primary" style={{ fontSize: `${BODY - 0.3}vh`, padding: "0.3vh 1.1vh" }}>{TV.metChip}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+      <div className="shrink-0 mt-[2vh]" style={{ fontSize: `${BODY}vh` }}>
+        <p data-testid="text-footer-masjid" className="font-semibold text-foreground/80 truncate">{data.board.masjidName}</p>
+        <p className="text-muted-foreground">{TV.footerRight}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Right column: every open need, scrolling up slowly in a loop (CSS transform only, light on TV browsers). */
+function ScrollingNeeds({ data }: { data: ScreenData }) {
+  const needs = data.needs;
+  const loop = needs.length >= 3;
+  const items = loop ? [...needs, ...needs] : needs;
+  return (
+    <div className="h-full flex flex-col min-h-0">
+      <div className="flex items-center gap-[1.4vw] shrink-0" style={{ fontSize: `${BODY}vh` }}>
+        <span data-testid="text-open-count" className="text-muted-foreground whitespace-nowrap">{TV.openCount(needs.length)}</span>
+        <span className="flex-1 border-t border-card-border" />
+      </div>
+      <div className="scroll-mask relative flex-1 min-h-0 overflow-hidden mt-[1.6vh]">
+        <div className={loop ? "need-scroll" : ""} style={loop ? { animationDuration: `${needs.length * SCROLL_SEC_PER_NEED}s` } : undefined}>
+          {items.map((n, i) => (
+            <div key={`${n.id}-${i}`} style={{ paddingBottom: "2vh" }}><ListCard need={n} boardId={data.board.id} /></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ScrollBoard({ data }: { data: ScreenData }) {
+  return (
+    <div className="h-full grid fade-in" style={{ gridTemplateColumns: "29vw 1fr", gap: "3vw" }}>
+      <ImpactColumn data={data} />
+      <ScrollingNeeds data={data} />
     </div>
   );
 }
@@ -323,6 +415,7 @@ function SingleNeed({ need, boardId }: { need: Need; boardId: string }) {
         </div>
         <h2 data-testid="text-need-sentence" className="font-serif font-semibold text-foreground mt-[2.4vh]" style={{ fontSize: "6.2vh", lineHeight: 1.1 }}>{need.sentence}</h2>
         <div className="mt-[5vh] max-w-[46vw]"><Money need={need} big={7} /></div>
+        <div className="mt-[3vh]"><Verified need={need} size={2.8} /></div>
       </div>
       <Qr url={scanUrl(boardId, need.id)} sizeVh={52} />
     </div>
@@ -330,18 +423,22 @@ function SingleNeed({ need, boardId }: { need: Need; boardId: string }) {
 }
 
 function Rotation({ data, slides, needMs, startCard, jumpToCard }: { data: ScreenData; slides: Slide[]; needMs: number; startCard: number; jumpToCard: boolean }) {
-  const key = slides.map((s) => (s.kind === "page" ? s.needs.map((n) => n.id).join(",") : s.kind === "need" ? s.need.id : s.kind)).join("|");
-  const { idx, rotation } = useSequence(slides.length, (i) => (slides[i]?.kind === "page" || slides[i]?.kind === "need" ? needMs : CARD_MS), key, false, jumpToCard ? Math.max(0, slides.findIndex((s) => s.kind === "card")) : 0);
+  const key = slides.map((s) => (s.kind === "need" ? s.need.id : s.kind)).join("|") + `|${data.needs.map((n) => n.id).join(",")}`;
+  const scrollMs = Math.max(data.needs.length, 3) * SCROLL_SEC_PER_NEED * 1000;
+  const duration = (i: number) => (slides[i]?.kind === "scroll" ? scrollMs : slides[i]?.kind === "need" ? needMs : CARD_MS);
+  const { idx, rotation } = useSequence(slides.length, duration, key, false, jumpToCard ? Math.max(0, slides.findIndex((s) => s.kind === "card")) : 0);
   const slide = slides[idx]!;
-  const isNeed = slide.kind === "page" || slide.kind === "need";
-  const needSlides = slides.filter((s) => s.kind === "page" || s.kind === "need").length;
-  const position = slides.slice(0, idx + 1).filter((s) => s.kind === "page" || s.kind === "need").length;
+  const isNeed = slide.kind === "need";
+  const needSlides = slides.filter((s) => s.kind === "need").length;
+  const position = slides.slice(0, idx + 1).filter((s) => s.kind === "need").length;
   const card = ROTATION_CARDS[(startCard + rotation) % ROTATION_CARDS.length]!;
+  if (slide.kind === "scroll") {
+    return <Frame><div className="flex-1 min-h-0" key={`${rotation}-${idx}`}><ScrollBoard data={data} /></div></Frame>;
+  }
   return (
     <Frame>
       {(isNeed || slide.kind === "met") && <Header data={data} />}
       <div className="flex-1 min-h-0" key={`${rotation}-${idx}`}>
-        {slide.kind === "page" && <BoardPage needs={slide.needs} boardId={data.board.id} />}
         {slide.kind === "need" && <SingleNeed need={slide.need} boardId={data.board.id} />}
         {slide.kind === "card" && <LineCard card={card} />}
         {slide.kind === "met" && <RecentlyMetCard data={data} />}
@@ -451,7 +548,7 @@ export function BoardScreen({ boardId }: { boardId: string }) {
   // ?layout=single|board previews the other screen style (demo tour).
   const layoutParam = params.get("layout");
   const layout = layoutParam === "single" || layoutParam === "board" ? layoutParam : data?.board.layout;
-  const slides = useMemo(() => (data ? (layout === "single" ? singleSlides(data) : boardSlides(data)) : []), [data, layout]);
+  const slides = useMemo(() => (data ? (layout === "single" ? singleSlides(data) : boardSlides()) : []), [data, layout]);
 
   if (isLoading) return <Calm title={TV.loading} />;
   if (error || !data) {
@@ -491,7 +588,7 @@ export function PreviewScreen() {
   const { data, isLoading, error } = useGetScreenPreview(params, {
     query: { enabled: !!postcode, queryKey: getGetScreenPreviewQueryKey(params), retry: false, staleTime: 5 * 60_000 },
   });
-  const slides = useMemo(() => (data ? boardSlides(data) : []), [data]);
+  const slides = useMemo(() => (data ? boardSlides() : []), [data]);
   if (isLoading) return <Calm title={TV.loading} />;
   if (error || !data) return <Calm title={TV.offline} />;
   if (data.needs.length === 0) return <Referral data={data} />;

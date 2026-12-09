@@ -140,7 +140,9 @@ export const GetBoardScreenResponse = zod.object({
   "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
-  "metAt": zod.coerce.date().nullable()
+  "metAt": zod.coerce.date().nullable(),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 })).describe('Open needs (under 100% funded) to rotate through'),
   "recentlyMet": zod.array(zod.object({
   "id": zod.string(),
@@ -157,7 +159,9 @@ export const GetBoardScreenResponse = zod.object({
   "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
-  "metAt": zod.coerce.date().nullable()
+  "metAt": zod.coerce.date().nullable(),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 })).describe('Needs at 100% funded (side panel only)'),
   "totals": zod.object({
   "currency": zod.string().describe('Majority currency of local needs; totals only sum needs in this currency'),
@@ -223,7 +227,9 @@ export const GetScreenPreviewResponse = zod.object({
   "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
-  "metAt": zod.coerce.date().nullable()
+  "metAt": zod.coerce.date().nullable(),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 })).describe('Open needs (under 100% funded) to rotate through'),
   "recentlyMet": zod.array(zod.object({
   "id": zod.string(),
@@ -240,7 +246,9 @@ export const GetScreenPreviewResponse = zod.object({
   "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
-  "metAt": zod.coerce.date().nullable()
+  "metAt": zod.coerce.date().nullable(),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 })).describe('Needs at 100% funded (side panel only)'),
   "totals": zod.object({
   "currency": zod.string().describe('Majority currency of local needs; totals only sum needs in this currency'),
@@ -528,7 +536,9 @@ export const GetNeedPageResponse = zod.object({
   "urgent": zod.boolean().describe('Shown with the urgent label (at most 2 per board)'),
   "neededBy": zod.string().nullable().describe('YYYY-MM-DD'),
   "donorCount": zod.int(),
-  "metAt": zod.coerce.date().nullable()
+  "metAt": zod.coerce.date().nullable(),
+  "verifiedBy": zod.string().nullable().describe('Charity that checked this need, e.g. "NZF Canada"'),
+  "postedAt": zod.coerce.date().nullable().describe('When the need was posted')
 }),
   "status": zod.enum(['open', 'met']),
   "consentText": zod.string()

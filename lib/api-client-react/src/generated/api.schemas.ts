@@ -85,6 +85,16 @@ export interface Need {
   donorCount: number;
   /** @nullable */
   metAt: string | null;
+  /**
+     * Charity that checked this need, e.g. "NZF Canada"
+     * @nullable
+     */
+  verifiedBy: string | null;
+  /**
+     * When the need was posted
+     * @nullable
+     */
+  postedAt: string | null;
 }
 
 export interface LocalTotals {

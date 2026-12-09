@@ -22,6 +22,10 @@ export interface RawCampaign {
   purpose: string | null;
   /** When the need reached 100%, if the source knows. Otherwise first seen at 100% is recorded. */
   met_at: string | null;
+  /** Charity that checked this need, e.g. "NZF Canada". */
+  verified_by: string | null;
+  /** When the need was posted (ISO date-time), for "Waiting 3 weeks". */
+  posted_at: string | null;
 }
 
 /** A source of campaigns. Swap implementations (sample, CSV, LaunchGood API) without touching callers. */

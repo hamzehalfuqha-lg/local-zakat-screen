@@ -9,7 +9,7 @@ import type { RawCampaign } from "./types";
  */
 const lg = (id: string) => `https://www.launchgood.com/?sample=${id}`;
 
-type BaseCampaign = Omit<RawCampaign, "urgent" | "needed_by" | "donor_count" | "who" | "purpose" | "met_at">;
+type BaseCampaign = Omit<RawCampaign, "urgent" | "needed_by" | "donor_count" | "who" | "purpose" | "met_at" | "verified_by" | "posted_at">;
 
 const BASE: BaseCampaign[] = [
   // Toronto / GTA (CAD)
@@ -79,6 +79,38 @@ const EXTRA: Record<string, { who: string; purpose: string; donors: number; urge
   "dbn-11": { who: "A home with young children", purpose: "for a heating repair", donors: 3 },
 };
 
+/**
+ * Which charity checked each sample need, and how many days ago it was posted.
+ * Sample attributions for the demo only; real data carries its own verifier.
+ */
+const VERIFIED: Record<string, [string, number]> = {
+  "gta-01": ["NZF Canada", 34],
+  "gta-02": ["ICNA Relief Canada", 61],
+  "gta-03": ["NZF Canada", 40],
+  "gta-04": ["Muslim Welfare Centre", 9],
+  "gta-05": ["NZF Canada", 18],
+  "gta-06": ["Islamic Relief Canada", 50],
+  "gta-07": ["ICNA Relief Canada", 95],
+  "gta-08": ["Muslim Welfare Centre", 27],
+  "gta-09": ["Islamic Relief Canada", 130],
+  "gta-10": ["NZF Canada", 44],
+  "gta-11": ["ICNA Relief Canada", 72],
+  "gta-12": ["Muslim Welfare Centre", 30],
+  "gta-13": ["NZF Canada", 20],
+  "gta-14": ["ICNA Relief Canada", 5],
+  "dbn-01": ["Zakat Foundation of America", 38],
+  "dbn-02": ["ICNA Relief USA", 45],
+  "dbn-03": ["Life for Relief and Development", 15],
+  "dbn-04": ["Zakat Foundation of America", 66],
+  "dbn-05": ["ICNA Relief USA", 11],
+  "dbn-06": ["Life for Relief and Development", 80],
+  "dbn-07": ["Zakat Foundation of America", 25],
+  "dbn-08": ["ICNA Relief USA", 120],
+  "dbn-09": ["Zakat Foundation of America", 52],
+  "dbn-10": ["NZF Canada", 33],
+  "dbn-11": ["ICNA Relief USA", 4],
+};
+
 /** Built on each load so urgent dates stay within the coming week. */
 export function sampleCampaigns(): RawCampaign[] {
   return BASE.map((c) => {
@@ -91,6 +123,8 @@ export function sampleCampaigns(): RawCampaign[] {
     urgent: x?.urgentInDays != null,
     needed_by: x?.urgentInDays != null ? isoDate(x.urgentInDays) : null,
     met_at: x?.metDaysAgo != null ? new Date(Date.now() - x.metDaysAgo * DAY).toISOString() : null,
+    verified_by: VERIFIED[c.id]?.[0] ?? null,
+    posted_at: VERIFIED[c.id] ? new Date(Date.now() - VERIFIED[c.id]![1] * DAY).toISOString() : null,
   };
   });
 }

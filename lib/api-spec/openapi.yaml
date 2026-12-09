@@ -606,7 +606,7 @@ components:
           format: date-time
     Need:
       type: object
-      required: [id, title, sentence, url, neighbourhood, postalCode, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, metAt]
+      required: [id, title, sentence, url, neighbourhood, postalCode, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, metAt, verifiedBy, postedAt]
       properties:
         id:
           type: string
@@ -646,6 +646,13 @@ components:
         metAt:
           type: [string, "null"]
           format: date-time
+        verifiedBy:
+          type: [string, "null"]
+          description: Charity that checked this need, e.g. "NZF Canada"
+        postedAt:
+          type: [string, "null"]
+          format: date-time
+          description: When the need was posted
     LocalTotals:
       type: object
       required: [currency, raised, goal, needCount, metCount]
