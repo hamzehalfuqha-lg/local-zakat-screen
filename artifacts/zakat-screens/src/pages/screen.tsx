@@ -312,7 +312,7 @@ function ListCard({ need, boardId }: { need: Need; boardId: string }) {
           <Neighbourhood need={need} />
           <Tag need={need} />
         </div>
-        <p className="font-serif font-semibold text-foreground mt-[0.8vh] line-clamp-2" style={{ fontSize: "3.6vh", lineHeight: 1.15 }}>{need.sentence}</p>
+        <p className="font-serif font-semibold text-foreground mt-[0.8vh] line-clamp-2" style={{ fontSize: "3.2vh", lineHeight: 1.22 }}>{need.sentence}</p>
         <div className="flex-1 min-h-[1.2vh]" />
         <div className="flex justify-between items-baseline">
           <p data-testid={`text-to-go-${need.id}`} className="font-serif font-semibold text-foreground" style={{ fontSize: "3.6vh", lineHeight: 1 }}>
@@ -336,7 +336,7 @@ function ListCard({ need, boardId }: { need: Need; boardId: string }) {
 function ImpactColumn({ data }: { data: ScreenData }) {
   return (
     <div className="h-full flex flex-col min-h-0">
-      <h1 data-testid="text-screen-header" className="font-serif font-semibold text-foreground" style={{ fontSize: "6.2vh", lineHeight: 1.04 }}>{TV.header}</h1>
+      <h1 data-testid="text-screen-header" className="font-serif font-semibold text-foreground" style={{ fontSize: "5.8vh", lineHeight: 1.08 }}>{TV.header}</h1>
       <p data-testid="text-near" className="text-muted-foreground mt-[1.6vh]" style={{ fontSize: "3vh" }}>{TV.subHeader}</p>
       <div data-testid="panel-community" className="mt-[3.5vh] rounded-[2vh] bg-card border border-card-border flex-1 min-h-0 flex flex-col overflow-hidden" style={{ padding: "3vh 1.8vw" }}>
         <p className="flex items-center gap-[0.8vh] uppercase font-semibold text-muted-foreground" style={{ fontSize: `${BODY}vh`, letterSpacing: "0.14em" }}>

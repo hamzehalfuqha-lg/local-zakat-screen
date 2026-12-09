@@ -53,7 +53,7 @@ export async function drawImpactCard(opts: { masjidName: string; met: number; pe
   ctx.textAlign = "center";
 
   ctx.fillStyle = "#17302f";
-  ctx.font = "600 78px 'Cormorant Garamond', Georgia, serif";
+  ctx.font = "600 78px 'Lora', Georgia, serif";
   const lines = wrap(ctx, impactHeadline(opts.masjidName, opts.met), 700);
   const lh = 86;
   let y = 560 - ((lines.length - 1) * lh) / 2;
