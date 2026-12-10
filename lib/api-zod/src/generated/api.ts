@@ -795,6 +795,28 @@ export const GetLocalScreenResponse = zod.object({
 
 
 /**
+ * @summary Masjids near a postcode, offered as names for the screen title (Google Places when configured, else OpenStreetMap)
+ */
+export const getNearbyMasjidsQueryNearMax = 60;
+
+
+
+export const GetNearbyMasjidsQueryParams = zod.object({
+  "near": zod.coerce.string().max(getNearbyMasjidsQueryNearMax)
+})
+
+export const GetNearbyMasjidsResponse = zod.object({
+  "label": zod.string().nullable(),
+  "masjids": zod.array(zod.object({
+  "name": zod.string(),
+  "address": zod.string().nullable(),
+  "distanceKm": zod.number(),
+  "source": zod.enum(['google', 'osm'])
+}))
+})
+
+
+/**
  * @summary v2 preview: save the current screen settings; returns a short link and the private admin token (shown once)
  */
 export const saveScreenBodyPlaceNameMin = 1;

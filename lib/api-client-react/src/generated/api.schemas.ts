@@ -145,6 +145,28 @@ export interface ScreenLocation {
   query: string | null;
 }
 
+export type NearbyMasjidsMasjidsItemSource = typeof NearbyMasjidsMasjidsItemSource[keyof typeof NearbyMasjidsMasjidsItemSource];
+
+
+export const NearbyMasjidsMasjidsItemSource = {
+  google: 'google',
+  osm: 'osm',
+} as const;
+
+export type NearbyMasjidsMasjidsItem = {
+  name: string;
+  /** @nullable */
+  address: string | null;
+  distanceKm: number;
+  source: NearbyMasjidsMasjidsItemSource;
+};
+
+export interface NearbyMasjids {
+  /** @nullable */
+  label: string | null;
+  masjids: NearbyMasjidsMasjidsItem[];
+}
+
 export interface LocalScreen {
   location: ScreenLocation;
   /** True when ?near= could not be located (all needs are shown instead) */
@@ -627,5 +649,10 @@ export type GetLocalScreenParams = {
    */
   radiusKm?: number;
   zakatOnly?: boolean;
+};
+
+export type GetNearbyMasjidsParams = {
+  /** @maxLength 60 */
+  near: string;
 };
 

@@ -569,6 +569,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LocalScreen"
+  /v2/masjids:
+    get:
+      operationId: getNearbyMasjids
+      tags: [v2]
+      summary: "Masjids near a postcode, offered as names for the screen title (Google Places when configured, else OpenStreetMap)"
+      parameters:
+        - name: near
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 60
+      responses:
+        "200":
+          description: Nearby masjids, nearest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NearbyMasjids"
   /v2/screens:
     post:
       operationId: saveScreen
@@ -771,6 +790,27 @@ components:
         query:
           type: [string, "null"]
           description: The ?near= text that was asked for (even if it was not found)
+    NearbyMasjids:
+      type: object
+      required: [label, masjids]
+      properties:
+        label:
+          type: [string, "null"]
+        masjids:
+          type: array
+          items:
+            type: object
+            required: [name, address, distanceKm, source]
+            properties:
+              name:
+                type: string
+              address:
+                type: [string, "null"]
+              distanceKm:
+                type: number
+              source:
+                type: string
+                enum: [google, osm]
     LocalScreen:
       type: object
       required: [location, notFound, needs, recentlyMet, metThisMonth, peopleGave, radiusKm, zakatOnly, refreshSeconds, generatedAt]

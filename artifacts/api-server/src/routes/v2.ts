@@ -16,6 +16,7 @@ import {
 import { applyScreenFilters, BROAD_FILTERS } from "@workspace/content";
 import { geocodeNear } from "../lib/geocode";
 import { locateIp } from "../lib/ip-location";
+import { findMasjids } from "../lib/masjids";
 import { buildLocalScreen, type ScreenLocation } from "../lib/screen-v2";
 import { newShortCode } from "../lib/shortcode";
 import { checkMasjidName, clientIp, createLimiter, hashToken, newAdminToken } from "../lib/security";
@@ -75,6 +76,26 @@ router.get("/v2/screen", async (req, res) => {
   const payload = await buildLocalScreen({ point, location, notFound, radiusKm, zakatOnly: zakatOnlyFrom(req) });
   res.set("Cache-Control", "no-store");
   res.json(GetLocalScreenResponse.parse(payload));
+});
+
+const masjidLimit = createLimiter(60, 10 * 60 * 1000);
+
+router.get("/v2/masjids", async (req, res) => {
+  const near = String(req.query.near ?? "").trim().slice(0, 60);
+  if (near.length < 2) {
+    res.status(400).json({ error: "Enter a postcode" });
+    return;
+  }
+  if (!masjidLimit.take(clientIp(req))) {
+    res.status(429).json({ error: "Too many lookups. Please try again shortly." });
+    return;
+  }
+  try {
+    res.json(await findMasjids(near));
+  } catch (err) {
+    req.log.warn({ err }, "Masjid lookup failed");
+    res.json({ label: null, masjids: [] });
+  }
 });
 
 function presentSaved(b: Board) {

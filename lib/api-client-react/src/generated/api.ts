@@ -37,10 +37,12 @@ import type {
   FollowCreated,
   FollowInput,
   GetLocalScreenParams,
+  GetNearbyMasjidsParams,
   GetScreenPreviewParams,
   HealthStatus,
   HeartbeatResult,
   LocalScreen,
+  NearbyMasjids,
   NeedPage,
   OpsBoard,
   Outbox,
@@ -2090,6 +2092,114 @@ export function useGetLocalScreen<TData = Awaited<ReturnType<typeof getLocalScre
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetLocalScreenQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetNearbyMasjidsUrl = (params: GetNearbyMasjidsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v2/masjids?${stringifiedParams}` : `/api/v2/masjids`
+}
+
+/**
+ * @summary Masjids near a postcode, offered as names for the screen title (Google Places when configured, else OpenStreetMap)
+ */
+export const getNearbyMasjids = async (params: GetNearbyMasjidsParams, options?: Parameters<typeof customFetch>[1]): Promise<NearbyMasjids> => {
+
+  return customFetch<NearbyMasjids>(getGetNearbyMasjidsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNearbyMasjidsQueryKey = (params?: GetNearbyMasjidsParams,) => {
+    return [
+    `/api/v2/masjids`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetNearbyMasjidsQueryOptions = <TData = Awaited<ReturnType<typeof getNearbyMasjids>>, TError = ErrorType<unknown>>(params: GetNearbyMasjidsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyMasjids>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNearbyMasjidsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNearbyMasjids>>> = ({ signal }) => getNearbyMasjids(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNearbyMasjids>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetNearbyMasjidsQueryResult = NonNullable<Awaited<ReturnType<typeof getNearbyMasjids>>>
+export type GetNearbyMasjidsQueryError = ErrorType<unknown>
+
+
+/** @summary Masjids near a postcode, offered as names for the screen title (Google Places when configured, else OpenStreetMap) */
+export function useGetNearbyMasjids<TData = Awaited<ReturnType<typeof getNearbyMasjids>>, TError = ErrorType<unknown>>(
+ params: GetNearbyMasjidsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyMasjids>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNearbyMasjids>>,
+          TError,
+          Awaited<ReturnType<typeof getNearbyMasjids>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Masjids near a postcode, offered as names for the screen title (Google Places when configured, else OpenStreetMap) */
+export function useGetNearbyMasjids<TData = Awaited<ReturnType<typeof getNearbyMasjids>>, TError = ErrorType<unknown>>(
+ params: GetNearbyMasjidsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyMasjids>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNearbyMasjids>>,
+          TError,
+          Awaited<ReturnType<typeof getNearbyMasjids>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Masjids near a postcode, offered as names for the screen title (Google Places when configured, else OpenStreetMap) */
+export function useGetNearbyMasjids<TData = Awaited<ReturnType<typeof getNearbyMasjids>>, TError = ErrorType<unknown>>(
+ params: GetNearbyMasjidsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyMasjids>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Masjids near a postcode, offered as names for the screen title (Google Places when configured, else OpenStreetMap) */
+export function useGetNearbyMasjids<TData = Awaited<ReturnType<typeof getNearbyMasjids>>, TError = ErrorType<unknown>>(
+ params: GetNearbyMasjidsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyMasjids>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetNearbyMasjidsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

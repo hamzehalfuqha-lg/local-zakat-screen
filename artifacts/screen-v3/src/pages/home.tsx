@@ -6,6 +6,7 @@ import { allZakat, Celebration, Header, ScreenBody, SkeletonBody, useCelebration
 import { GearButton, ScreenModeButton, ScreenShell } from "@/components/screen-shell";
 import { SettingsDrawer } from "@/components/settings-drawer";
 import { NearBox } from "@/components/near-box";
+import { MasjidPicker } from "@/components/masjid-picker";
 import { applyScreenFilters } from "@workspace/content";
 import { isEmbed, useFilters, viewOverride, writeSavedOnDevice } from "@/lib/filters";
 
@@ -78,6 +79,9 @@ export default function Home() {
               </div>
               <NearBox big value={settings.near} onSubmit={submitNear} />
             </div>
+          )}
+          {!screenMode && !embed && !place && settings.near && data?.location.source === "near" && !data.notFound && (
+            <MasjidPicker key={settings.near} near={settings.near} onPick={(placeName) => update({ ...settings, placeName })} />
           )}
           {isLoading && !data ? <SkeletonBody /> : isError && !data ? (
             <div data-testid="state-error" className="flex-1 flex flex-col items-center justify-center text-center">
