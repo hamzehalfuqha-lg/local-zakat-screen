@@ -141,7 +141,7 @@ export function Header({ place, right }: { place: string | null; right?: ReactNo
 /** "Need zakat?" block. Its QR grows to fill the panel's free height, so there is no empty gap. */
 function AskQr({ boardId }: { boardId: string }) {
   return (
-    <div data-testid="panel-ask" className="flex-1 min-h-0 flex flex-col items-center text-center mt-[2.4vh]">
+    <div data-testid="panel-ask" className="flex-1 min-h-0 flex flex-col items-center text-center">
       <p className="shrink-0 font-serif font-bold text-foreground" style={{ fontSize: "3vh", lineHeight: 1.1 }}>{V2.askHeading}</p>
       <p className="shrink-0 text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY - 0.2}vh`, lineHeight: 1.25 }}>{V2.askText}</p>
       <div className="flex-1 min-h-0 w-full flex items-center justify-center mt-[1.2vh]">
@@ -186,7 +186,8 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
   const place = useContext(PlaceCtx);
   const met = data.metThisMonth;
   return (
-    <aside data-testid="panel-side" className="h-full min-h-0 overflow-hidden flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
+    <aside data-testid="panel-side" className="h-full min-h-0 overflow-hidden flex flex-col" style={{ gap: "1.6vh" }}>
+      <section className="shrink-0 rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
       {met > 0 ? (
         <div data-testid="panel-met" className="shrink-0 text-center">
           <p className="font-semibold uppercase" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}>{V2.metEyebrow}</p>
@@ -202,8 +203,11 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
           <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.peopleGave(data.peopleGave)}</p>
         </div>
       )}
-      <AskQr boardId={boardId} />
-      <div className="border-t border-card-border mt-[1.6vh] pt-[1.6vh]"><GivenOn /></div>
+      </section>
+      <section className="flex-1 min-h-0 flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
+        <AskQr boardId={boardId} />
+        <div className="shrink-0 border-t border-card-border mt-[1.6vh] pt-[1.6vh]"><GivenOn /></div>
+      </section>
     </aside>
   );
 }
