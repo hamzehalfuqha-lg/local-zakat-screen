@@ -44,6 +44,8 @@ export const V2 = {
   startHeading: "Start a local fundraiser",
   startText: "Set it up in a short conversation with Aya on LaunchGood.",
   startQrLabel: "Scan to start",
+  /** Shorter line for the small side-panel box, so its QR stays big. */
+  startTextShort: "Quick to set up with Aya on LaunchGood.",
   emptyLarge: "No needs near here right now.",
   emptySmall: "New needs appear here as soon as they are verified. Know someone who needs help? Start a local zakat fundraiser for them.",
   celebrateLarge: "Alhamdulillah! Need met.",

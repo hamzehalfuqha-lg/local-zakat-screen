@@ -510,3 +510,6 @@
 .fade-y{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 3vh,#000 calc(100% - 3vh),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 3vh,#000 calc(100% - 3vh),transparent 100%)}
 .fade-x{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 2vw,#000 calc(100% - 2vw),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 2vw,#000 calc(100% - 2vw),transparent 100%)}
 @media (prefers-reduced-motion: reduce){.carousel-up,.carousel-left{animation-duration:0s!important;animation-play-state:paused}}
+
+/* Screens wider than a TV (browser windows) have less height: drop the side-panel QR description so its code stays scannable. */
+@media (min-aspect-ratio: 17/9) { .panel-extra-text { display: none; } }
