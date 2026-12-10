@@ -289,7 +289,7 @@ function Settings({ d, token }: { d: AdminDashboard; token: string | null }) {
         <div>
           <span className={label}>{SETUP.labels.layout}</span>
           <div className="grid grid-cols-2 gap-2">
-            {(["board", "single"] as const).map((v) => [v, SETUP.layouts[v].name] as const).map(([v, t]) => (
+            {(["board", "single", "vertical", "horizontal"] as const).map((v) => [v, SETUP.layouts[v].name] as const).map(([v, t]) => (
               <button type="button" key={v} data-testid={`button-settings-layout-${v}`} onClick={() => setLayout(v)}
                 className={`rounded-md border px-3 py-2.5 text-sm font-semibold ${layout === v ? "border-primary bg-primary/5 text-primary" : "border-input hover:border-primary/40"}`}>
                 {t}

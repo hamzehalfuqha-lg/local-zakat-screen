@@ -106,7 +106,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
             <input data-testid="input-radius" type="range" min={1} max={100} value={settings.radiusKm} onChange={(e) => set({ radiusKm: Number(e.target.value) })} className="w-full accent-[hsl(var(--primary))]" />
           </Field>
           <Field label="Style">
-            <Segmented testId="button-layout" value={settings.layout} onChange={(v) => set({ layout: v })} options={[{ v: "board", label: "Several needs" }, { v: "single", label: "One at a time" }]} />
+            <Segmented testId="button-layout" value={settings.layout} onChange={(v) => set({ layout: v })} options={[{ v: "board", label: "Several needs" }, { v: "single", label: "One at a time" }, { v: "vertical", label: "Scroll up" }, { v: "horizontal", label: "Scroll sideways" }]} />
           </Field>
           <Field label="Accent colour" hint="Match your venue">
             <div className="flex items-center gap-2 flex-wrap">

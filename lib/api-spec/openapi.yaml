@@ -874,7 +874,7 @@ components:
       required: [error]
     BoardLayout:
       type: string
-      enum: [single, board]
+      enum: [single, board, vertical, horizontal]
     BoardInput:
       type: object
       required: [masjidName, postalCode, radiusKm, layout]

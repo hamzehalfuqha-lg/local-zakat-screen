@@ -54,6 +54,8 @@ export const SETUP = {
   layouts: {
     board: { name: "Several needs at once", description: "All nearby needs scroll slowly, with this month's impact" },
     single: { name: "One need at a time", description: "One large need, easy to scan from far away" },
+    vertical: { name: "Scroll up", description: "Needs move slowly upwards in one long list" },
+    horizontal: { name: "Scroll sideways", description: "Needs move slowly from right to left" },
   },
   button: "Get my screen link",
   buttonBusy: "Making your screen…",

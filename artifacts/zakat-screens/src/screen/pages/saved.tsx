@@ -4,6 +4,7 @@ import { getGetSavedScreenQueryKey, sendHeartbeat, useGetSavedScreen } from "@wo
 import { V2 } from "@/screen/content";
 import { allZakat, Celebration, Header, ScreenBody, SkeletonBody, useCelebration } from "@/screen/components/screen-view";
 import { ScreenModeButton, ScreenShell } from "@/screen/components/screen-shell";
+import { LAYOUTS, type Layout } from "@/screen/lib/fmt";
 
 export default function SavedScreenPage() {
   const { code = "" } = useParams<{ code: string }>();
@@ -28,7 +29,7 @@ export default function SavedScreenPage() {
     return () => clearInterval(t);
   }, [boardId]);
   const layoutParam = new URLSearchParams(window.location.search).get("layout");
-  const layout = layoutParam === "single" || layoutParam === "board" ? layoutParam : data?.screen.layout ?? "board";
+  const layout = LAYOUTS.includes(layoutParam as Layout) ? (layoutParam as Layout) : data?.screen.layout ?? "board";
   return (
     <ScreenShell brandColor={s?.brandColor ?? null}>
       {({ screenMode, enter }) => (

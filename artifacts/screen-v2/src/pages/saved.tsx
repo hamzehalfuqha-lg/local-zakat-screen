@@ -33,7 +33,7 @@ export default function SavedScreenPage() {
               </div>
             </div>
           ) : (
-            <ScreenBody data={data.data} layout={data.screen.layout} boardId={data.screen.id} />
+            <ScreenBody data={data.data} layout={data.screen.layout === "single" ? "single" : "board"} boardId={data.screen.id} />
           )}
           {celebrating && <Celebration need={celebrating} />}
         </>

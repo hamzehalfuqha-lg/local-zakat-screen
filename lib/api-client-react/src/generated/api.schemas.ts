@@ -159,6 +159,8 @@ export type BoardLayout = typeof BoardLayout[keyof typeof BoardLayout];
 export const BoardLayout = {
   single: 'single',
   board: 'board',
+  vertical: 'vertical',
+  horizontal: 'horizontal',
 } as const;
 
 export interface SavedScreenInput {

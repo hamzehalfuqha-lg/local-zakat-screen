@@ -5,7 +5,7 @@ export const boardsTable = pgTable("boards", {
   masjidName: text("masjid_name").notNull(),
   postalCode: text("postal_code").notNull(),
   radiusKm: integer("radius_km").notNull(),
-  layout: text("layout", { enum: ["single", "board"] }).notNull(),
+  layout: text("layout", { enum: ["single", "board", "vertical", "horizontal"] }).notNull(),
   lat: doublePrecision("lat").notNull(),
   lng: doublePrecision("lng").notNull(),
   placeName: text("place_name").notNull(),

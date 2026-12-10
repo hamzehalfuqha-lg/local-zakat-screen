@@ -276,6 +276,76 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
   );
 }
 
+// ---------- carousels (slow, endless scroll) ----------
+
+const ROW_H = 32; // vh, one row in the vertical carousel
+const ROW_GAP = 1.6; // vh
+const UP_SEC = 9; // seconds per need
+const ACROSS_SEC = 10;
+/** Card width in the sideways carousel: about 3.2 cards visible next to the side panel. */
+const ACROSS_W = `calc((100vw - ${SIDE_W} - 9vw) / 3.2)`;
+
+function RowCard({ need, boardId, zakatEach }: { need: LocalNeed; boardId: string; zakatEach: boolean }) {
+  return (
+    <article data-testid={`card-need-${need.id}`} className={`rounded-[2vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ height: `${ROW_H}vh`, marginBottom: `${ROW_GAP}vh`, padding: "2.4vh 2vw", gap: "2.4vw" }}>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <CardTop category={need.category} tag={<Tag need={need} size={BODY - 0.4} />} />
+        <p className="font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: "3vh", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{need.sentence}</p>
+        <p data-testid={`text-to-go-${need.id}`} className="font-serif font-bold text-foreground mt-[1.4vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
+          {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
+        </p>
+        <div className="mt-[0.8vh] max-w-[34vw]"><Bar pct={need.percentFunded} /></div>
+        <div className="mt-[1.4vh]"><Badges need={need} size={BODY - 0.3} stack={false} zakatEach={zakatEach} /></div>
+      </div>
+      <Qr url={scanUrl(boardId, need.id)} sizeVh={ROW_H - 13} testId={`qr-need-${need.id}`} />
+    </article>
+  );
+}
+
+function VerticalStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
+  const needs = data.needs;
+  const move = needs.length > 2;
+  const list = move ? [...needs, ...needs] : needs;
+  const zakatEach = !allZakat(needs);
+  return (
+    <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: `minmax(0, 1fr) ${SIDE_W}`, gap: "1.6vw" }}>
+      <div className="min-h-0 min-w-0 flex flex-col">
+        <div data-testid="carousel-vertical" className={`flex-1 min-h-0 overflow-hidden ${move ? "fade-y" : ""}`}>
+          <div className={move ? "carousel-up" : ""} style={{ animationDuration: `${needs.length * UP_SEC}s` }}>
+            {list.map((n, i) => <RowCard key={`${n.id}-${i}`} need={n} boardId={boardId} zakatEach={zakatEach} />)}
+          </div>
+        </div>
+        <StartStrip boardId={boardId} />
+      </div>
+      <SidePanel data={data} boardId={boardId} />
+    </div>
+  );
+}
+
+function HorizontalStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
+  const needs = data.needs;
+  const move = needs.length > 3;
+  const list = move ? [...needs, ...needs] : needs;
+  const zakatEach = !allZakat(needs);
+  return (
+    <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: `minmax(0, 1fr) ${SIDE_W}`, gap: "1.6vw" }}>
+      <div className="min-h-0 min-w-0 flex flex-col">
+        <div data-testid="carousel-horizontal" className={`flex-1 min-h-0 overflow-hidden ${move ? "fade-x" : ""}`}>
+          <div className={`h-full flex ${move ? "carousel-left" : ""}`} style={{ width: "max-content", animationDuration: `${needs.length * ACROSS_SEC}s` }}>
+            {list.map((n, i) => (
+              <div key={`${n.id}-${i}`} className="h-full shrink-0" style={{ width: ACROSS_W, marginRight: "1.4vw" }}>
+                <BoardCard need={n} boardId={boardId} i={0} zakatEach={zakatEach} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <StartStrip boardId={boardId} />
+      </div>
+      <SidePanel data={data} boardId={boardId} />
+    </div>
+  );
+}
+
 // ---------- states ----------
 
 function Empty({ boardId }: { boardId: string }) {
@@ -348,7 +418,10 @@ export function useCelebration(data: LocalScreen | undefined) {
 
 export function ScreenBody({ data, layout, boardId }: { data: LocalScreen; layout: Layout; boardId: string }) {
   if (data.needs.length === 0) return <Empty boardId={boardId} />;
-  return layout === "single" ? <SingleStyle data={data} boardId={boardId} /> : <BoardStyle data={data} boardId={boardId} />;
+  if (layout === "single") return <SingleStyle data={data} boardId={boardId} />;
+  if (layout === "vertical") return <VerticalStyle data={data} boardId={boardId} />;
+  if (layout === "horizontal") return <HorizontalStyle data={data} boardId={boardId} />;
+  return <BoardStyle data={data} boardId={boardId} />;
 }
 
 export function SkeletonBody() {

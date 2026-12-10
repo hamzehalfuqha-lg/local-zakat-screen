@@ -31,7 +31,8 @@ export function initials(name: string): string {
   return words.filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("") || name[0]!.toUpperCase();
 }
 
-export type Layout = "board" | "single";
+export type Layout = "board" | "single" | "vertical" | "horizontal";
+export const LAYOUTS: Layout[] = ["board", "single", "vertical", "horizontal"];
 export interface ScreenSettings {
   placeName: string;
   near: string;
@@ -52,7 +53,7 @@ export function readSettings(): ScreenSettings {
   if (p.has("place")) s.placeName = p.get("place") || "";
   if (p.get("radius")) s.radiusKm = Math.min(100, Math.max(1, Number(p.get("radius")) || s.radiusKm));
   const l = p.get("layout");
-  if (l === "board" || l === "single") s.layout = l;
+  if (LAYOUTS.includes(l as Layout)) s.layout = l as Layout;
   const c = p.get("color");
   if (c && /^[0-9a-fA-F]{6}$/.test(c)) s.brandColor = `#${c}`;
   if (p.get("all") === "1") s.zakatOnly = false;

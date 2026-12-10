@@ -495,3 +495,12 @@
 @keyframes needScroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-50%,0)}}
 .need-scroll{animation:needScroll linear infinite;will-change:transform}
 .scroll-mask{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4vh,#000 calc(100% - 6vh),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 4vh,#000 calc(100% - 6vh),transparent 100%)}
+
+/* Carousel layouts: one slow, endless loop (list is doubled, so -50% lands on the start). Transform only. */
+@keyframes carouselUp{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-50%,0)}}
+@keyframes carouselLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.carousel-up{animation:carouselUp linear infinite;will-change:transform}
+.carousel-left{animation:carouselLeft linear infinite;will-change:transform}
+.fade-y{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 3vh,#000 calc(100% - 3vh),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 3vh,#000 calc(100% - 3vh),transparent 100%)}
+.fade-x{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 2vw,#000 calc(100% - 2vw),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 2vw,#000 calc(100% - 2vw),transparent 100%)}
+@media (prefers-reduced-motion: reduce){.carousel-up,.carousel-left{animation-duration:0s!important;animation-play-state:paused}}
