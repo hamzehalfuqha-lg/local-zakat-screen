@@ -120,13 +120,8 @@ export function Header({ place, right }: { place: string | null; right?: ReactNo
   return (
     <div className="flex justify-between items-start gap-[3vw] shrink-0">
       <div className="min-w-0">
-        <h1 data-testid="text-screen-header" className="font-serif font-extrabold text-foreground" style={{ fontSize: "5.2vh", lineHeight: 1.05 }}>{V2.header}</h1>
+        <h1 data-testid="text-screen-header" className="font-serif font-extrabold text-foreground" style={{ fontSize: "5.2vh", lineHeight: 1.05 }}>{V2.header(place)}</h1>
         <div className="flex items-center gap-[1.4vw] mt-[0.6vh] min-w-0" style={{ fontSize: `${BODY + 0.5}vh` }}>
-          {place && (
-            <p data-testid="text-screen-sub" className="text-muted-foreground truncate inline-flex items-center gap-[0.6vh] min-w-0">
-              <MapPin className="shrink-0" style={{ width: `${BODY + 1}vh`, height: `${BODY + 1}vh` }} strokeWidth={1.8} /><span className="truncate">{V2.sub(place)}</span>
-            </p>
-          )}
           <span data-testid="badge-verified" className="shrink-0 inline-flex items-center gap-[0.8vh] text-foreground/80">
             <ShieldCheck style={{ width: `${BODY + 1.4}vh`, height: `${BODY + 1.4}vh`, color: LG_GREEN }} strokeWidth={1.8} />{V2.zakatVerified}
           </span>
