@@ -95,7 +95,11 @@ function VerifierMark({ need, size }: { need: LocalNeed; size: string }) {
 function confirmedLine(need: LocalNeed): string | null {
   const v = need.verifier;
   if (!v) return null;
-  if (v.type === "org") return v.name ? V2.confirmedOrg(v.name) : null;
+  if (v.type === "org") {
+    if (!v.name) return null;
+    // "All local needs" mixes in non-zakat campaigns: only zakat-verified ones say so.
+    return need.zakatEligible && v.name === "LaunchGood" ? V2.zakatVerifiedBy(v.name) : V2.confirmedOrg(v.name);
+  }
   if (v.type === "masjid_imam") return v.name ? V2.confirmedImam(v.name) : V2.confirmedVolunteer;
   return V2.confirmedVolunteer;
 }
@@ -110,7 +114,7 @@ function Badges({ need, size = BODY - 0.1, stack = true, zakatEach = false }: { 
           <span className="shrink-0"><VerifierMark need={need} size={icon} /></span><span>{line}</span>
         </span>
       )}
-      {zakatEach && need.zakatEligible && (
+      {zakatEach && need.zakatEligible && line !== V2.zakatVerifiedBy("LaunchGood") && (
         <span data-testid={`badge-zakat-${need.id}`} className="inline-flex items-center gap-[0.7vh] min-w-0 font-semibold" style={{ color: ZAKAT_GREEN }}>
           <ZakatMark size={icon} /><span>{V2.zakatShort}</span>
         </span>
