@@ -6,7 +6,7 @@ import { money } from "@/lib/fmt";
 function Stat({ value, label, testId, strong }: { value: string | number; label: string; testId: string; strong?: boolean }) {
   return (
     <div className="rounded-2xl bg-card border border-card-border p-5">
-      <p data-testid={testId} className={`font-serif text-4xl font-semibold ${strong ? "text-primary" : "text-foreground"}`}>{value}</p>
+      <p data-testid={testId} className={`font-serif text-4xl font-bold ${strong ? "text-primary" : "text-foreground"}`}>{value}</p>
       <p className="text-sm text-muted-foreground mt-1">{label}</p>
     </div>
   );
@@ -28,7 +28,7 @@ export default function AdminPage() {
           <DashboardArt className="h-20 w-auto shrink-0" />
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Private impact page</p>
-            <h1 data-testid="text-admin-title" className="font-serif text-3xl md:text-4xl font-semibold truncate">{isLoading ? "Loading…" : name}</h1>
+            <h1 data-testid="text-admin-title" className="font-serif text-3xl md:text-4xl font-bold truncate">{isLoading ? "Loading…" : name}</h1>
           </div>
         </div>
         <div className="arch-rule my-6" />
@@ -40,7 +40,7 @@ export default function AdminPage() {
         )}
         {(isError || (!isLoading && !data)) && (
           <div data-testid="state-error" className="rounded-2xl bg-card border border-card-border p-8 text-center">
-            <p className="font-serif text-2xl font-semibold">This link doesn't open a dashboard.</p>
+            <p className="font-serif text-2xl font-bold">This link doesn't open a dashboard.</p>
             <p className="text-muted-foreground mt-2">Check you copied the whole private link.</p>
             <button data-testid="button-retry" onClick={() => refetch()} className="mt-5 rounded-full bg-primary text-primary-foreground px-5 h-10 font-semibold">Try again</button>
           </div>
@@ -64,7 +64,7 @@ export default function AdminPage() {
               </section>
               <section className="rounded-2xl bg-card border border-card-border p-5 flex flex-col">
                 <h2 className="font-semibold">Raised for needs shown here</h2>
-                <p data-testid="text-raised" className="font-serif text-4xl font-semibold text-primary mt-3">{money(data.raised.amount, data.raised.currency)}</p>
+                <p data-testid="text-raised" className="font-serif text-4xl font-bold text-primary mt-3">{money(data.raised.amount, data.raised.currency)}</p>
                 <p className="text-sm text-muted-foreground mt-1">across {data.raised.needCount} needs · {data.stats.openNeeds} still open</p>
               </section>
             </div>

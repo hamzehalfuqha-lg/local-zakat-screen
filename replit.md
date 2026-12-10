@@ -46,7 +46,8 @@
 
 ## v3 sandbox (`artifacts/screen-v3`, served at `/v3/`)
 
-- Exact copy of the v2 preview, made so the user can try drastic changes without touching `/v2/` or `/`. Its localStorage keys use a `v3-` prefix so it never shares settings with v2. It shares the same API server and database as v2: make any backend change additive (new routes/fields), never change v2 behaviour.
+- Restyled to match launchgood.com (Plus Jakarta Sans, white background, black text, LaunchGood green progress bars and "Scan to give" pills, black outline pill buttons). One "Zakat-verified by LaunchGood" badge in the header; "Need zakat?" ask QR and "Donations are made on LaunchGood" logo in the side panel; brand images in `screen-v3/public/logos`.
+- Started as an exact copy of the v2 preview, made so the user can try drastic changes without touching `/v2/` or `/`. Its localStorage keys use a `v3-` prefix so it never shares settings with v2. It shares the same API server and database as v2: make any backend change additive (new routes/fields), never change v2 behaviour.
 
 ## Product rules
 

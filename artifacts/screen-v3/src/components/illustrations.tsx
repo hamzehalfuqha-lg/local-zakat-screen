@@ -4,14 +4,14 @@ import type { NeedCategory } from "@workspace/api-client-react";
  * Warm flat illustrations. Objects and places only, never people.
  * Shared palette: deep teal, gold, cream, terracotta, sage.
  */
-const T = "#1d5a62"; // teal
-const T2 = "#3f8790";
-const G = "#c98a2e"; // gold
-const G2 = "#e9c27a";
-const C = "#f6ecd9"; // cream
-const R = "#c9694c"; // terracotta
-const S = "#8fb39a"; // sage
-const D = "#173a3f"; // ink
+const T = "#2f7a4b"; // LaunchGood green
+const T2 = "#62a87a";
+const G = "#f28c28"; // orange
+const G2 = "#ffc68c";
+const C = "#f4f5f2"; // light grey
+const R = "#e2603f"; // terracotta
+const S = "#a9d6b6"; // sage
+const D = "#1f2622"; // ink
 
 type P = { className?: string; style?: React.CSSProperties };
 

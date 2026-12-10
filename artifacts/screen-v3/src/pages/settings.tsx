@@ -47,7 +47,7 @@ function ViewCard({ view, active, title, text, count, onPick }: { view: View; ac
       className={`rounded-xl border bg-card p-4 flex flex-col gap-3 transition-shadow ${active ? "border-[color:var(--brand,hsl(var(--primary)))] ring-2 ring-[color:var(--brand,hsl(var(--primary)))]/25 shadow-md" : "border-card-border"}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-serif text-lg font-semibold leading-tight">{title}</h3>
+          <h3 className="font-serif text-lg font-bold leading-tight">{title}</h3>
           <p className="text-sm text-muted-foreground mt-0.5">{text}</p>
         </div>
         <span data-testid={`text-count-${view}`} className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">{C.count(count)}</span>
@@ -183,7 +183,7 @@ export default function SettingsPage() {
     <div className="min-h-screen bg-background font-sans text-foreground" style={settings.brandColor ? ({ "--brand": settings.brandColor } as React.CSSProperties) : undefined}>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Link href="/" data-testid="link-back" className="inline-flex items-center gap-1.5 text-sm font-semibold brand-text hover:underline"><ArrowLeft className="size-4" />{C.back}</Link>
-        <h1 className="font-serif text-4xl font-semibold mt-4">{C.title}</h1>
+        <h1 className="font-serif text-4xl font-bold mt-4">{C.title}</h1>
         <p className="text-muted-foreground mt-1">{C.intro}</p>
         <p data-testid="text-found" className="text-sm mt-1">{isLoading ? V2.loading : C.foundNear(needs.length, data?.location.source === "none" ? null : data?.location.label ?? null, data?.radiusKm ?? settings.radiusKm)}</p>
         <div className="arch-rule mt-5" />
@@ -200,7 +200,7 @@ export default function SettingsPage() {
         <div className="grid lg:grid-cols-[1fr_340px] gap-6 mt-8 items-start">
           <section className="rounded-xl border border-card-border bg-card overflow-hidden order-2 lg:order-1">
             <div className="flex items-center justify-between px-4 py-3 border-b border-card-border">
-              <h2 className="font-serif text-lg font-semibold">{C.listTitle} <span className="text-muted-foreground font-sans text-sm font-normal">({needs.length})</span></h2>
+              <h2 className="font-serif text-lg font-bold">{C.listTitle} <span className="text-muted-foreground font-sans text-sm font-normal">({needs.length})</span></h2>
               {filters.hidden.length > 0 && <button data-testid="button-show-all" onClick={() => set({ hidden: [] })} className="text-xs font-semibold brand-text hover:underline">{C.showAll}</button>}
             </div>
             {filters.mode === "broad" && (
@@ -217,7 +217,7 @@ export default function SettingsPage() {
           <aside className="order-1 lg:order-2 lg:sticky lg:top-6 space-y-4">
             <section data-testid="panel-pilot" className="rounded-xl border border-dashed border-accent/70 bg-card p-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-lg font-semibold">{C.pilotTitle}</h2>
+                <h2 className="font-serif text-lg font-bold">{C.pilotTitle}</h2>
                 <span className="almost-tag rounded-full px-2.5 py-0.5 text-[11px] font-semibold">{C.pilotTag}</span>
               </div>
               <p className="text-xs text-muted-foreground mt-1 mb-4">{C.pilotText}</p>

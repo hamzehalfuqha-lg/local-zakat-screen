@@ -72,7 +72,7 @@ export function ScreenShell({ brandColor, onGear, children }: {
 
 export function ScreenModeButton({ onClick }: { onClick: () => void }) {
   return (
-    <button data-testid="button-screen-mode" onClick={onClick} className="inline-flex items-center gap-2 rounded-full brand-bg text-primary-foreground font-sans text-sm font-semibold px-4 h-10 shadow-sm hover:opacity-90 transition-opacity">
+    <button data-testid="button-screen-mode" onClick={onClick} className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-foreground bg-white text-foreground font-sans text-sm font-bold px-4 h-10 hover:bg-secondary transition-colors">
       <Maximize2 className="size-4" />{V2.screenMode}
     </button>
   );

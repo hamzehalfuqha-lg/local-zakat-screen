@@ -7,6 +7,7 @@ import { CategoryArt, CelebrateArt, EmptyArt } from "@/components/illustrations"
 
 const LOGO = (f: string) => `${import.meta.env.BASE_URL}logos/${f}`;
 const ZAKAT_GREEN = "#3f8f5a";
+const LG_GREEN = "hsl(145 40% 40%)";
 /** The main app's "Need zakat?" page (for yourself or someone you know). */
 export const askUrl = (boardId: string) => `${window.location.origin}/ask/${encodeURIComponent(boardId)}`;
 /** True when every need on screen is zakat-verified, so the badge is shown once instead of on each card. */
@@ -23,10 +24,10 @@ const CELEBRATION_MS = 15_000;
 function Qr({ url, sizeVh, label = V2.qrLabel, testId }: { url: string; sizeVh: number; label?: string; testId?: string }) {
   return (
     <div className="flex flex-col items-center shrink-0" data-testid={testId}>
-      <div style={{ background: "#fff", width: `${sizeVh}vh`, height: `${sizeVh}vh`, borderRadius: "1vh" }} className="shadow-sm">
-        <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#0b1a1c" style={{ width: "100%", height: "100%" }} />
+      <div style={{ background: "#fff", width: `${sizeVh}vh`, height: `${sizeVh}vh`, borderRadius: "1vh" }} className="border border-card-border">
+        <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
       </div>
-      <span className="mt-[0.8vh] font-semibold uppercase brand-text text-center" style={{ fontSize: `${BODY + 0.2}vh`, letterSpacing: "0.14em", lineHeight: 1.1 }}>{label}</span>
+      <span className="shrink-0 mt-[1.2vh] lg-pill text-white text-center inline-block" style={{ background: "var(--brand, " + LG_GREEN + ")", fontSize: `${BODY + 0.1}vh`, padding: "0.9vh 2.2vh", lineHeight: 1.1 }}>{label}</span>
     </div>
   );
 }
@@ -35,10 +36,10 @@ function Qr({ url, sizeVh, label = V2.qrLabel, testId }: { url: string; sizeVh: 
 function FitQr({ url, maxVh, testId }: { url: string; maxVh: number; testId?: string }) {
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center justify-center mt-[1.6vh]" data-testid={testId}>
-      <div className="min-h-0 aspect-square shadow-sm" style={{ flex: "0 1 auto", height: `${maxVh}vh`, background: "#fff", borderRadius: "1vh" }}>
-        <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#0b1a1c" style={{ width: "100%", height: "100%" }} />
+      <div className="min-h-0 aspect-square border border-card-border" style={{ flex: "0 1 auto", height: `${maxVh}vh`, background: "#fff", borderRadius: "1vh" }}>
+        <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
       </div>
-      <span className="shrink-0 mt-[0.8vh] font-semibold uppercase brand-text text-center" style={{ fontSize: `${BODY + 0.2}vh`, letterSpacing: "0.14em", lineHeight: 1.1 }}>{V2.qrLabel}</span>
+      <span className="shrink-0 mt-[1.2vh] lg-pill text-white text-center inline-block" style={{ background: "var(--brand, " + LG_GREEN + ")", fontSize: `${BODY + 0.1}vh`, padding: "0.9vh 2.2vh", lineHeight: 1.1 }}>{V2.qrLabel}</span>
     </div>
   );
 }
@@ -46,7 +47,7 @@ function FitQr({ url, maxVh, testId }: { url: string; maxVh: number; testId?: st
 function Bar({ pct, h = 1 }: { pct: number; h?: number }) {
   return (
     <div className="w-full rounded-full bg-muted overflow-hidden" style={{ height: `${h}vh` }}>
-      <div className="h-full rounded-full brand-bg" style={{ width: `${Math.max(2, Math.min(100, pct))}%` }} />
+      <div className="h-full rounded-full" style={{ background: `var(--brand, ${LG_GREEN})`, width: `${Math.max(2, Math.min(100, pct))}%` }} />
     </div>
   );
 }
@@ -110,7 +111,7 @@ export function Header({ place, right, zakat = false }: { place: string | null; 
   return (
     <div className="flex justify-between items-start gap-[3vw] shrink-0">
       <div className="min-w-0">
-        <h1 data-testid="text-screen-header" className="font-serif font-semibold text-foreground" style={{ fontSize: "5vh", lineHeight: 1.05 }}>{V2.header}</h1>
+        <h1 data-testid="text-screen-header" className="font-serif font-extrabold text-foreground" style={{ fontSize: "5.2vh", lineHeight: 1.05 }}>{V2.header}</h1>
         <div className="flex items-center gap-[1.4vw] mt-[0.6vh] min-w-0" style={{ fontSize: `${BODY + 0.5}vh` }}>
           <p data-testid="text-screen-sub" className="text-muted-foreground truncate">{V2.sub(place)}</p>
           {zakat && (
@@ -128,12 +129,12 @@ export function Header({ place, right, zakat = false }: { place: string | null; 
 function AskQr({ boardId, sizeVh }: { boardId: string; sizeVh: number }) {
   return (
     <div data-testid="panel-ask" className="flex flex-col items-center text-center">
-      <p className="font-serif font-semibold text-foreground" style={{ fontSize: "3vh", lineHeight: 1.1 }}>{V2.askHeading}</p>
+      <p className="font-serif font-bold text-foreground" style={{ fontSize: "3vh", lineHeight: 1.1 }}>{V2.askHeading}</p>
       <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY - 0.2}vh`, lineHeight: 1.25 }}>{V2.askText}</p>
-      <div className="bg-white rounded-[0.8vh] mt-[1.2vh] shadow-sm" style={{ width: `${sizeVh}vh`, height: `${sizeVh}vh` }}>
-        <QRCodeSVG value={askUrl(boardId)} marginSize={2} level="M" bgColor="#ffffff" fgColor="#0b1a1c" style={{ width: "100%", height: "100%" }} />
+      <div className="bg-white rounded-[0.8vh] mt-[1.2vh] border border-card-border" style={{ width: `${sizeVh}vh`, height: `${sizeVh}vh` }}>
+        <QRCodeSVG value={askUrl(boardId)} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
       </div>
-      <span className="mt-[0.8vh] font-semibold uppercase brand-text" style={{ fontSize: `${BODY - 0.2}vh`, letterSpacing: "0.14em" }}>{V2.askQrLabel}</span>
+      <span className="mt-[1vh] lg-pill border-2 border-foreground text-foreground" style={{ fontSize: `${BODY - 0.3}vh`, padding: "0.6vh 1.6vh" }}>{V2.askQrLabel}</span>
     </div>
   );
 }
@@ -149,11 +150,11 @@ function GivenOn({ size = 3.4 }: { size?: number }) {
 
 function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
   return (
-    <aside data-testid="panel-side" className="h-full min-h-0 flex flex-col rounded-[2vh] bg-card/70 border border-card-border" style={{ padding: "2.6vh 1.4vw" }}>
-      <p data-testid="text-met-month" className="font-serif font-semibold brand-text" style={{ fontSize: "5.6vh", lineHeight: 1 }}>{data.metThisMonth}</p>
+    <aside data-testid="panel-side" className="h-full min-h-0 flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
+      <p data-testid="text-met-month" className="font-serif font-extrabold" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: "5.6vh", lineHeight: 1 }}>{data.metThisMonth}</p>
       <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.metThisMonth}</p>
       <div className="arch-rule my-[1.8vh]" />
-      <p data-testid="text-people-gave" className="font-serif font-semibold text-foreground" style={{ fontSize: "4.6vh", lineHeight: 1 }}>{data.peopleGave.toLocaleString("en-US")}</p>
+      <p data-testid="text-people-gave" className="font-serif font-bold text-foreground" style={{ fontSize: "4.6vh", lineHeight: 1 }}>{data.peopleGave.toLocaleString("en-US")}</p>
       <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.peopleGave}</p>
       <div className="flex-1 min-h-[1vh]" />
       <AskQr boardId={boardId} sizeVh={11} />
@@ -166,14 +167,14 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
 
 function BoardCard({ need, boardId, i, zakatEach }: { need: LocalNeed; boardId: string; i: number; zakatEach: boolean }) {
   return (
-    <article data-testid={`card-need-${need.id}`} className={`rise relative h-full min-h-0 rounded-[2vh] bg-card border border-card-border flex flex-col ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "2.2vh 1.4vw", animationDelay: `${i * 120}ms` }}>
+    <article data-testid={`card-need-${need.id}`} className={`rise relative h-full min-h-0 rounded-[2vh] lg-card flex flex-col ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "2.2vh 1.4vw", animationDelay: `${i * 120}ms` }}>
       <div className="absolute" style={{ top: "1.6vh", right: "1.1vw" }}><Tag need={need} size={BODY - 0.3} /></div>
       <div className="shrink-0" style={{ height: "10vh" }}>
         <CategoryArt category={need.category} style={{ height: "10vh", width: "auto" }} />
       </div>
-      <p className="shrink-0 font-serif font-semibold text-foreground mt-[1.2vh]" style={{ fontSize: "2.7vh", lineHeight: 1.22 }}>{need.sentence}</p>
-      <p data-testid={`text-to-go-${need.id}`} className="shrink-0 font-serif font-semibold text-foreground mt-[1.6vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
-        {toGo(need)} <span className="brand-text">{V2.toGo}</span>
+      <p className="shrink-0 font-serif font-bold text-foreground mt-[1.2vh]" style={{ fontSize: "2.7vh", lineHeight: 1.22 }}>{need.sentence}</p>
+      <p data-testid={`text-to-go-${need.id}`} className="shrink-0 font-serif font-bold text-foreground mt-[1.6vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
+        {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
       </p>
       <div className="mt-[1vh]"><Bar pct={need.percentFunded} /></div>
       <FitQr url={scanUrl(boardId, need.id)} maxVh={21} testId={`qr-need-${need.id}`} />
@@ -233,15 +234,15 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
   return (
     <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: "1fr 15vw", gap: "1.6vw" }}>
       <div className="min-h-0 flex flex-col">
-        <div key={need.id} data-testid={`card-need-${need.id}`} className={`rise flex-1 min-h-0 rounded-[2.4vh] bg-card border border-card-border flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "4vh 3vw", gap: "3vw" }}>
+        <div key={need.id} data-testid={`card-need-${need.id}`} className={`rise flex-1 min-h-0 rounded-[2.4vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "4vh 3vw", gap: "3vw" }}>
           <div className="flex-1 min-w-0 flex flex-col">
             <div className="flex items-end gap-[2vw]">
               <CategoryArt category={need.category} style={{ height: "24vh", width: "auto" }} />
               <div className="pb-[1vh]"><Tag need={need} size={2.8} /></div>
             </div>
-            <h2 data-testid="text-need-sentence" className="font-serif font-semibold text-foreground mt-[3vh]" style={{ fontSize: "5vh", lineHeight: 1.15 }}>{need.sentence}</h2>
-            <p data-testid={`text-to-go-${need.id}`} className="font-serif font-semibold text-foreground mt-[3.4vh]" style={{ fontSize: "6.4vh", lineHeight: 1 }}>
-              {toGo(need)} <span className="brand-text">{V2.toGo}</span>
+            <h2 data-testid="text-need-sentence" className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: "5vh", lineHeight: 1.15 }}>{need.sentence}</h2>
+            <p data-testid={`text-to-go-${need.id}`} className="font-serif font-bold text-foreground mt-[3.4vh]" style={{ fontSize: "6.4vh", lineHeight: 1 }}>
+              {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
             </p>
             <div className="mt-[1.6vh] max-w-[38vw]"><Bar pct={need.percentFunded} h={1.3} /></div>
             <p className="text-muted-foreground mt-[1vh]" style={{ fontSize: `${BODY + 0.2}vh` }}>{V2.of(money(need.goal, need.currency))}</p>
@@ -263,12 +264,12 @@ function Empty({ boardId }: { boardId: string }) {
     <div data-testid="state-empty" className="flex-1 min-h-0 flex items-center justify-center gap-[6vw] fade-in">
       <div className="max-w-[46vw]">
         <EmptyArt style={{ height: "26vh", width: "auto" }} />
-        <h2 className="font-serif font-semibold text-foreground mt-[3vh]" style={{ fontSize: "6vh", lineHeight: 1.1 }}>{V2.emptyLarge}</h2>
+        <h2 className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: "6vh", lineHeight: 1.1 }}>{V2.emptyLarge}</h2>
         <p className="text-muted-foreground mt-[2vh]" style={{ fontSize: "3vh", lineHeight: 1.35 }}>{V2.emptySmall}</p>
         <div className="mt-[4vh]"><GivenOn size={5} /></div>
       </div>
       <div className="flex flex-col items-center text-center">
-        <p className="font-serif font-semibold text-foreground" style={{ fontSize: "4.4vh" }}>{V2.askHeading}</p>
+        <p className="font-serif font-bold text-foreground" style={{ fontSize: "4.4vh" }}>{V2.askHeading}</p>
         <p className="text-muted-foreground mt-[1vh] mb-[2.4vh]" style={{ fontSize: "2.8vh" }}>{V2.askText}</p>
         <Qr url={askUrl(boardId)} sizeVh={34} label={V2.askQrLabel} testId="qr-ask" />
       </div>
@@ -292,7 +293,7 @@ export function Celebration({ need }: { need: LocalNeed }) {
       ))}
       <div className="relative z-10 text-center px-[10vw] flex flex-col items-center">
         <CelebrateArt style={{ height: "24vh", width: "auto" }} />
-        <h1 className="font-serif font-semibold text-foreground mt-[2vh]" style={{ fontSize: "8vh", lineHeight: 1.1 }}>{V2.celebrateLarge}</h1>
+        <h1 className="font-serif font-bold text-foreground mt-[2vh]" style={{ fontSize: "8vh", lineHeight: 1.1 }}>{V2.celebrateLarge}</h1>
         <div className="arch-rule w-[20vw] my-[3vh]" />
         <p className="font-serif text-foreground/85" style={{ fontSize: "3.6vh", lineHeight: 1.25 }}>{need.sentence}</p>
         <p className="font-semibold brand-text mt-[2.4vh]" style={{ fontSize: "3.2vh" }}>{V2.celebrateTotals(money(need.raised, need.currency), need.donorCount)}</p>

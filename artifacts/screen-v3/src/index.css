@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -79,72 +79,72 @@
   --elevate-1: rgba(0, 0, 0, 0.03);
   --elevate-2: rgba(0, 0, 0, 0.08);
 
-  --background: 40 38% 95%;
+  --background: 0 0% 100%;
 
-  --foreground: 190 30% 14%;
+  --foreground: 0 0% 9%;
 
-  --border: 38 22% 82%;
+  --border: 0 0% 90%;
 
-  --card: 42 45% 98%;
+  --card: 0 0% 100%;
 
-  --card-foreground: 190 30% 14%;
+  --card-foreground: 0 0% 9%;
 
-  --card-border: 38 22% 84%;
+  --card-border: 0 0% 90%;
 
-  --sidebar: 40 32% 92%;
+  --sidebar: 0 0% 98%;
 
-  --sidebar-foreground: 190 30% 14%;
+  --sidebar-foreground: 0 0% 9%;
 
-  --sidebar-border: 38 22% 82%;
+  --sidebar-border: 0 0% 90%;
 
-  --sidebar-primary: 186 52% 22%;
+  --sidebar-primary: 145 40% 40%;
 
-  --sidebar-primary-foreground: 40 38% 96%;
+  --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 38 40% 88%;
+  --sidebar-accent: 0 0% 96%;
 
-  --sidebar-accent-foreground: 190 30% 14%;
+  --sidebar-accent-foreground: 0 0% 9%;
 
-  --sidebar-ring: 186 52% 22%;
+  --sidebar-ring: 145 40% 40%;
 
-  --popover: 42 45% 98%;
+  --popover: 0 0% 100%;
 
-  --popover-foreground: 190 30% 14%;
+  --popover-foreground: 0 0% 9%;
 
-  --popover-border: 38 22% 82%;
+  --popover-border: 0 0% 90%;
 
-  --primary: 186 52% 22%;
+  --primary: 145 40% 40%;
 
-  --primary-foreground: 40 38% 96%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 38 36% 89%;
+  --secondary: 0 0% 96%;
 
-  --secondary-foreground: 190 30% 14%;
+  --secondary-foreground: 0 0% 9%;
 
-  --muted: 38 30% 90%;
+  --muted: 0 0% 93%;
 
-  --muted-foreground: 190 12% 38%;
+  --muted-foreground: 0 0% 40%;
 
-  --accent: 34 62% 46%;
+  --accent: 145 40% 40%;
 
-  --accent-foreground: 40 38% 97%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 4 58% 42%;
+  --destructive: 4 70% 45%;
 
-  --destructive-foreground: 40 38% 97%;
+  --destructive-foreground: 0 0% 100%;
 
-  --input: 38 20% 76%;
-  --ring: 186 52% 22%;
-  --chart-1: 186 52% 22%;
-  --chart-2: 34 62% 46%;
+  --input: 0 0% 82%;
+  --ring: 145 40% 40%;
+  --chart-1: 145 40% 40%;
+  --chart-2: 24 100% 50%;
   --chart-3: 150 25% 35%;
   --chart-4: 12 40% 45%;
   --chart-5: 200 20% 50%;
 
-  --app-font-sans: 'Figtree', sans-serif;
-  --app-font-serif: 'Lora', Georgia, serif;
+  --app-font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --app-font-serif: 'Plus Jakarta Sans', system-ui, sans-serif;
   --app-font-mono: Menlo, monospace;
-  --radius: 0.5rem; /* 8px */
+  --radius: 0.75rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-sm:
@@ -228,65 +228,65 @@
   --elevate-1: rgba(255, 255, 255, 0.04);
   --elevate-2: rgba(255, 255, 255, 0.09);
 
-  --background: 40 38% 95%;
+  --background: 0 0% 100%;
 
-  --foreground: 190 30% 14%;
+  --foreground: 0 0% 9%;
 
-  --border: 38 22% 82%;
+  --border: 0 0% 90%;
 
-  --card: 42 45% 98%;
+  --card: 0 0% 100%;
 
-  --card-foreground: 190 30% 14%;
+  --card-foreground: 0 0% 9%;
 
-  --card-border: 38 22% 84%;
+  --card-border: 0 0% 90%;
 
-  --sidebar: 40 32% 92%;
+  --sidebar: 0 0% 98%;
 
-  --sidebar-foreground: 190 30% 14%;
+  --sidebar-foreground: 0 0% 9%;
 
-  --sidebar-border: 38 22% 82%;
+  --sidebar-border: 0 0% 90%;
 
-  --sidebar-primary: 186 52% 22%;
+  --sidebar-primary: 145 40% 40%;
 
-  --sidebar-primary-foreground: 40 38% 96%;
+  --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 38 40% 88%;
+  --sidebar-accent: 0 0% 96%;
 
-  --sidebar-accent-foreground: 190 30% 14%;
+  --sidebar-accent-foreground: 0 0% 9%;
 
-  --sidebar-ring: 186 52% 22%;
+  --sidebar-ring: 145 40% 40%;
 
-  --popover: 42 45% 98%;
+  --popover: 0 0% 100%;
 
-  --popover-foreground: 190 30% 14%;
+  --popover-foreground: 0 0% 9%;
 
-  --popover-border: 38 22% 82%;
+  --popover-border: 0 0% 90%;
 
-  --primary: 186 52% 22%;
+  --primary: 145 40% 40%;
 
-  --primary-foreground: 40 38% 96%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 38 36% 89%;
+  --secondary: 0 0% 96%;
 
-  --secondary-foreground: 190 30% 14%;
+  --secondary-foreground: 0 0% 9%;
 
-  --muted: 38 30% 90%;
+  --muted: 0 0% 93%;
 
-  --muted-foreground: 190 12% 38%;
+  --muted-foreground: 0 0% 40%;
 
-  --accent: 34 62% 46%;
+  --accent: 145 40% 40%;
 
-  --accent-foreground: 40 38% 97%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 4 58% 42%;
+  --destructive: 4 70% 45%;
 
-  --destructive-foreground: 40 38% 97%;
+  --destructive-foreground: 0 0% 100%;
 
   /* Used as the border around inputs. Dark mode: Should be a border that is light enough to have high contrast when rendered on a --card background. More contrast than standard --border */
-  --input: 38 20% 76%;
-  --ring: 186 52% 22%;
-  --chart-1: 186 52% 22%;
-  --chart-2: 34 62% 46%;
+  --input: 0 0% 82%;
+  --ring: 145 40% 40%;
+  --chart-1: 145 40% 40%;
+  --chart-2: 24 100% 50%;
   --chart-3: 150 25% 35%;
   --chart-4: 12 40% 45%;
   --chart-5: 200 20% 50%;
@@ -324,7 +324,7 @@
   }
 
   .font-serif {
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -441,24 +441,23 @@
 }
 
 .screen-root{position:fixed;inset:0;width:100vw;height:100vh;overflow:hidden;cursor:none;background:hsl(var(--background));
- background-image:radial-gradient(ellipse at 15% 0%,hsl(34 62% 46%/.07),transparent 55%),radial-gradient(ellipse at 100% 100%,hsl(186 52% 22%/.07),transparent 50%);}
+ }
 .screen-root *{cursor:none}
-/* TV screens use one font (Lora) for all text, headings and labels alike. */
+/* v3: LaunchGood look. One font (Plus Jakarta Sans), white background, black text, green actions. */
 .screen-root{font-family:var(--app-font-serif)}
 .fade-in{animation:fadeIn .9s ease both}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 /* Thin gold divider. */
-.arch-rule{height:2px;background:linear-gradient(90deg,transparent,hsl(40 70% 52%/.75) 15%,hsl(40 70% 52%/.75) 85%,transparent);
- -webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,rgba(0,0,0,.55) 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,rgba(0,0,0,.55) 7px 9px)}
-.almost-tag{color:hsl(186 52% 22%);background:hsl(40 70% 90%);border:1px solid hsl(40 60% 70%)}
+.arch-rule{height:1px;background:hsl(var(--border))}
+.almost-tag{color:hsl(145 45% 28%);background:hsl(145 45% 93%);border:1px solid hsl(145 35% 80%)}
 
 /* Urgent: calm warm red, never flashing */
 .urgent-tag{color:hsl(6 58% 40%);background:hsl(8 72% 94%);border:1px solid hsl(6 50% 80%)}
-.urgent-card{border-color:hsl(6 50% 78%)!important;background:linear-gradient(180deg,hsl(10 70% 97%),hsl(var(--card)))!important}
+.urgent-card{border-color:hsl(6 60% 80%)!important}
 
 /* Celebration: soft light + rising particles. Only transform/opacity animate (cheap on TV browsers). */
 .celebrate-light{position:absolute;left:50%;top:55%;width:120vh;height:120vh;margin:-60vh 0 0 -60vh;border-radius:50%;
- background:radial-gradient(circle,hsl(40 90% 70%/.35),hsl(40 90% 70%/0) 65%);animation:glow 6s ease-in-out infinite}
+ background:radial-gradient(circle,hsl(145 50% 60%/.22),hsl(145 50% 60%/0) 65%);animation:glow 6s ease-in-out infinite}
 @keyframes glow{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.05)}}
 /* Soft confetti: a few small pieces falling slowly. */
 .confetti{position:absolute;top:-6vh;border-radius:.3vh;opacity:0;animation:fall linear infinite;will-change:transform,opacity}
@@ -478,3 +477,7 @@
 .drawer-in{animation:drawerIn .35s cubic-bezier(.2,.7,.2,1) both}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:none}}
 .page-dot{transition:transform .4s ease,opacity .4s ease}
+
+/* LaunchGood-style cards: white, light grey edge, soft shadow */
+.lg-card{background:#fff;border:1px solid hsl(var(--border));box-shadow:0 2px 8px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}
+.lg-pill{border-radius:999px;font-weight:700;letter-spacing:0}

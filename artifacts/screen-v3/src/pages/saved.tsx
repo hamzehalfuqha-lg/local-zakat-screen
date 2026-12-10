@@ -25,7 +25,7 @@ export default function SavedScreenPage() {
           {isLoading ? <SkeletonBody /> : isError || !data ? (
             <div data-testid="state-error" className="flex-1 flex flex-col items-center justify-center text-center">
               <div className="arch-rule w-[18vw] mb-[3vh]" />
-              <h2 className="font-serif font-semibold" style={{ fontSize: "5vh" }}>No screen with code {code.toUpperCase()}</h2>
+              <h2 className="font-serif font-bold" style={{ fontSize: "5vh" }}>No screen with code {code.toUpperCase()}</h2>
               <p className="text-muted-foreground mt-[1.4vh]" style={{ fontSize: "2.6vh" }}>Check the link, or open the main screen.</p>
               <div className="flex gap-3 mt-[3vh] font-sans">
                 <button data-testid="button-retry" onClick={() => refetch()} className="rounded-full brand-bg text-primary-foreground px-6 h-11 font-semibold">{V2.retry}</button>

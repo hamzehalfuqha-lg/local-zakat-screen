@@ -71,7 +71,7 @@ export default function Home() {
           {unknown && !screenMode && !embed && (
             <div data-testid="panel-near-prompt" className="chrome rise mt-[2vh] rounded-[2vh] border border-dashed border-accent/60 bg-card/70 flex flex-wrap items-center justify-between gap-4 shrink-0" style={{ padding: "2vh 2vw" }}>
               <div>
-                <p className="font-serif font-semibold text-foreground" style={{ fontSize: "3vh" }}>{V2.promptTitle}</p>
+                <p className="font-serif font-bold text-foreground" style={{ fontSize: "3vh" }}>{V2.promptTitle}</p>
                 <p className="text-muted-foreground font-sans text-sm mt-1">{V2.promptText}</p>
               </div>
               <NearBox big value={settings.near} onSubmit={submitNear} />
@@ -80,7 +80,7 @@ export default function Home() {
           {isLoading && !data ? <SkeletonBody /> : isError && !data ? (
             <div data-testid="state-error" className="flex-1 flex flex-col items-center justify-center text-center">
               <div className="arch-rule w-[18vw] mb-[3vh]" />
-              <h2 className="font-serif font-semibold" style={{ fontSize: "5vh" }}>{V2.offline}</h2>
+              <h2 className="font-serif font-bold" style={{ fontSize: "5vh" }}>{V2.offline}</h2>
               <button data-testid="button-retry" onClick={() => refetch()} className="mt-[3vh] font-sans rounded-full brand-bg text-primary-foreground px-6 h-11 font-semibold">{V2.retry}</button>
             </div>
           ) : shown ? (

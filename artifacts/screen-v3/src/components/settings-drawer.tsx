@@ -87,7 +87,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
       <aside data-testid="drawer-settings" className="drawer-in absolute right-0 top-0 h-full w-full max-w-[400px] bg-card border-l border-card-border shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 pt-6 pb-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">Screen settings</h2>
+            <h2 className="font-serif text-2xl font-bold">Screen settings</h2>
             <p className="text-sm text-muted-foreground">All optional. Changes show straight away.</p>
           </div>
           <button data-testid="button-close-settings" onClick={onClose} className="size-9 rounded-full hover:bg-muted inline-flex items-center justify-center"><X className="size-5" /></button>
