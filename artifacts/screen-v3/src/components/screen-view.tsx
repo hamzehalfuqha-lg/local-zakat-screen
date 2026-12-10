@@ -190,7 +190,7 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
       <section className="shrink-0 rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
       {met > 0 ? (
         <div data-testid="panel-met" className="shrink-0 text-center">
-          <p className="font-semibold uppercase" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}>{V2.metEyebrow}</p>
+          <p className="font-semibold uppercase" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}><span aria-hidden className="block mb-[0.6vh]" style={{ fontSize: "2.2em", lineHeight: 1, letterSpacing: 0 }}>🤲</span>{V2.metEyebrow}</p>
           <p data-testid="text-met-month" className="font-serif font-extrabold mt-[0.4vh]" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: "7vh", lineHeight: 1 }}>{met}</p>
           <p className="text-foreground/85 mt-[0.8vh]" style={{ fontSize: `${BODY + 0.1}vh`, lineHeight: 1.3 }}>
             <span className="font-semibold text-foreground">{V2.metThisMonth(met, place)}</span>
