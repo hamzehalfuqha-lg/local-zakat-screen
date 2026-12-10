@@ -84,7 +84,7 @@ export default function Home() {
               <button data-testid="button-retry" onClick={() => refetch()} className="mt-[3vh] font-sans rounded-full brand-bg text-primary-foreground px-6 h-11 font-semibold">{V2.retry}</button>
             </div>
           ) : shown ? (
-            <ScreenBody data={shown} layout={settings.layout} boardId={boardId} />
+            <ScreenBody data={shown} layout={settings.layout} boardId={boardId} place={place} />
           ) : null}
           {celebrating && <Celebration need={celebrating} />}
           {!embed && (

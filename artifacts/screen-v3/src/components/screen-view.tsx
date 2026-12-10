@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { LocalNeed, LocalScreen } from "@workspace/api-client-react";
 import { V2 } from "@/content";
@@ -60,10 +60,10 @@ function Bar({ pct, h = 1 }: { pct: number; h?: number }) {
   );
 }
 
-/** "8 km away", or the neighbourhood when the screen has no location. */
+/** "8 km" (next to a pin), or the neighbourhood when the screen has no location. */
 function whereText(need: LocalNeed): string {
   if (need.distanceKm == null) return need.neighbourhood;
-  return need.distanceKm < 1 ? "Under 1 km away" : `${Math.round(need.distanceKm)} km away`;
+  return need.distanceKm < 1 ? "<1 km" : `${Math.round(need.distanceKm)} km`;
 }
 
 function Tag({ need, size = BODY }: { need: LocalNeed; size?: number }) {
@@ -138,15 +138,18 @@ export function Header({ place, right }: { place: string | null; right?: ReactNo
   );
 }
 
-function AskQr({ boardId, sizeVh }: { boardId: string; sizeVh: number }) {
+/** "Need zakat?" block. Its QR grows to fill the panel's free height, so there is no empty gap. */
+function AskQr({ boardId }: { boardId: string }) {
   return (
-    <div data-testid="panel-ask" className="flex flex-col items-center text-center">
-      <p className="font-serif font-bold text-foreground" style={{ fontSize: "3vh", lineHeight: 1.1 }}>{V2.askHeading}</p>
-      <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY - 0.2}vh`, lineHeight: 1.25 }}>{V2.askText}</p>
-      <div className="bg-white rounded-[0.8vh] mt-[1.2vh] border border-card-border" style={{ width: `${sizeVh}vh`, height: `${sizeVh}vh` }}>
-        <QRCodeSVG value={askUrl(boardId)} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
+    <div data-testid="panel-ask" className="flex-1 min-h-0 flex flex-col items-center text-center mt-[2.4vh]">
+      <p className="shrink-0 font-serif font-bold text-foreground" style={{ fontSize: "3vh", lineHeight: 1.1 }}>{V2.askHeading}</p>
+      <p className="shrink-0 text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY - 0.2}vh`, lineHeight: 1.25 }}>{V2.askText}</p>
+      <div className="flex-1 min-h-0 w-full flex items-center justify-center mt-[1.2vh]">
+        <div className="bg-white rounded-[0.8vh] border border-card-border aspect-square" style={{ height: "min(24vh, 100%)", maxWidth: "100%" }}>
+          <QRCodeSVG value={askUrl(boardId)} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
+        </div>
       </div>
-      <span className="mt-[1vh] lg-pill border-2 border-foreground text-foreground" style={{ fontSize: `${BODY - 0.3}vh`, padding: "0.6vh 1.6vh" }}>{V2.askQrLabel}</span>
+      <span className="shrink-0 mt-[1vh] lg-pill border-2 border-foreground text-foreground" style={{ fontSize: `${BODY - 0.3}vh`, padding: "0.6vh 1.6vh" }}>{V2.askQrLabel}</span>
     </div>
   );
 }
@@ -176,16 +179,25 @@ function GivenOn({ size = 3.4 }: { size?: number }) {
   );
 }
 
+/** Venue name ("Masjid Al-Noor"), used to credit the community in the side panel. */
+const PlaceCtx = createContext<string | null>(null);
+
 function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
+  const place = useContext(PlaceCtx);
+  const met = data.metThisMonth;
   return (
     <aside data-testid="panel-side" className="h-full min-h-0 overflow-hidden flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
-      <p data-testid="text-met-month" className="font-serif font-extrabold" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: "5.6vh", lineHeight: 1 }}>{data.metThisMonth}</p>
-      <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.metThisMonth}</p>
-      <div className="arch-rule my-[1.8vh]" />
-      <p data-testid="text-people-gave" className="font-serif font-bold text-foreground" style={{ fontSize: "4.6vh", lineHeight: 1 }}>{data.peopleGave.toLocaleString("en-US")}</p>
-      <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.peopleGave}</p>
-      <div className="flex-1 min-h-[1vh]" />
-      <AskQr boardId={boardId} sizeVh={11} />
+      {met > 0 && (
+        <div data-testid="panel-met" className="shrink-0">
+          <p className="font-semibold uppercase tracking-wide" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}>{V2.metEyebrow}</p>
+          <p data-testid="text-met-month" className="font-serif font-extrabold mt-[0.4vh]" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: "7vh", lineHeight: 1 }}>{met}</p>
+          <p className="text-foreground font-semibold mt-[0.6vh]" style={{ fontSize: `${BODY + 0.1}vh`, lineHeight: 1.25 }}>{V2.metThisMonth(met, place)}</p>
+          <div className="arch-rule my-[1.8vh]" />
+        </div>
+      )}
+      <p data-testid="text-people-gave" className="shrink-0 font-serif font-bold text-foreground" style={{ fontSize: "4.6vh", lineHeight: 1 }}>{data.peopleGave.toLocaleString("en-US")}</p>
+      <p className="shrink-0 text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.peopleGave(data.peopleGave)}</p>
+      <AskQr boardId={boardId} />
       <div className="border-t border-card-border mt-[1.6vh] pt-[1.6vh]"><GivenOn /></div>
     </aside>
   );
@@ -422,7 +434,11 @@ export function useCelebration(data: LocalScreen | undefined) {
   return queue[0] ?? null;
 }
 
-export function ScreenBody({ data, layout, boardId }: { data: LocalScreen; layout: Layout; boardId: string }) {
+export function ScreenBody({ data, layout, boardId, place = null }: { data: LocalScreen; layout: Layout; boardId: string; place?: string | null }) {
+  return <PlaceCtx.Provider value={place}><Body data={data} layout={layout} boardId={boardId} /></PlaceCtx.Provider>;
+}
+
+function Body({ data, layout, boardId }: { data: LocalScreen; layout: Layout; boardId: string }) {
   if (data.needs.length === 0) return <Empty boardId={boardId} />;
   if (layout === "single") return <SingleStyle data={data} boardId={boardId} />;
   if (layout === "vertical") return <VerticalStyle data={data} boardId={boardId} />;

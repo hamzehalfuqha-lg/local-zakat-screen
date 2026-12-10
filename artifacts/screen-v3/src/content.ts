@@ -22,8 +22,10 @@ export const V2 = {
   zakatVerified: "Verified by LaunchGood and local partners.",
   zakatShort: "Zakat-verified",
   givenOn: "Donations are made on",
-  metThisMonth: "needs met this month",
-  peopleGave: "people who gave",
+  metEyebrow: "Alhamdulillah",
+  metThisMonth: (n: number, place: string | null) =>
+    `${n === 1 ? "need" : "needs"} met this month by ${place ? `the ${place} community` : "this community"}`,
+  peopleGave: (n: number) => `${n === 1 ? "person has" : "people have"} given to local needs`,
   askHeading: "Need zakat?",
   askText: "For you or someone you know.",
   askQrLabel: "Scan to ask",

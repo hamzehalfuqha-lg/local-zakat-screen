@@ -23,8 +23,8 @@ export function CategoryChip({ category, size }: { category: NeedCategory; size:
 /** Distance (or neighbourhood) as a quiet pin line, so sentences don't repeat it. */
 function Where({ text }: { text: string }) {
   return (
-    <span data-testid="text-need-where" className="inline-flex items-center gap-[0.4em] min-w-0 text-muted-foreground font-medium">
-      <MapPin className="shrink-0" style={{ width: "1em", height: "1em" }} strokeWidth={2} /><span className="truncate">{text}</span>
+    <span data-testid="text-need-where" className="shrink-0 inline-flex items-center gap-[0.3em] text-muted-foreground font-medium">
+      <MapPin className="shrink-0" style={{ width: "1em", height: "1em" }} strokeWidth={2} /><span>{text}</span>
     </span>
   );
 }
@@ -38,7 +38,7 @@ export function CardTop({ category, tag, where }: { category: NeedCategory; tag?
       </span>
       <div className="min-w-0 flex flex-col items-start gap-[0.5vh]">
         <span className="max-w-full inline-flex items-center gap-[1vh] whitespace-nowrap" style={{ fontSize: "2.1vh", lineHeight: 1.1 }}>
-          <span className="font-semibold text-foreground/75">{CATEGORY_LABEL[category]}</span>
+          <span className="font-semibold text-foreground/75 truncate">{CATEGORY_LABEL[category]}</span>
           {where && <Where text={where} />}
         </span>
         {tag}
