@@ -25,7 +25,7 @@ export const V2 = {
   metThisMonth: "needs met this month",
   peopleGave: "people who gave",
   askHeading: "Need zakat?",
-  askText: "Ask for help for yourself or someone you know.",
+  askText: "For you or someone you know.",
   askQrLabel: "Scan to ask",
   emptyLarge: "No needs near here right now.",
   emptySmall: "New needs appear here as soon as they are verified.",
