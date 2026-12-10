@@ -13,7 +13,7 @@ import { CAMPAIGNS as C, V2 } from "@/content";
 import { readSettings } from "@/lib/fmt";
 import { exclusionReason, readSavedOnDevice, useFilters, type View } from "@/lib/filters";
 import { money, toGo } from "@/lib/fmt";
-import { CategoryArt } from "@/components/illustrations";
+import { CategoryChip } from "@/components/need-art";
 import { Switch } from "@/components/ui/switch";
 
 /** A live, scaled-down copy of the screen (1920×1080) in the given view. */
@@ -127,7 +127,7 @@ function CampaignRow({ need, filters, set }: { need: LocalNeed; filters: ScreenF
   const verifier = !v ? null : v.type === "org" && v.name ? V2.confirmedOrg(v.name) : v.type === "masjid_imam" && v.name ? V2.confirmedImam(v.name) : V2.confirmedVolunteer;
   return (
     <li data-testid={`row-campaign-${need.id}`} className={`flex items-center gap-4 px-4 py-3.5 transition-opacity ${reason && filters.mode === "curated" ? "opacity-55" : ""}`}>
-      <CategoryArt category={need.category} style={{ height: 44, width: "auto" }} className="shrink-0" />
+      <span className="shrink-0"><CategoryChip category={need.category} size={1.5} /></span>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-foreground leading-snug">{need.sentence}</p>
         <p className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
