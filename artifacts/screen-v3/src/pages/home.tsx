@@ -45,7 +45,7 @@ export default function Home() {
   const shown = useMemo(() => (data ? { ...data, needs: applyScreenFilters(data.needs, { ...filters, mode }) } : undefined), [data, filters, mode]);
   const celebrating = useCelebration(shown);
   const unknown = !!data && (data.location.source === "none" || data.notFound);
-  const place = settings.placeName.trim() || data?.location.label || null;
+  const place = settings.placeName.trim() || null;
   // One place to type the area: the big prompt when we don't know it yet, otherwise "Change" opens a small box.
   const [editingNear, setEditingNear] = useState(false);
   const submitNear = (near: string) => { update({ ...settings, near }); setEditingNear(false); };

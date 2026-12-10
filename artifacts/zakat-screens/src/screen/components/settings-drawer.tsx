@@ -95,7 +95,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
         <div className="arch-rule mx-6" />
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           <Field label="Place name" hint="Shown under the heading, e.g. Noor Cafe">
-            <input data-testid="input-place-name" value={settings.placeName} maxLength={60} onChange={(e) => set({ placeName: e.target.value })} placeholder="Riverside Library"
+            <input data-testid="input-place-name" value={settings.placeName} maxLength={60} onChange={(e) => set({ placeName: e.target.value })} placeholder="Masjid Al-Noor"
               className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />
           </Field>
           <Field label="Area or postcode">

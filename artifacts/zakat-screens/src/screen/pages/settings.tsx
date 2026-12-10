@@ -177,7 +177,7 @@ export default function SettingsPage() {
   }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (p: Partial<ScreenFilters>) => setFilters({ ...filters, ...p });
-  const place = settings.placeName.trim() || data?.location.label || null;
+  const place = settings.placeName.trim() || null;
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground" style={settings.brandColor ? ({ "--brand": settings.brandColor } as React.CSSProperties) : undefined}>
