@@ -479,8 +479,10 @@
 .page-dot{transition:transform .4s ease,opacity .4s ease}
 @keyframes pageFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .page-fill{width:100%;transform-origin:left;animation:pageFill linear forwards;will-change:transform}
-.cycle-fill{width:100%;transform-origin:left;animation:pageFill linear infinite;will-change:transform}
-@media (prefers-reduced-motion: reduce){.page-fill,.cycle-fill{animation:none;transform:none}}
+@keyframes ringFill{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.ring-fill{animation:ringFill linear forwards}
+.ring-fill-loop{animation:ringFill linear infinite}
+@media (prefers-reduced-motion: reduce){.page-fill,.ring-fill,.ring-fill-loop{animation:none;transform:none}}
 
 /* LaunchGood-style cards: white, light grey edge, soft shadow */
 .lg-card{background:#fff;border:1px solid hsl(var(--border));box-shadow:0 2px 8px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}

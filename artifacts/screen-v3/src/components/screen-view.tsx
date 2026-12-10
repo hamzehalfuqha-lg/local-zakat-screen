@@ -240,40 +240,29 @@ function usePager(count: number, resetKey: string) {
   return Math.min(i, Math.max(0, count - 1));
 }
 
-/** Thin bar that fills once per full cycle, so a viewer can see when the needs start over. */
-function CycleBar({ sec, delaySec = 0, loop = false, width = "12vw" }: { sec: number; delaySec?: number; loop?: boolean; width?: string }) {
+/**
+ * Small grey ring that fills once per full cycle (like a clock hand), so a viewer can see
+ * when the needs start over. A ring, not a bar, so it never looks like a funding bar.
+ */
+function CycleRing({ sec, delaySec = 0, loop = false }: { sec: number; delaySec?: number; loop?: boolean }) {
   return (
-    <span className="block rounded-full overflow-hidden bg-muted-foreground/20" style={{ height: "0.7vh", width }} data-testid="bar-cycle">
-      <span className={`block h-full brand-bg ${loop ? "cycle-fill" : "page-fill"}`} style={{ animationDuration: `${sec}s`, animationDelay: `${-delaySec}s` }} />
-    </span>
+    <svg viewBox="0 0 20 20" style={{ width: "2.4vh", height: "2.4vh", transform: "rotate(-90deg)" }} data-testid="ring-cycle" aria-hidden>
+      <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeOpacity={0.18} strokeWidth="3" />
+      <circle
+        cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeOpacity={0.6} strokeWidth="3" pathLength={100} strokeDasharray="100"
+        className={loop ? "ring-fill-loop" : "ring-fill"}
+        style={{ animationDuration: `${sec}s`, animationDelay: `${-delaySec}s` }}
+      />
+    </svg>
   );
 }
 
-/**
- * Page timer under the cards: one segment per page; finished pages stay green and the current
- * one fills over its 12 s, so the whole line shows progress through the full cycle.
- * Over 12 pages it becomes one continuous bar for the whole cycle.
- */
+/** Under the paged layouts: a ring for the full cycle, page number, and how often each page comes round. */
 function PageTimer({ n, at, perPageSec }: { n: number; at: number; perPageSec: number }) {
   if (n <= 1) return null;
-  const many = n > 12;
   return (
-    <div className="flex items-center justify-center gap-[1.2vw] text-muted-foreground" data-testid="text-page" style={{ fontSize: "1.9vh" }}>
-      {many ? (
-        <CycleBar key={at === 0 ? "start" : "run"} sec={n * perPageSec} delaySec={at * perPageSec} width="16vw" />
-      ) : (
-        <div className="flex items-center gap-[0.4vw]" style={{ width: `${Math.min(n * 2.6, 26)}vw` }}>
-          {Array.from({ length: n }, (_, k) => (
-            <span key={k} className="flex-1 rounded-full overflow-hidden bg-muted-foreground/20" style={{ height: "0.7vh" }}>
-              {k === at ? (
-                <span key={at} className="block h-full brand-bg page-fill" style={{ animationDuration: `${perPageSec}s` }} />
-              ) : k < at ? (
-                <span className="block h-full w-full brand-bg" />
-              ) : null}
-            </span>
-          ))}
-        </div>
-      )}
+    <div className="flex items-center justify-center gap-[0.7vw] text-muted-foreground" data-testid="text-page" style={{ fontSize: "1.9vh" }}>
+      <CycleRing key={at === 0 ? "start" : "run"} sec={n * perPageSec} delaySec={at * perPageSec} />
       <span data-testid="text-page-of">
         {V2.pageOf(at + 1, n)} · {V2.backIn(duration(n * perPageSec))}
       </span>
@@ -281,11 +270,11 @@ function PageTimer({ n, at, perPageSec }: { n: number; at: number; perPageSec: n
   );
 }
 
-/** Under the endless carousels: a bar that fills once per loop, plus a quiet line. */
+/** Under the endless carousels: a ring that fills once per loop, plus a quiet line. */
 function LoopNote({ sec }: { sec: number }) {
   return (
-    <div className="flex items-center justify-center gap-[1.2vw] text-muted-foreground shrink-0 mt-[1vh]" data-testid="text-loop" style={{ fontSize: "1.9vh" }}>
-      <CycleBar sec={sec} loop width="16vw" />
+    <div className="flex items-center justify-center gap-[0.7vw] text-muted-foreground shrink-0 mt-[1vh]" data-testid="text-loop" style={{ fontSize: "1.9vh" }}>
+      <CycleRing sec={sec} loop />
       <span>{V2.comesBack(duration(sec))}</span>
     </div>
   );
