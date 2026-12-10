@@ -169,8 +169,8 @@ function BoardCard({ need, boardId, i, zakatEach }: { need: LocalNeed; boardId: 
   return (
     <article data-testid={`card-need-${need.id}`} className={`rise relative h-full min-h-0 rounded-[2vh] lg-card flex flex-col ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "2.2vh 1.4vw", animationDelay: `${i * 120}ms` }}>
       <div className="absolute" style={{ top: "1.6vh", right: "1.1vw" }}><Tag need={need} size={BODY - 0.3} /></div>
-      <div className="shrink-0" style={{ height: "10vh" }}>
-        <CategoryArt category={need.category} style={{ height: "10vh", width: "auto" }} />
+      <div className="shrink-0" style={{ height: "12vh" }}>
+        <CategoryArt category={need.category} style={{ height: "12vh", width: "auto" }} />
       </div>
       <p className="shrink-0 font-serif font-bold text-foreground mt-[1.2vh]" style={{ fontSize: "2.7vh", lineHeight: 1.22 }}>{need.sentence}</p>
       <p data-testid={`text-to-go-${need.id}`} className="shrink-0 font-serif font-bold text-foreground mt-[1.6vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
@@ -277,7 +277,7 @@ function Empty({ boardId }: { boardId: string }) {
   );
 }
 
-const CONFETTI_COLORS = ["hsl(42 80% 58%)", "hsl(186 45% 35%)", "hsl(14 55% 60%)", "hsl(150 35% 55%)"];
+const CONFETTI_COLORS = ["#e6b85c", "#2f7a4b", "#62a87a", "#1e5b45"];
 const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
   left: 3 + ((i * 37) % 94), dx: `${(((i * 17) % 11) - 5) * 1.2}vw`,
   w: 0.9 + ((i * 7) % 4) * 0.25, h: 1.6 + ((i * 5) % 3) * 0.4,
