@@ -44,6 +44,10 @@
 - Campaign filters (pilot, policy NOT decided): `/v2/settings` lets a venue compare "All local campaigns" (broad) with "Your selection" (curated: hidden list + optional "checked by our team" and "only these LaunchGood account IDs" filters) via two live scaled previews (`?view=broad|curated&embed=1`). Filter logic is shared in `@workspace/content` (`applyScreenFilters`). Stored in localStorage; saved screens keep them in `boards.screen_filters` and apply them server-side; the device that saved a screen keeps its admin token locally and pushes changes via `PUT /api/v2/screens/:code/filters`. Sample account IDs are made up (`accountFor` in `lib/screen-v2.ts`; CSV can supply `account_id`/`account_name`). Nothing is added to the public display.
 - Sample data now has `category` and pooled URLs with `src` (appended by the redirect). All changes are additive; swapping v2 to `/` waits for user approval.
 
+## v3 sandbox (`artifacts/screen-v3`, served at `/v3/`)
+
+- Exact copy of the v2 preview, made so the user can try drastic changes without touching `/v2/` or `/`. Its localStorage keys use a `v3-` prefix so it never shares settings with v2. It shares the same API server and database as v2: make any backend change additive (new routes/fields), never change v2 behaviour.
+
 ## Product rules
 
 - Show only status=active and zakat_verified=true. Never show photos or personal names. No payments, no tax-deductible claims.

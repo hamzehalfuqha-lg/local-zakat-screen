@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/v3/"
+title = "Local Needs Screen (v3 sandbox)"
+description = "Working copy of the v2 preview of the Local Zakat Screen, for trying larger changes without affecting the v2 preview or the live app."
+version = "1.0.0"
+id = "artifacts/screen-v3"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/v3/" ]
+localPort = 18296
+
+[services.development]
+run = "pnpm --filter @workspace/screen-v3 run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/screen-v3", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/screen-v3/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18296"
+BASE_PATH = "/v3/"

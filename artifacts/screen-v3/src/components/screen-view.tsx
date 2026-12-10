@@ -1,0 +1,311 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import type { LocalNeed, LocalScreen } from "@workspace/api-client-react";
+import { V2 } from "@/content";
+import { almostThere, initials, money, scanUrl, toGo, urgentLabel, type Layout } from "@/lib/fmt";
+import { CategoryArt, CelebrateArt, EmptyArt, ZakatIcon } from "@/components/illustrations";
+
+const BODY = 2.3; // vh
+const PAGE_MS = 12_000;
+const CELEBRATION_MS = 15_000;
+
+function Qr({ url, sizeVh, label = V2.qrLabel, testId }: { url: string; sizeVh: number; label?: string; testId?: string }) {
+  return (
+    <div className="flex flex-col items-center shrink-0" data-testid={testId}>
+      <div style={{ background: "#fff", width: `${sizeVh}vh`, height: `${sizeVh}vh`, borderRadius: "1vh" }} className="shadow-sm">
+        <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#0b1a1c" style={{ width: "100%", height: "100%" }} />
+      </div>
+      <span className="mt-[0.8vh] font-semibold uppercase brand-text text-center" style={{ fontSize: `${BODY + 0.2}vh`, letterSpacing: "0.14em", lineHeight: 1.1 }}>{label}</span>
+    </div>
+  );
+}
+
+/** QR that grows to fill the card's free height (up to maxVh), so cards never overflow. */
+function FitQr({ url, maxVh, testId }: { url: string; maxVh: number; testId?: string }) {
+  return (
+    <div className="flex-1 min-h-0 flex flex-col items-center justify-center mt-[1.6vh]" data-testid={testId}>
+      <div className="min-h-0 aspect-square shadow-sm" style={{ flex: "0 1 auto", height: `${maxVh}vh`, background: "#fff", borderRadius: "1vh" }}>
+        <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#0b1a1c" style={{ width: "100%", height: "100%" }} />
+      </div>
+      <span className="shrink-0 mt-[0.8vh] font-semibold uppercase brand-text text-center" style={{ fontSize: `${BODY + 0.2}vh`, letterSpacing: "0.14em", lineHeight: 1.1 }}>{V2.qrLabel}</span>
+    </div>
+  );
+}
+
+function Bar({ pct, h = 1 }: { pct: number; h?: number }) {
+  return (
+    <div className="w-full rounded-full bg-muted overflow-hidden" style={{ height: `${h}vh` }}>
+      <div className="h-full rounded-full brand-bg" style={{ width: `${Math.max(2, Math.min(100, pct))}%` }} />
+    </div>
+  );
+}
+
+function Tag({ need, size = BODY }: { need: LocalNeed; size?: number }) {
+  const style = { fontSize: `${size}vh`, padding: "0.35vh 1.2vh" };
+  if (need.urgent) return <span data-testid={`tag-urgent-${need.id}`} className="urgent-tag inline-block rounded-full font-semibold whitespace-nowrap" style={style}>{urgentLabel(need.neededBy)}</span>;
+  if (almostThere(need)) return <span data-testid={`tag-almost-${need.id}`} className="almost-tag inline-block rounded-full font-semibold whitespace-nowrap" style={style}>{V2.almostThere}</span>;
+  return null;
+}
+
+const INITIAL_COLORS = ["#2f7d8c", "#c27c2c", "#3f8a5a", "#4a6fa5", "#a8573f"];
+
+function VerifierMark({ need, size }: { need: LocalNeed; size: string }) {
+  const v = need.verifier!;
+  const box = { width: size, height: size, borderRadius: "22%" } as const;
+  if (v.type === "org" && v.logo) {
+    return <img src={`${import.meta.env.BASE_URL}logos/${v.logo}`} alt="" className="shrink-0 bg-white object-contain border border-card-border" style={box} />;
+  }
+  if (v.type === "local_volunteer" || !v.name) {
+    return (
+      <span className="inline-flex items-center justify-center shrink-0 text-white" style={{ ...box, background: "#8fb39a" }}>
+        <svg viewBox="0 0 24 24" width="66%" height="66%" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
+      </span>
+    );
+  }
+  const color = INITIAL_COLORS[[...v.name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % INITIAL_COLORS.length]!;
+  return <span className="inline-flex items-center justify-center shrink-0 text-white font-bold font-sans" style={{ ...box, background: color, fontSize: `calc(${size} * 0.4)` }}>{initials(v.name)}</span>;
+}
+
+function confirmedLine(need: LocalNeed): string | null {
+  const v = need.verifier;
+  if (!v) return null;
+  if (v.type === "org") return v.name ? V2.confirmedOrg(v.name) : null;
+  if (v.type === "masjid_imam") return v.name ? V2.confirmedImam(v.name) : V2.confirmedVolunteer;
+  return V2.confirmedVolunteer;
+}
+
+function Badges({ need, size = BODY - 0.1, stack = true }: { need: LocalNeed; size?: number; stack?: boolean }) {
+  const line = confirmedLine(need);
+  const icon = `${size * 1.55}vh`;
+  return (
+    <div className={`flex ${stack ? "flex-col gap-[0.7vh]" : "flex-wrap gap-x-[1.6vw] gap-y-[0.8vh]"} min-w-0 text-foreground/80`} style={{ fontSize: `${size}vh`, lineHeight: 1.15 }}>
+      {line && (
+        <span data-testid={`badge-confirmed-${need.id}`} className="inline-flex items-center gap-[0.7vh] min-w-0">
+          <span className="shrink-0"><VerifierMark need={need} size={icon} /></span><span>{line}</span>
+        </span>
+      )}
+      {need.zakatEligible && (
+        <span data-testid={`badge-zakat-${need.id}`} className="inline-flex items-center gap-[0.7vh] min-w-0">
+          <span className="shrink-0"><ZakatIcon size={icon} /></span><span>{V2.zakatBadge}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+// ---------- header + side panel ----------
+
+export function Header({ place, right }: { place: string | null; right?: ReactNode }) {
+  return (
+    <div className="flex justify-between items-start gap-[3vw] shrink-0">
+      <div className="min-w-0">
+        <h1 data-testid="text-screen-header" className="font-serif font-semibold text-foreground" style={{ fontSize: "5vh", lineHeight: 1.05 }}>{V2.header}</h1>
+        <p data-testid="text-screen-sub" className="text-muted-foreground mt-[0.6vh] truncate" style={{ fontSize: `${BODY + 0.5}vh` }}>{V2.sub(place)}</p>
+      </div>
+      {right}
+    </div>
+  );
+}
+
+function SidePanel({ data }: { data: LocalScreen }) {
+  return (
+    <aside data-testid="panel-side" className="h-full flex flex-col rounded-[2vh] bg-card/70 border border-card-border" style={{ padding: "3vh 1.4vw" }}>
+      <p data-testid="text-met-month" className="font-serif font-semibold brand-text" style={{ fontSize: "7vh", lineHeight: 1 }}>{data.metThisMonth}</p>
+      <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.metThisMonth}</p>
+      <div className="arch-rule my-[2.6vh]" />
+      <p data-testid="text-people-gave" className="font-serif font-semibold text-foreground" style={{ fontSize: "5.4vh", lineHeight: 1 }}>{data.peopleGave.toLocaleString("en-US")}</p>
+      <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.peopleGave}</p>
+      <div className="flex-1" />
+      <div className="flex flex-col items-center text-center">
+        <div className="bg-white rounded-[0.8vh]" style={{ width: "13vh", height: "13vh" }}>
+          <QRCodeSVG value={V2.referUrl} marginSize={2} level="M" bgColor="#ffffff" fgColor="#0b1a1c" style={{ width: "100%", height: "100%" }} />
+        </div>
+        <p className="font-semibold text-foreground mt-[1vh]" style={{ fontSize: `${BODY - 0.1}vh`, lineHeight: 1.2 }}>{V2.referLabel}</p>
+      </div>
+    </aside>
+  );
+}
+
+// ---------- board style ----------
+
+function BoardCard({ need, boardId, i }: { need: LocalNeed; boardId: string; i: number }) {
+  return (
+    <article data-testid={`card-need-${need.id}`} className={`rise relative h-full min-h-0 rounded-[2vh] bg-card border border-card-border flex flex-col ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "2.2vh 1.4vw", animationDelay: `${i * 120}ms` }}>
+      <div className="absolute" style={{ top: "1.6vh", right: "1.1vw" }}><Tag need={need} size={BODY - 0.3} /></div>
+      <div className="shrink-0" style={{ height: "10vh" }}>
+        <CategoryArt category={need.category} style={{ height: "10vh", width: "auto" }} />
+      </div>
+      <p className="shrink-0 font-serif font-semibold text-foreground mt-[1.2vh]" style={{ fontSize: "2.7vh", lineHeight: 1.22 }}>{need.sentence}</p>
+      <p data-testid={`text-to-go-${need.id}`} className="shrink-0 font-serif font-semibold text-foreground mt-[1.6vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
+        {toGo(need)} <span className="brand-text">{V2.toGo}</span>
+      </p>
+      <div className="mt-[1vh]"><Bar pct={need.percentFunded} /></div>
+      <FitQr url={scanUrl(boardId, need.id)} maxVh={21} testId={`qr-need-${need.id}`} />
+      <div className="shrink-0 border-t border-card-border mt-[1.8vh] pt-[1.4vh]"><Badges need={need} /></div>
+    </article>
+  );
+}
+
+function usePager(count: number, resetKey: string) {
+  const [i, setI] = useState(0);
+  useEffect(() => { setI(0); }, [resetKey]);
+  useEffect(() => {
+    if (count <= 1) return;
+    const t = setTimeout(() => setI((x) => (x + 1) % count), PAGE_MS);
+    return () => clearTimeout(t);
+  }, [i, count, resetKey]);
+  return Math.min(i, Math.max(0, count - 1));
+}
+
+function Dots({ n, at }: { n: number; at: number }) {
+  if (n <= 1) return null;
+  return (
+    <div className="flex items-center gap-[0.8vh]" data-testid="text-page">
+      {Array.from({ length: n }, (_, k) => (
+        <span key={k} className={`page-dot rounded-full ${k === at ? "brand-bg" : "bg-muted-foreground/30"}`} style={{ width: "1vh", height: "1vh", transform: k === at ? "scale(1.4)" : "none" }} />
+      ))}
+    </div>
+  );
+}
+
+function BoardStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
+  const pages = useMemo(() => {
+    const out: LocalNeed[][] = [];
+    for (let k = 0; k < data.needs.length; k += 3) out.push(data.needs.slice(k, k + 3));
+    return out;
+  }, [data.needs]);
+  const at = usePager(pages.length, data.needs.map((n) => n.id).join(","));
+  const page = pages[at] ?? [];
+  return (
+    <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: "1fr 15vw", gap: "1.6vw" }}>
+      <div className="min-h-0 flex flex-col">
+        <div key={at} className="flex-1 min-h-0 grid" style={{ gridTemplateColumns: `repeat(${Math.max(page.length, 1)}, minmax(0, 1fr))`, gap: "1.4vw", maxWidth: page.length < 3 ? `${page.length * 27}vw` : undefined }}>
+          {page.map((n, i) => <BoardCard key={n.id} need={n} boardId={boardId} i={i} />)}
+        </div>
+        <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><Dots n={pages.length} at={at} /></div>
+      </div>
+      <SidePanel data={data} />
+    </div>
+  );
+}
+
+// ---------- one at a time ----------
+
+function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
+  const at = usePager(data.needs.length, data.needs.map((n) => n.id).join(","));
+  const need = data.needs[at]!;
+  return (
+    <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: "1fr 15vw", gap: "1.6vw" }}>
+      <div className="min-h-0 flex flex-col">
+        <div key={need.id} data-testid={`card-need-${need.id}`} className={`rise flex-1 min-h-0 rounded-[2.4vh] bg-card border border-card-border flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "4vh 3vw", gap: "3vw" }}>
+          <div className="flex-1 min-w-0 flex flex-col">
+            <div className="flex items-end gap-[2vw]">
+              <CategoryArt category={need.category} style={{ height: "24vh", width: "auto" }} />
+              <div className="pb-[1vh]"><Tag need={need} size={2.8} /></div>
+            </div>
+            <h2 data-testid="text-need-sentence" className="font-serif font-semibold text-foreground mt-[3vh]" style={{ fontSize: "5vh", lineHeight: 1.15 }}>{need.sentence}</h2>
+            <p data-testid={`text-to-go-${need.id}`} className="font-serif font-semibold text-foreground mt-[3.4vh]" style={{ fontSize: "6.4vh", lineHeight: 1 }}>
+              {toGo(need)} <span className="brand-text">{V2.toGo}</span>
+            </p>
+            <div className="mt-[1.6vh] max-w-[38vw]"><Bar pct={need.percentFunded} h={1.3} /></div>
+            <p className="text-muted-foreground mt-[1vh]" style={{ fontSize: `${BODY + 0.2}vh` }}>{V2.of(money(need.goal, need.currency))}</p>
+            <div className="mt-[3vh]"><Badges need={need} size={2.5} stack={false} /></div>
+          </div>
+          <Qr url={scanUrl(boardId, need.id)} sizeVh={46} testId={`qr-need-${need.id}`} />
+        </div>
+        <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><Dots n={data.needs.length} at={at} /></div>
+      </div>
+      <SidePanel data={data} />
+    </div>
+  );
+}
+
+// ---------- states ----------
+
+function Empty() {
+  return (
+    <div data-testid="state-empty" className="flex-1 min-h-0 flex items-center justify-center gap-[6vw] fade-in">
+      <div className="max-w-[46vw]">
+        <EmptyArt style={{ height: "26vh", width: "auto" }} />
+        <h2 className="font-serif font-semibold text-foreground mt-[3vh]" style={{ fontSize: "6vh", lineHeight: 1.1 }}>{V2.emptyLarge}</h2>
+        <p className="text-muted-foreground mt-[2vh]" style={{ fontSize: "3vh", lineHeight: 1.35 }}>{V2.emptySmall}</p>
+        <p className="text-foreground/80 mt-[2vh]" style={{ fontSize: "2.8vh" }}>{V2.referText}</p>
+      </div>
+      <Qr url={V2.referUrl} sizeVh={40} label={V2.referLabel} testId="qr-refer" />
+    </div>
+  );
+}
+
+const CONFETTI_COLORS = ["hsl(42 80% 58%)", "hsl(186 45% 35%)", "hsl(14 55% 60%)", "hsl(150 35% 55%)"];
+const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
+  left: 3 + ((i * 37) % 94), dx: `${(((i * 17) % 11) - 5) * 1.2}vw`,
+  w: 0.9 + ((i * 7) % 4) * 0.25, h: 1.6 + ((i * 5) % 3) * 0.4,
+  color: CONFETTI_COLORS[i % 4]!, duration: 7 + ((i * 5) % 5), delay: -((i * 13) % 10) / 1.5,
+}));
+
+export function Celebration({ need }: { need: LocalNeed }) {
+  return (
+    <div data-testid="screen-celebration" className="absolute inset-0 z-30 flex items-center justify-center overflow-hidden fade-in bg-background">
+      <div className="celebrate-light" />
+      {CONFETTI.map((c, i) => (
+        <span key={i} className="confetti" style={{ left: `${c.left}%`, width: `${c.w}vh`, height: `${c.h}vh`, background: c.color, animationDuration: `${c.duration}s`, animationDelay: `${c.delay}s`, ["--dx" as string]: c.dx }} />
+      ))}
+      <div className="relative z-10 text-center px-[10vw] flex flex-col items-center">
+        <CelebrateArt style={{ height: "24vh", width: "auto" }} />
+        <h1 className="font-serif font-semibold text-foreground mt-[2vh]" style={{ fontSize: "8vh", lineHeight: 1.1 }}>{V2.celebrateLarge}</h1>
+        <div className="arch-rule w-[20vw] my-[3vh]" />
+        <p className="font-serif text-foreground/85" style={{ fontSize: "3.6vh", lineHeight: 1.25 }}>{need.sentence}</p>
+        <p className="font-semibold brand-text mt-[2.4vh]" style={{ fontSize: "3.2vh" }}>{V2.celebrateTotals(money(need.raised, need.currency), need.donorCount)}</p>
+        <p className="text-muted-foreground mt-[1.4vh]" style={{ fontSize: "2.6vh" }}>{V2.celebrateUnder}</p>
+      </div>
+    </div>
+  );
+}
+
+/** A need open last refresh and now in recentlyMet gets 15 s of celebration. ?demo=celebrate forces one. */
+export function useCelebration(data: LocalScreen | undefined) {
+  const prevOpen = useRef<Set<string> | null>(null);
+  const demoDone = useRef(false);
+  const [queue, setQueue] = useState<LocalNeed[]>([]);
+  useEffect(() => {
+    if (!data) return;
+    const add = prevOpen.current ? data.recentlyMet.filter((n) => prevOpen.current!.has(n.id)) : [];
+    prevOpen.current = new Set(data.needs.map((n) => n.id));
+    if (!demoDone.current && new URLSearchParams(window.location.search).get("demo") === "celebrate") {
+      demoDone.current = true;
+      const s = data.recentlyMet[0] ?? (data.needs[0] && { ...data.needs[0], raised: data.needs[0].goal, percentFunded: 100 });
+      if (s) add.push(s);
+    }
+    if (add.length) setQueue((q) => [...q, ...add]);
+  }, [data]);
+  useEffect(() => {
+    if (!queue.length) return;
+    const t = setTimeout(() => setQueue((q) => q.slice(1)), CELEBRATION_MS);
+    return () => clearTimeout(t);
+  }, [queue]);
+  return queue[0] ?? null;
+}
+
+export function ScreenBody({ data, layout, boardId }: { data: LocalScreen; layout: Layout; boardId: string }) {
+  if (data.needs.length === 0) return <Empty />;
+  return layout === "single" ? <SingleStyle data={data} boardId={boardId} /> : <BoardStyle data={data} boardId={boardId} />;
+}
+
+export function SkeletonBody() {
+  return (
+    <div data-testid="state-loading" className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: "1fr 15vw", gap: "1.6vw" }}>
+      <div className="grid grid-cols-3" style={{ gap: "1.4vw" }}>
+        {[0, 1, 2].map((k) => (
+          <div key={k} className="rounded-[2vh] bg-card border border-card-border animate-pulse flex flex-col" style={{ padding: "2.2vh 1.4vw", animationDelay: `${k * 150}ms` }}>
+            <div className="rounded-[1vh] bg-muted" style={{ height: "11vh", width: "40%" }} />
+            <div className="rounded bg-muted mt-[2vh]" style={{ height: "2.6vh" }} />
+            <div className="rounded bg-muted mt-[1vh]" style={{ height: "2.6vh", width: "70%" }} />
+            <div className="flex-1" />
+            <div className="rounded-[1vh] bg-muted mx-auto" style={{ height: "21vh", width: "21vh" }} />
+          </div>
+        ))}
+      </div>
+      <div className="rounded-[2vh] bg-card/70 border border-card-border animate-pulse" />
+    </div>
+  );
+}
