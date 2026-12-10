@@ -11,6 +11,9 @@ const ZAKAT_GREEN = "#3f8f5a";
 const LG_GREEN = "hsl(145 40% 40%)";
 /** The main app's "Need zakat?" page (for yourself or someone you know). */
 export const askUrl = (boardId: string) => `${window.location.origin}/ask/${encodeURIComponent(boardId)}`;
+/** LaunchGood's guided "start a fundraiser" flow (with Aya). UTM tags show which screen sent people. */
+export const startUrl = (boardId: string) =>
+  `https://www.launchgood.com/v4/create?utm_source=masjid_screen&utm_medium=qr&utm_campaign=${encodeURIComponent(`start_${boardId}`)}`;
 /** True when every need on screen is zakat-verified, so the badge is shown once instead of on each card. */
 export const allZakat = (needs: LocalNeed[]) => needs.length > 0 && needs.every((n) => n.zakatEligible);
 
@@ -143,6 +146,22 @@ function AskQr({ boardId, sizeVh }: { boardId: string; sizeVh: number }) {
   );
 }
 
+/** A slim strip under the needs: scan to start a local fundraiser on LaunchGood (guided by Aya). */
+function StartStrip({ boardId }: { boardId: string }) {
+  return (
+    <div data-testid="panel-start" className="shrink-0 mt-[1.2vh] rounded-[1.6vh] bg-secondary flex items-center gap-[1.2vw]" style={{ padding: "1vh 1.2vw" }}>
+      <div className="bg-white rounded-[0.8vh] border border-card-border shrink-0" style={{ width: "8.5vh", height: "8.5vh" }}>
+        <QRCodeSVG value={startUrl(boardId)} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="font-serif font-bold text-foreground truncate" style={{ fontSize: `${BODY + 0.4}vh`, lineHeight: 1.15 }}>{V2.startHeading}</p>
+        <p className="text-muted-foreground mt-[0.4vh] truncate" style={{ fontSize: `${BODY - 0.2}vh`, lineHeight: 1.25 }}>{V2.startText}</p>
+      </div>
+      <span className="shrink-0 lg-pill border-2 border-foreground text-foreground whitespace-nowrap" style={{ fontSize: `${BODY - 0.3}vh`, padding: "0.6vh 1.6vh" }}>{V2.startQrLabel}</span>
+    </div>
+  );
+}
+
 function GivenOn({ size = 3.4 }: { size?: number }) {
   return (
     <div data-testid="text-given-on" className="flex flex-col items-center text-center gap-[0.8vh]">
@@ -221,6 +240,7 @@ function BoardStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
           {page.map((n, i) => <BoardCard key={n.id} need={n} boardId={boardId} i={i} zakatEach={!allZakat(data.needs)} />)}
         </div>
         <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><Dots n={pages.length} at={at} /></div>
+        <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />
     </div>
@@ -250,6 +270,7 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
           <Qr url={scanUrl(boardId, need.id)} sizeVh={46} testId={`qr-need-${need.id}`} />
         </div>
         <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><Dots n={data.needs.length} at={at} /></div>
+        <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />
     </div>
