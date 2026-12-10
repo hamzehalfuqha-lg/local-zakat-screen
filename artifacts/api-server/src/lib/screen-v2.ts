@@ -41,6 +41,7 @@ const LOGOS: Record<string, string> = {
   "muslims for humanity": "muslims-for-humanity.png",
   "muslim food bank": "muslim-food-bank.png",
   "islamic relief canada": "islamic-relief-canada.png",
+  launchgood: "zakat-verified.png",
 };
 
 /** Keyword guess when the data has no category. */

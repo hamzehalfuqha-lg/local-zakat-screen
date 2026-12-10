@@ -53,4 +53,6 @@ export interface RawCampaign {
 export interface CampaignSource {
   name: string;
   load(): Promise<RawCampaign[]>;
+  /** Optional: changes when the source has new data before the normal refresh (e.g. new screen copy). */
+  version?(): number;
 }

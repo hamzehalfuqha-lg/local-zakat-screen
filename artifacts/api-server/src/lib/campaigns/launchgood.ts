@@ -1,15 +1,158 @@
+import { logger } from "../logger";
+import { readCopies, writeMissingCopies, type CopyInput } from "./need-copy";
 import type { CampaignSource, RawCampaign } from "./types";
 
 /**
- * LaunchGood API source (stub). The API docs are still pending, so this only
- * checks that the key is present in Secrets and then fails loudly. When the
- * docs arrive, map the response to RawCampaign here; nothing else changes.
+ * Real campaigns from the LaunchGood API (api2.launchgood.com, OAuth client credentials).
+ *
+ * - Loads every active zakat-verified campaign (about 3,000, 100 per page).
+ * - Keeps only local ones: a city-level location with coordinates. Overseas appeals
+ *   have no coordinates and never appear on a "near here" screen.
+ * - Screen sentences come from AI-written, name-free copy (see need-copy.ts). A campaign
+ *   is shown only once its copy exists and was judged suitable. Missing copy is written
+ *   in the background; `version()` changes when it lands so the cache reloads.
  */
+
+const BASE = process.env.LAUNCHGOOD_API_BASE || "https://api2.launchgood.com";
+const PAGE = 100;
+const MAX_PAGES = 60;
+const HEADERS = { Accept: "application/json", "User-Agent": "LocalZakatScreen/1.0" };
+
+interface LgMoney { amountMinor: number; currency: string }
+interface LgCampaign {
+  id: string;
+  url: string;
+  name: string;
+  status: string;
+  categories: string[];
+  goal: LgMoney;
+  raised: LgMoney;
+  donationCount: number;
+  daysLeft: number | null;
+  zakatVerified: boolean;
+  location: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  creatorName: string | null;
+  organization: { id: string; name: string } | null;
+  endDate: string | null;
+  createdAt: string;
+  tagline?: string | null;
+}
+
+let token: { value: string; until: number } | null = null;
+
+async function getToken(): Promise<string> {
+  if (token && Date.now() < token.until) return token.value;
+  const id = process.env.LAUNCHGOOD_CLIENT_ID;
+  const secret = process.env.LAUNCHGOOD_CLIENT_SECRET;
+  if (!id || !secret) throw new Error("LAUNCHGOOD_CLIENT_ID and LAUNCHGOOD_CLIENT_SECRET must be set in Secrets");
+  const res = await fetch(`${BASE}/oauth/token`, {
+    method: "POST",
+    headers: { ...HEADERS, "Content-Type": "application/x-www-form-urlencoded", Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}` },
+    body: "grant_type=client_credentials",
+  });
+  if (!res.ok) throw new Error(`LaunchGood token request failed: ${res.status}`);
+  const body = (await res.json()) as { access_token: string; expires_in: number };
+  token = { value: body.access_token, until: Date.now() + Math.max(60, body.expires_in - 60) * 1000 };
+  return token.value;
+}
+
+async function get<T>(path: string): Promise<T> {
+  const call = async () => fetch(`${BASE}${path}`, { headers: { ...HEADERS, Authorization: `Bearer ${await getToken()}` } });
+  let res = await call();
+  if (res.status === 401) {
+    token = null; // revoked or rotated: get a fresh one once
+    res = await call();
+  }
+  if (!res.ok) throw new Error(`LaunchGood ${path} failed: ${res.status}`);
+  return (await res.json()) as T;
+}
+
+async function fetchAll(): Promise<LgCampaign[]> {
+  const out: LgCampaign[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const body = await get<{ data: LgCampaign[]; meta: { hasMore: boolean } }>(`/campaigns?zakatVerified=true&limit=${PAGE}&offset=${page * PAGE}`);
+    out.push(...body.data);
+    if (!body.meta.hasMore) break;
+  }
+  return out;
+}
+
+/** City-level and on the map: "Toronto, ON, Canada" with coordinates. */
+const isLocal = (c: LgCampaign) => c.latitude != null && c.longitude != null && !!c.location && c.location.includes(",");
+
+/** Taglines only come from the single-campaign endpoint; fetched once per campaign that needs copy. */
+async function withTaglines(cs: LgCampaign[]): Promise<CopyInput[]> {
+  const out: CopyInput[] = [];
+  for (const c of cs) {
+    let tagline: string | null = null;
+    try {
+      tagline = (await get<{ tagline: string | null }>(`/campaigns/${encodeURIComponent(c.id)}`)).tagline ?? null;
+    } catch (err) {
+      logger.warn({ err, id: c.id }, "Could not load campaign tagline");
+    }
+    out.push({ id: c.id, title: c.name, tagline, location: c.location ?? "", categories: c.categories });
+  }
+  return out;
+}
+
+let copyVersion = 0;
+let copyJob: Promise<void> | null = null;
+
+function toRaw(c: LgCampaign, copy: { who: string | null; purpose: string | null; category: RawCampaign["category"] }): RawCampaign {
+  const goal = c.goal.amountMinor / 100;
+  const urgent = c.daysLeft != null && c.daysLeft >= 1 && c.daysLeft <= 7;
+  return {
+    id: c.id,
+    title: c.name,
+    url: c.url,
+    city: (c.location ?? "").split(",")[0]!.trim(),
+    postal_code: "",
+    lat: c.latitude,
+    lng: c.longitude,
+    goal,
+    raised: c.raised.amountMinor / 100,
+    currency: c.goal.currency,
+    status: c.status,
+    zakat_verified: c.zakatVerified === true,
+    urgent,
+    needed_by: urgent && c.endDate ? c.endDate.slice(0, 10) : null,
+    donor_count: c.donationCount,
+    who: copy.who,
+    purpose: copy.purpose,
+    met_at: null,
+    verified_by: "LaunchGood",
+    verified_type: "charity",
+    posted_at: c.createdAt,
+    category: copy.category,
+    account_id: c.organization?.id ?? null,
+    account_name: c.organization?.name ?? c.creatorName ?? null,
+  };
+}
+
 export const launchGoodSource: CampaignSource = {
   name: "launchgood",
+  version: () => copyVersion,
   load: async (): Promise<RawCampaign[]> => {
-    const key = process.env.LAUNCHGOOD_API_KEY;
-    if (!key) throw new Error("LAUNCHGOOD_API_KEY is not set in Secrets");
-    throw new Error("LaunchGood API source is not implemented yet (waiting for API docs)");
+    const all = (await fetchAll()).filter((c) => c.status === "active" && isLocal(c));
+    const copies = await readCopies(all.map((c) => ({ id: c.id, title: c.name })));
+    const missing = all.filter((c) => !copies.has(c.id));
+    if (missing.length && !copyJob) {
+      logger.info({ missing: missing.length }, "Writing screen copy for new LaunchGood campaigns in the background");
+      copyJob = withTaglines(missing)
+        .then(writeMissingCopies)
+        .then((n) => {
+          if (n > 0) copyVersion++;
+        })
+        .catch((err) => logger.error({ err }, "Writing screen copy failed"))
+        .finally(() => {
+          copyJob = null;
+        });
+    }
+
+    const shown = all.filter((c) => copies.get(c.id)?.ok);
+    logger.info({ local: all.length, withCopy: copies.size, shown: shown.length }, "LaunchGood campaigns loaded");
+    return shown.map((c) => toRaw(c, copies.get(c.id)!));
   },
 };

@@ -29,7 +29,7 @@ function findCsv(): string | null {
 /**
  * Single swap point for campaign data.
  * CAMPAIGN_SOURCE=launchgood|csv|sample forces a source. Otherwise a CSV is
- * used when present, then the sample data.
+ * used when present, then LaunchGood when its API keys are set, then the sample data.
  */
 function pickSource(): CampaignSource {
   const forced = process.env.CAMPAIGN_SOURCE?.toLowerCase();
@@ -40,7 +40,10 @@ function pickSource(): CampaignSource {
     if (!csv) throw new Error("CAMPAIGN_SOURCE=csv but no campaign CSV was found");
     return csvSource(csv);
   }
-  return csv ? csvSource(csv) : sampleSource;
+  if (csv) return csvSource(csv);
+  // Real LaunchGood data whenever the API keys are set.
+  if (process.env.LAUNCHGOOD_CLIENT_ID && process.env.LAUNCHGOOD_CLIENT_SECRET) return launchGoodSource;
+  return sampleSource;
 }
 
 export const REFRESH_MS = 10 * 60 * 1000;
@@ -89,7 +92,7 @@ async function attachMetDates(campaigns: RawCampaign[]): Promise<RawCampaign[]> 
   return campaigns.map((c) => (dates.has(c.id) ? { ...c, met_at: dates.get(c.id)! } : c));
 }
 
-let cache: { at: number; source: string; all: RawCampaign[]; campaigns: RawCampaign[]; active: RawCampaign[] } | null = null;
+let cache: { at: number; version: number; source: string; all: RawCampaign[]; campaigns: RawCampaign[]; active: RawCampaign[] } | null = null;
 let inflight: Promise<RawCampaign[]> | null = null;
 
 /**
@@ -98,17 +101,27 @@ let inflight: Promise<RawCampaign[]> | null = null;
  * every 10 minutes.
  */
 export async function getEligibleCampaigns(): Promise<RawCampaign[]> {
-  if (cache && Date.now() - cache.at < REFRESH_MS) return cache.campaigns;
+  const source = pickSource();
+  const version = source.version?.() ?? 0;
+  if (cache && Date.now() - cache.at < REFRESH_MS && cache.version === version) return cache.campaigns;
   if (inflight) return inflight;
   inflight = (async () => {
-    const source = pickSource();
-    const all = await source.load();
+    let all: RawCampaign[];
+    try {
+      all = await source.load();
+    } catch (err) {
+      // Keep the screens running on the last good data; try again in a minute.
+      if (!cache) throw err;
+      logger.error({ err, source: source.name }, "Campaign source failed; serving the last good data");
+      cache = { ...cache, at: Date.now() - REFRESH_MS + 60_000 };
+      return cache.campaigns;
+    }
     const eligible = all.filter((c) => c.status === "active" && c.zakat_verified === true);
     const campaigns = await attachMetDates(await fillCoordinates(eligible));
     // Active needs that are not zakat-eligible: only for v2 screens set to "All local needs".
     const otherActive = all.filter((c) => c.status === "active" && c.zakat_verified !== true);
     const active = [...campaigns, ...(otherActive.length ? await attachMetDates(await fillCoordinates(otherActive)) : [])];
-    cache = { at: Date.now(), source: source.name, all, campaigns, active };
+    cache = { at: Date.now(), version, source: source.name, all, campaigns, active };
     logger.info({ source: source.name, total: all.length, eligible: eligible.length }, "Loaded campaigns");
     return campaigns;
   })().finally(() => {

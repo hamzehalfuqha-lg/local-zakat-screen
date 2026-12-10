@@ -76,3 +76,18 @@ export const metNeedsTable = pgTable("met_needs", {
   campaignId: text("campaign_id").primaryKey(),
   metAt: timestamp("met_at", { withTimezone: true }).notNull(),
 });
+
+/**
+ * Plain, name-free screen copy for real LaunchGood campaigns, written once by AI and cached.
+ * `sourceHash` is a hash of the title + tagline it was written from; a change triggers a rewrite.
+ * `ok = false` means the AI judged the campaign unclear or unsuitable, so it is never shown.
+ */
+export const needCopyTable = pgTable("need_copy", {
+  campaignId: text("campaign_id").primaryKey(),
+  sourceHash: text("source_hash").notNull(),
+  who: text("who"),
+  purpose: text("purpose"),
+  category: text("category"),
+  ok: boolean("ok").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
