@@ -16,7 +16,7 @@ export const V2 = {
   almostThere: "Almost there",
   urgentToday: "Urgent · needed today",
   urgent: (when: string | null) => (when ? `Urgent · needed by ${when}` : "Urgent"),
-  confirmedOrg: (name: string) => `Verified by ${name}`,
+  confirmedOrg: (name: string) => (name === "LaunchGood" ? "Zakat-verified by LaunchGood" : `Verified by ${name}`),
   confirmedImam: (name: string) => `Verified by the imam of ${name}`,
   confirmedVolunteer: "Verified by a local volunteer",
   zakatVerified: "Verified by LaunchGood and local partners.",
