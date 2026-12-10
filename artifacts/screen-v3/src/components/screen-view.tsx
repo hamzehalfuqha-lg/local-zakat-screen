@@ -4,7 +4,7 @@ import type { LocalNeed, LocalScreen } from "@workspace/api-client-react";
 import { V2, duration } from "@/content";
 import { almostThere, initials, money, scanUrl, toGo, urgentLabel, type Layout } from "@/lib/fmt";
 import { CardTop, SingleArt } from "@/components/need-art";
-import { CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Lock, MapPin, ShieldCheck } from "lucide-react";
 
 const LOGO = (f: string) => `${import.meta.env.BASE_URL}logos/${f}`;
 const ZAKAT_GREEN = "#3f8f5a";
@@ -173,7 +173,10 @@ function StartStrip({ boardId }: { boardId: string }) {
 function GivenOn({ size = 3.4 }: { size?: number }) {
   return (
     <div data-testid="text-given-on" className="flex flex-col items-center text-center gap-[0.8vh]">
-      <span className="text-muted-foreground" style={{ fontSize: `${BODY - 0.4}vh`, lineHeight: 1.2 }}>{V2.givenOn}</span>
+      <span className="text-muted-foreground inline-flex items-center gap-[0.4vw]" style={{ fontSize: `${BODY - 0.4}vh`, lineHeight: 1.2 }}>
+        <Lock aria-hidden style={{ width: "1em", height: "1em" }} strokeWidth={2.4} />
+        {V2.givenOn}
+      </span>
       <img src={LOGO("launchgood.png")} alt="LaunchGood" style={{ height: `${size * 0.6}vh`, width: "auto", maxWidth: "100%" }} />
     </div>
   );

@@ -21,7 +21,7 @@ export const V2 = {
   confirmedVolunteer: "Verified by a local volunteer",
   zakatVerified: "Verified by LaunchGood and local partners.",
   zakatShort: "Zakat-verified",
-  givenOn: "Donations are securely made on",
+  givenOn: "Secure donations on",
   metEyebrow: "Alhamdulillah",
   metThisMonth: (n: number, place: string | null) =>
     `${n === 1 ? "need" : "needs"} met this month by ${place ? `${place} community` : "this community"}`,
