@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getGetLocalScreenQueryKey, useGetLocalScreen, type LocalScreen } from "@workspace/api-client-react";
 import { V2 } from "@/screen/content";
-import { readSettings, writeSettings, type ScreenSettings } from "@/screen/lib/fmt";
+import { postalFromUrl, readSettings, writeSettings, type ScreenSettings } from "@/screen/lib/fmt";
 import { allZakat, Celebration, Header, ScreenBody, SkeletonBody, useCelebration } from "@/screen/components/screen-view";
 import { GearButton, ScreenModeButton, ScreenShell } from "@/screen/components/screen-shell";
 import { SettingsDrawer } from "@/screen/components/settings-drawer";
@@ -11,13 +11,13 @@ import { isEmbed, useFilters, viewOverride, writeSavedOnDevice } from "@/screen/
 
 const BOARD_KEY = "v3-saved-board-id";
 
-function LocationLine({ data, onChange }: { data: LocalScreen | undefined; onChange: () => void }) {
+function LocationLine({ data, onChange }: { data: LocalScreen | undefined; onChange?: () => void }) {
   if (!data) return <div className="h-5" />;
   const { source, label, query } = data.location;
   const text = data.notFound && query ? V2.notFound(query) : source !== "none" && label ? V2.showingNear(label) : V2.showingAll;
   return (
     <p data-testid="text-location" className="font-sans text-sm text-muted-foreground text-right">
-      {text} · <button data-testid="button-change-location" onClick={onChange} className="font-semibold brand-text underline underline-offset-2">{V2.change}</button>
+      {text}{onChange && <> · <button data-testid="button-change-location" onClick={onChange} className="font-semibold brand-text underline underline-offset-2">{V2.change}</button></>}
     </p>
   );
 }
@@ -48,6 +48,8 @@ export default function Home() {
   const place = settings.placeName.trim() || null;
   // One place to type the area: the big prompt when we don't know it yet, otherwise "Change" opens a small box.
   const [editingNear, setEditingNear] = useState(false);
+  // ?postal= in the link fixes the area: no postcode box, no "Change" (settings drawer can still change it).
+  const [fixedPostal] = useState(postalFromUrl);
   const submitNear = (near: string) => { update({ ...settings, near }); setEditingNear(false); };
 
   return (
@@ -64,11 +66,11 @@ export default function Home() {
                   <ScreenModeButton onClick={enter} />
                   <GearButton onClick={() => setDrawer(true)} />
                 </div>
-                {!unknown && !editingNear && <LocationLine data={data} onChange={() => setEditingNear(true)} />}
+                {fixedPostal ? <LocationLine data={data} /> : !unknown && !editingNear && <LocationLine data={data} onChange={() => setEditingNear(true)} />}
               </div>
             )}
           />
-          {unknown && !screenMode && !embed && (
+          {unknown && !fixedPostal && !screenMode && !embed && (
             <div data-testid="panel-near-prompt" className="chrome rise mt-[2vh] rounded-[2vh] border border-dashed border-accent/60 bg-card/70 flex flex-wrap items-center justify-between gap-4 shrink-0" style={{ padding: "2vh 2vw" }}>
               <div>
                 <p className="font-serif font-bold text-foreground" style={{ fontSize: "3vh" }}>{V2.promptTitle}</p>

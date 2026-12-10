@@ -44,12 +44,21 @@ export interface ScreenSettings {
 export const DEFAULTS: ScreenSettings = { placeName: "", near: "", radiusKm: 15, layout: "board", brandColor: null, zakatOnly: true };
 const LS = "v3-screen-settings";
 
+/** URL parameters that fix the screen's postal code (e.g. ?postal=M5V 2T6). The postcode box is then hidden. */
+const POSTAL_KEYS = ["postal", "postcode", "zip"];
+const postalParam = (p: URLSearchParams) => POSTAL_KEYS.find((k) => p.get(k)?.trim());
+
+/** True when the link fixes the postal code, so the screen hides its postcode box. */
+export const postalFromUrl = () => !!postalParam(new URLSearchParams(window.location.search));
+
 /** URL wins over localStorage, localStorage over defaults. */
 export function readSettings(): ScreenSettings {
   let s: ScreenSettings = { ...DEFAULTS };
   try { s = { ...s, ...JSON.parse(localStorage.getItem(LS) || "{}") }; } catch { /* ignore */ }
   const p = new URLSearchParams(window.location.search);
   if (p.has("near")) s.near = p.get("near") || "";
+  const pk = postalParam(p);
+  if (pk) s.near = p.get(pk)!.trim();
   if (p.has("place")) s.placeName = p.get("place") || "";
   if (p.get("radius")) s.radiusKm = Math.min(100, Math.max(1, Number(p.get("radius")) || s.radiusKm));
   const l = p.get("layout");
@@ -64,7 +73,9 @@ export function writeSettings(s: ScreenSettings) {
   try { localStorage.setItem(LS, JSON.stringify(s)); } catch { /* ignore */ }
   const p = new URLSearchParams(window.location.search);
   const set = (k: string, v: string | null) => (v ? p.set(k, v) : p.delete(k));
-  set("near", s.near.trim() || null);
+  const pk = postalParam(p);
+  if (pk) set(pk, s.near.trim() || null); // keep the fixed postal code under the name the link used
+  else set("near", s.near.trim() || null);
   set("place", s.placeName.trim() || null);
   set("radius", s.radiusKm !== DEFAULTS.radiusKm ? String(s.radiusKm) : null);
   set("layout", s.layout !== "board" ? s.layout : null);
