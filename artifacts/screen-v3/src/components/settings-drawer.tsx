@@ -1,3 +1,4 @@
+import { getGetCampaignStatsQueryKey, useGetCampaignStats } from "@workspace/api-client-react";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Check, ChevronRight, Copy, X } from "lucide-react";
@@ -44,6 +45,25 @@ function CopyRow({ label, url, note, testId }: { label: string; url: string; not
         </button>
       </div>
       {note && <p className="text-xs text-muted-foreground mt-1">{note}</p>}
+    </div>
+  );
+}
+
+/** How many live campaigns the last LaunchGood load pulled, and why fewer reach the screen. */
+function CampaignCounts({ onScreen }: { onScreen: number }) {
+  const { data } = useGetCampaignStats({ query: { queryKey: getGetCampaignStatsQueryKey(), refetchInterval: 60_000 } });
+  if (!data) return null;
+  const n = (x: number) => x.toLocaleString("en-US");
+  const rows: [string, number][] = data.source === "launchgood"
+    ? [["Zakat-verified campaigns live on LaunchGood", data.active], ["With a city on the map (local)", data.local], ["Personal or household needs (can show on screens)", data.shown], ["On this screen now", onScreen]]
+    : [["Campaigns loaded", data.pulled], ["On this screen now", onScreen]];
+  return (
+    <div data-testid="section-campaign-counts" className="rounded-lg border border-card-border bg-muted/40 px-3.5 py-3 text-[13px]">
+      <span className="block font-semibold text-foreground mb-1.5">Live campaigns</span>
+      {rows.map(([label, v]) => (
+        <div key={label} className="flex justify-between gap-3 py-0.5"><span className="text-muted-foreground">{label}</span><span data-testid={`count-${label.split(" ")[0].toLowerCase()}`} className="font-semibold tabular-nums">{n(v)}</span></div>
+      ))}
+      <p className="mt-1.5 text-xs text-muted-foreground">Overseas appeals and masjid or organisation projects are left out. Radius goes up to 100 km; if it shows no more needs, there are none further out.</p>
     </div>
   );
 }
@@ -105,6 +125,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
           <Field label={`Radius · ${settings.radiusKm} km`}>
             <input data-testid="input-radius" type="range" min={1} max={100} value={settings.radiusKm} onChange={(e) => set({ radiusKm: Number(e.target.value) })} className="w-full accent-[hsl(var(--primary))]" />
           </Field>
+          <CampaignCounts onScreen={found.length} />
           <Field label="Style">
             <Segmented testId="button-layout" value={settings.layout} onChange={(v) => set({ layout: v })} options={[{ v: "board", label: "Several needs" }, { v: "single", label: "One at a time" }, { v: "vertical", label: "Scroll up" }, { v: "horizontal", label: "Scroll sideways" }]} />
           </Field>

@@ -18,6 +18,7 @@ export * from './boardCreated';
 export * from './boardInput';
 export * from './boardLayout';
 export * from './boardSettings';
+export * from './campaignStats';
 export * from './community';
 export * from './communityCenter';
 export * from './communityMasjid';

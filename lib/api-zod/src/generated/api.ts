@@ -795,6 +795,19 @@ export const GetLocalScreenResponse = zod.object({
 
 
 /**
+ * @summary How many live campaigns the last LaunchGood load pulled, and how many reach screens
+ */
+export const GetCampaignStatsResponse = zod.object({
+  "source": zod.string(),
+  "pulled": zod.int().describe('Zakat-verified campaigns returned by LaunchGood'),
+  "active": zod.int(),
+  "local": zod.int().describe('Active ones with a city and map location'),
+  "shown": zod.int().describe('Local ones that are personal or household needs (shown on screens)'),
+  "updatedAt": zod.string().nullable()
+})
+
+
+/**
  * @summary Masjids near a postcode, offered as names for the screen title (Google Places when configured, else OpenStreetMap)
  */
 export const getNearbyMasjidsQueryNearMax = 60;

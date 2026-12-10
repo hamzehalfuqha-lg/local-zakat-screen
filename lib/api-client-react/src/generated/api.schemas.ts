@@ -145,6 +145,19 @@ export interface ScreenLocation {
   query: string | null;
 }
 
+export interface CampaignStats {
+  source: string;
+  /** Zakat-verified campaigns returned by LaunchGood */
+  pulled: number;
+  active: number;
+  /** Active ones with a city and map location */
+  local: number;
+  /** Local ones that are personal or household needs (shown on screens) */
+  shown: number;
+  /** @nullable */
+  updatedAt: string | null;
+}
+
 export type NearbyMasjidsMasjidsItemSource = typeof NearbyMasjidsMasjidsItemSource[keyof typeof NearbyMasjidsMasjidsItemSource];
 
 

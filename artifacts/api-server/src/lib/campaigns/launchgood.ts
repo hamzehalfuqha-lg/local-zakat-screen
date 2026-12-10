@@ -99,6 +99,11 @@ async function withTaglines(cs: LgCampaign[]): Promise<CopyInput[]> {
 }
 
 let copyVersion = 0;
+
+/** Counts from the last LaunchGood load, for the settings drawer ("how many live campaigns did we pull"). */
+export interface LaunchGoodStats { pulled: number; active: number; local: number; shown: number; updatedAt: string }
+let lastStats: LaunchGoodStats | null = null;
+export const launchGoodStats = () => lastStats;
 let copyJob: Promise<void> | null = null;
 
 function toRaw(c: LgCampaign, copy: { who: string | null; purpose: string | null; category: RawCampaign["category"] }): RawCampaign {
@@ -136,7 +141,8 @@ export const launchGoodSource: CampaignSource = {
   name: "launchgood",
   version: () => copyVersion,
   load: async (): Promise<RawCampaign[]> => {
-    const all = (await fetchAll()).filter((c) => c.status === "active" && isLocal(c));
+    const fetched = await fetchAll();
+    const all = fetched.filter((c) => c.status === "active" && isLocal(c));
     const copies = await readCopies(all.map((c) => ({ id: c.id, title: c.name })));
     const missing = all.filter((c) => !copies.has(c.id));
     if (missing.length && !copyJob) {
@@ -164,6 +170,7 @@ export const launchGoodSource: CampaignSource = {
       }
     }
     logger.info({ local: all.length, withCopy: copies.size, shown: shown.length }, "LaunchGood campaigns loaded");
+    lastStats = { pulled: fetched.length, active: fetched.filter((c) => c.status === "active").length, local: all.length, shown: shown.length, updatedAt: new Date().toISOString() };
     return shown.map((c) => toRaw(c, copies.get(c.id)!));
   },
 };

@@ -569,6 +569,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LocalScreen"
+  /v2/campaign-stats:
+    get:
+      operationId: getCampaignStats
+      tags: [v2]
+      summary: "How many live campaigns the last LaunchGood load pulled, and how many reach screens"
+      responses:
+        "200":
+          description: Counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CampaignStats"
   /v2/masjids:
     get:
       operationId: getNearbyMasjids
@@ -790,6 +802,25 @@ components:
         query:
           type: [string, "null"]
           description: The ?near= text that was asked for (even if it was not found)
+    CampaignStats:
+      type: object
+      required: [source, pulled, active, local, shown, updatedAt]
+      properties:
+        source:
+          type: string
+        pulled:
+          type: integer
+          description: Zakat-verified campaigns returned by LaunchGood
+        active:
+          type: integer
+        local:
+          type: integer
+          description: Active ones with a city and map location
+        shown:
+          type: integer
+          description: Local ones that are personal or household needs (shown on screens)
+        updatedAt:
+          type: [string, "null"]
     NearbyMasjids:
       type: object
       required: [label, masjids]

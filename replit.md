@@ -41,6 +41,8 @@
 
 - Masjid name from postcode (Dec 10): `GET /api/v2/masjids?near=` (`lib/masjids.ts`) lists masjids within 5 km, nearest first: Google Places (New) Text Search when `GOOGLE_MAPS_API_KEY` is set, else OpenStreetMap Overpass (mail.ru mirror; main server often busy), else Nominatim name search. Cached in memory 24 h; first lookup can take ~25 s. Screen shows "Is this screen at…" chips (setup chrome only, hidden in screen mode) when a postcode is set and no name; a pick sets `placeName` (title "People near X need help"); "Skip" remembers the postcode. Never auto-picks: one postcode often has several masjids and OSM misses some (e.g. Baitul Mukarram, Hamtramck). `?place=` in the link sets the name directly.
 
+- Live campaign counts: `GET /api/v2/campaign-stats` (counts from the last LaunchGood load: pulled / active / local / shown) shown as "Live campaigns" in the settings drawer with "On this screen now". Side-panel givers line uses the area label, not the masjid name.
+
 ## v2 preview (`artifacts/screen-v2`, served at `/v2/`; not yet approved, `/` is unchanged)
 
 - Zero-setup screen from the reviewer-feedback spec: `/v2/` is the screen (location from `?near=`, else visitor IP via ipwho.is, else all needs), screen mode, settings drawer with optional save → short link `/v2/m/<code>` + admin link `/v2/admin/<token>`. Wording in `screen-v2/src/content.ts`.

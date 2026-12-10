@@ -32,6 +32,7 @@ import type {
   BoardCreated,
   BoardInput,
   BoardSettings,
+  CampaignStats,
   Community,
   ErrorResponse,
   FollowCreated,
@@ -2092,6 +2093,107 @@ export function useGetLocalScreen<TData = Awaited<ReturnType<typeof getLocalScre
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetLocalScreenQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCampaignStatsUrl = () => {
+
+
+
+
+  return `/api/v2/campaign-stats`
+}
+
+/**
+ * @summary How many live campaigns the last LaunchGood load pulled, and how many reach screens
+ */
+export const getCampaignStats = async ( options?: Parameters<typeof customFetch>[1]): Promise<CampaignStats> => {
+
+  return customFetch<CampaignStats>(getGetCampaignStatsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCampaignStatsQueryKey = () => {
+    return [
+    `/api/v2/campaign-stats`
+    ] as const;
+    }
+
+
+export const getGetCampaignStatsQueryOptions = <TData = Awaited<ReturnType<typeof getCampaignStats>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampaignStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCampaignStatsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCampaignStats>>> = ({ signal }) => getCampaignStats({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCampaignStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCampaignStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getCampaignStats>>>
+export type GetCampaignStatsQueryError = ErrorType<unknown>
+
+
+/** @summary How many live campaigns the last LaunchGood load pulled, and how many reach screens */
+export function useGetCampaignStats<TData = Awaited<ReturnType<typeof getCampaignStats>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampaignStats>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCampaignStats>>,
+          TError,
+          Awaited<ReturnType<typeof getCampaignStats>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary How many live campaigns the last LaunchGood load pulled, and how many reach screens */
+export function useGetCampaignStats<TData = Awaited<ReturnType<typeof getCampaignStats>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampaignStats>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCampaignStats>>,
+          TError,
+          Awaited<ReturnType<typeof getCampaignStats>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary How many live campaigns the last LaunchGood load pulled, and how many reach screens */
+export function useGetCampaignStats<TData = Awaited<ReturnType<typeof getCampaignStats>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampaignStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary How many live campaigns the last LaunchGood load pulled, and how many reach screens */
+export function useGetCampaignStats<TData = Awaited<ReturnType<typeof getCampaignStats>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampaignStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCampaignStatsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

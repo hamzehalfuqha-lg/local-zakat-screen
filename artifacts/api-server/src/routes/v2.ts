@@ -17,6 +17,8 @@ import { applyScreenFilters, BROAD_FILTERS } from "@workspace/content";
 import { geocodeNear } from "../lib/geocode";
 import { locateIp } from "../lib/ip-location";
 import { findMasjids } from "../lib/masjids";
+import { getEligibleCampaigns } from "../lib/campaigns";
+import { launchGoodStats } from "../lib/campaigns/launchgood";
 import { buildLocalScreen, type ScreenLocation } from "../lib/screen-v2";
 import { newShortCode } from "../lib/shortcode";
 import { checkMasjidName, clientIp, createLimiter, hashToken, newAdminToken } from "../lib/security";
@@ -76,6 +78,13 @@ router.get("/v2/screen", async (req, res) => {
   const payload = await buildLocalScreen({ point, location, notFound, radiusKm, zakatOnly: zakatOnlyFrom(req) });
   res.set("Cache-Control", "no-store");
   res.json(GetLocalScreenResponse.parse(payload));
+});
+
+router.get("/v2/campaign-stats", async (_req, res) => {
+  const eligible = await getEligibleCampaigns();
+  const lg = launchGoodStats();
+  res.set("Cache-Control", "no-store");
+  res.json(lg ? { source: "launchgood", ...lg } : { source: "other", pulled: eligible.length, active: eligible.length, local: eligible.length, shown: eligible.length, updatedAt: null });
 });
 
 const masjidLimit = createLimiter(60, 10 * 60 * 1000);

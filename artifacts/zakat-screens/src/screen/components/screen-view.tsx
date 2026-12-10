@@ -223,6 +223,7 @@ function Saying({ peopleGave, place }: { peopleGave: number; place: string | nul
 /** Venue name ("Masjid Al-Noor"), used to credit the community in the side panel. */
 const PlaceCtx = createContext<string | null>(null);
 
+/** Side panel. The givers line names the area ("helped neighbours in Hamtramck"), not the masjid name. */
 function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
   const place = useContext(PlaceCtx);
   const met = data.metThisMonth;
@@ -239,7 +240,7 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
           </p>
         </div>
       ) : (
-        <Saying peopleGave={data.peopleGave} place={place ?? (data.location.source !== "none" ? data.location.label : null)} />
+        <Saying peopleGave={data.peopleGave} place={(data.location.source !== "none" ? data.location.label : null) ?? place} />
       )}
       </section>
       <section className="flex-1 min-h-0 flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
