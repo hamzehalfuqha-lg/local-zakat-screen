@@ -169,15 +169,14 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
 function BoardCard({ need, boardId, i, zakatEach }: { need: LocalNeed; boardId: string; i: number; zakatEach: boolean }) {
   return (
     <article data-testid={`card-need-${need.id}`} className={`rise relative h-full min-h-0 rounded-[2vh] lg-card flex flex-col ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "2.2vh 1.4vw", animationDelay: `${i * 120}ms` }}>
-      <div className="absolute" style={{ top: "1.6vh", right: "1.1vw" }}><Tag need={need} size={BODY - 0.3} /></div>
-      <CardTop category={need.category} />
-      <p className="shrink-0 font-serif font-bold text-foreground" style={{ fontSize: "2.7vh", lineHeight: 1.22 }}>{need.sentence}</p>
+      <CardTop category={need.category} tag={<Tag need={need} size={BODY - 0.6} />} />
+      <p className="shrink-0 font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: "2.7vh", lineHeight: 1.22, height: "calc(2.7vh * 1.22 * 4)", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical" }}>{need.sentence}</p>
       <p data-testid={`text-to-go-${need.id}`} className="shrink-0 font-serif font-bold text-foreground mt-[1.6vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
         {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
       </p>
       <div className="mt-[1vh]"><Bar pct={need.percentFunded} /></div>
       <FitQr url={scanUrl(boardId, need.id)} maxVh={21} testId={`qr-need-${need.id}`} />
-      <div className="shrink-0 border-t border-card-border mt-[1.8vh] pt-[1.4vh]"><Badges need={need} zakatEach={zakatEach} /></div>
+      <div className="shrink-0 border-t border-card-border mt-[1.8vh] pt-[1.4vh]"><Badges need={need} size={BODY - 0.5} zakatEach={zakatEach} /></div>
     </article>
   );
 }

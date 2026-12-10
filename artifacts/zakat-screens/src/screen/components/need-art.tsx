@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BookOpen, Bus, Flame, House, Luggage, Pill, ShoppingBasket, type LucideIcon } from "lucide-react";
 import type { NeedCategory } from "@workspace/api-client-react";
 
@@ -18,14 +19,18 @@ export function CategoryChip({ category, size }: { category: NeedCategory; size:
   );
 }
 
-export function CardTop({ category }: { category: NeedCategory }) {
+/** Icon + need type. An optional tag (urgent / almost there) sits under the type, so the row height never changes. */
+export function CardTop({ category, tag }: { category: NeedCategory; tag?: ReactNode }) {
   const I = ICON[category];
   return (
-    <div className="shrink-0 flex items-center gap-[1.2vh] mb-[1.4vh]">
+    <div className="shrink-0 flex items-center gap-[1.2vh] mb-[1.4vh]" style={{ height: "6.4vh" }}>
       <span className="inline-flex items-center justify-center rounded-full" style={{ width: "6.4vh", height: "6.4vh", background: "hsl(145 45% 93%)", color: "hsl(145 40% 32%)" }}>
         <I style={{ width: "3.4vh", height: "3.4vh" }} strokeWidth={1.8} />
       </span>
-      <span className="font-semibold text-foreground/75" style={{ fontSize: "2.1vh" }}>{CATEGORY_LABEL[category]}</span>
+      <div className="min-w-0 flex flex-col items-start gap-[0.5vh]">
+        <span className="font-semibold text-foreground/75" style={{ fontSize: "2.1vh", lineHeight: 1.1 }}>{CATEGORY_LABEL[category]}</span>
+        {tag}
+      </div>
     </div>
   );
 }
