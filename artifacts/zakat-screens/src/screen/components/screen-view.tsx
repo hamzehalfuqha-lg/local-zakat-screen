@@ -187,16 +187,21 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
   const met = data.metThisMonth;
   return (
     <aside data-testid="panel-side" className="h-full min-h-0 overflow-hidden flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
-      {met > 0 && (
+      {met > 0 ? (
         <div data-testid="panel-met" className="shrink-0">
-          <p className="font-semibold uppercase tracking-wide" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}>{V2.metEyebrow}</p>
+          <p className="font-semibold uppercase" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}>{V2.metEyebrow}</p>
           <p data-testid="text-met-month" className="font-serif font-extrabold mt-[0.4vh]" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: "7vh", lineHeight: 1 }}>{met}</p>
-          <p className="text-foreground font-semibold mt-[0.6vh]" style={{ fontSize: `${BODY + 0.1}vh`, lineHeight: 1.25 }}>{V2.metThisMonth(met, place)}</p>
-          <div className="arch-rule my-[1.8vh]" />
+          <p className="text-foreground/85 mt-[0.8vh]" style={{ fontSize: `${BODY + 0.1}vh`, lineHeight: 1.3 }}>
+            <span className="font-semibold text-foreground">{V2.metThisMonth(met, place)}</span>
+            {(() => { const [a, n, b] = V2.withGivers(data.peopleGave); return <>{a}<span data-testid="text-people-gave" className="font-bold text-foreground">{n}</span>{b}</>; })()}
+          </p>
+        </div>
+      ) : (
+        <div className="shrink-0">
+          <p data-testid="text-people-gave" className="font-serif font-bold text-foreground" style={{ fontSize: "4.6vh", lineHeight: 1 }}>{data.peopleGave.toLocaleString("en-US")}</p>
+          <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.peopleGave(data.peopleGave)}</p>
         </div>
       )}
-      <p data-testid="text-people-gave" className="shrink-0 font-serif font-bold text-foreground" style={{ fontSize: "4.6vh", lineHeight: 1 }}>{data.peopleGave.toLocaleString("en-US")}</p>
-      <p className="shrink-0 text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.peopleGave(data.peopleGave)}</p>
       <AskQr boardId={boardId} />
       <div className="border-t border-card-border mt-[1.6vh] pt-[1.6vh]"><GivenOn /></div>
     </aside>

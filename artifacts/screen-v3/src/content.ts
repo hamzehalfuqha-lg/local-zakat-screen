@@ -24,7 +24,8 @@ export const V2 = {
   givenOn: "Donations are made on",
   metEyebrow: "Alhamdulillah",
   metThisMonth: (n: number, place: string | null) =>
-    `${n === 1 ? "need" : "needs"} met this month by ${place ? `the ${place} community` : "this community"}`,
+    `${n === 1 ? "need" : "needs"} met this month by ${place ? `${place} community` : "this community"}`,
+  withGivers: (n: number) => [", with ", n.toLocaleString("en-US"), ` ${n === 1 ? "person" : "people"} giving.`] as const,
   peopleGave: (n: number) => `${n === 1 ? "person has" : "people have"} given to local needs`,
   askHeading: "Need zakat?",
   askText: "For you or someone you know.",
