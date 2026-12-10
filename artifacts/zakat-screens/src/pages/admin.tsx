@@ -151,7 +151,7 @@ function Row({ wd, grid, max }: { wd: number; grid: Map<string, number>; max: nu
       {HOURS.map((h) => {
         const n = grid.get(`${wd}-${h}`) ?? 0;
         const a = n === 0 ? 0 : 0.12 + 0.88 * (n / max);
-        return <span key={h} title={`${WEEKDAYS[wd]} ${hourLabel(h)}: ${n} scans`} className="h-6 rounded-[3px]" style={{ background: n ? `hsl(186 52% 22% / ${a})` : "hsl(38 30% 90%)" }} />;
+        return <span key={h} title={`${WEEKDAYS[wd]} ${hourLabel(h)}: ${n} scans`} className="h-6 rounded-[3px]" style={{ background: n ? `hsl(145 40% 30% / ${a})` : "hsl(0 0% 93%)" }} />;
       })}
     </>
   );

@@ -4,8 +4,10 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
-import Setup from '@/pages/setup';
-import Screen, { PreviewScreen, ShortCodeScreen } from '@/pages/screen';
+import Home from '@/screen/pages/home';
+import SavedScreenPage from '@/screen/pages/saved';
+import SettingsPage from '@/screen/pages/settings';
+import { useGetBoard } from '@workspace/api-client-react';
 import Ops from '@/pages/ops';
 import Admin, { DemoDashboard } from '@/pages/admin';
 import DemoFlow from '@/pages/demo-flow';
@@ -16,11 +18,26 @@ import AskPage from '@/pages/ask';
 import RemoveNumber from '@/pages/remove';
 import CommunityPage from '@/pages/community';
 import {
+  Redirect,
   Route,
   Switch,
   useLocation,
+  useParams,
   Router as WouterRouter,
 } from 'wouter';
+
+function ToHome() {
+  return <Redirect to="/" replace />;
+}
+
+/** Old screen links (/b/<id>) open the same screen at its short link, keeping ?layout= etc. */
+function LegacyBoard() {
+  const { boardId = '' } = useParams<{ boardId: string }>();
+  const { data, isError } = useGetBoard(boardId);
+  if (isError) return <NotFound />;
+  if (!data) return null;
+  return <Redirect to={`/m/${data.shortCode}${window.location.search}`} replace />;
+}
 
 const queryClient = new QueryClient();
 
@@ -30,10 +47,12 @@ function Router() {
     // survives a page crash.
     <RoutedErrorBoundary>
       <Switch>
-        <Route path="/" component={Setup} />
-        <Route path="/b/:boardId" component={Screen} />
-        <Route path="/m/:code" component={ShortCodeScreen} />
-        <Route path="/preview/:postcode" component={PreviewScreen} />
+        <Route path="/" component={Home} />
+        <Route path="/settings" component={SettingsPage} />
+        <Route path="/b/:boardId" component={LegacyBoard} />
+        <Route path="/m/:code" component={SavedScreenPage} />
+        <Route path="/setup" component={ToHome} />
+        <Route path="/preview/:postcode" component={ToHome} />
         <Route path="/admin/:token" component={Admin} />
         <Route path="/demo" component={DemoFlow} />
         <Route path="/demo/dashboard" component={DemoDashboard} />

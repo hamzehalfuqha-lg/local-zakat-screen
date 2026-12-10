@@ -78,7 +78,7 @@ function popupHtml(m: CommunityMasjid): string {
 
 const pin = L.divIcon({
   className: "cm-pin",
-  html: `<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1z" fill="hsl(186 52% 22%)" stroke="#fff" stroke-width="2"/><path d="M10 21v-5a6 6 0 0 1 12 0v5z" fill="#f3ead8"/></svg>`,
+  html: `<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1z" fill="hsl(145 40% 30%)" stroke="#fff" stroke-width="2"/><path d="M10 21v-5a6 6 0 0 1 12 0v5z" fill="#ffffff"/></svg>`,
   iconSize: [32, 42],
   iconAnchor: [16, 41],
   popupAnchor: [0, -36],

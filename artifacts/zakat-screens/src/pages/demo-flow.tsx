@@ -10,7 +10,7 @@ import { setTour, useTourPaths } from "@/lib/tour";
  * Four lanes (who), rows (when), and a gold thread for what passes between parts.
  */
 const LANES: FlowLane[] = ["admin", "tv", "phone", "beyond"];
-const GOLD = "hsl(40 70% 50%)";
+const GOLD = "hsl(145 40% 40%)";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Drawn = { d: string; lx: number; ly: number; label: string; optional?: boolean; key: string };
@@ -77,7 +77,7 @@ export default function DemoFlow() {
   const byId = Object.fromEntries(DEMO_FLOW.nodes.map((n) => [n.id, n]));
   const rows = Math.max(...DEMO_FLOW.nodes.map((n) => n.row));
   // Phone layout follows the main thread first, then the poster branch.
-  const PHONE_ORDER = ["setup", "board", "spotlight", "story", "need", "launchgood", "celebrate", "message", "dashboard", "poster", "list", "community"];
+  const PHONE_ORDER = ["setup", "board", "spotlight", "need", "launchgood", "celebrate", "message", "dashboard", "poster", "list", "community"];
   const ordered = PHONE_ORDER.map((id) => byId[id]!).filter(Boolean);
 
   return (
@@ -123,7 +123,7 @@ export default function DemoFlow() {
                 </defs>
                 {drawn.edges.map((e) => (
                   <g key={e.key}>
-                    <path d={e.d} fill="none" stroke="hsl(40 70% 50% / .18)" strokeWidth={7} strokeLinecap="round" />
+                    <path d={e.d} fill="none" stroke="hsl(145 40% 40% / .18)" strokeWidth={7} strokeLinecap="round" />
                     <path d={e.d} fill="none" stroke={GOLD} strokeWidth={2} strokeDasharray={e.optional ? "3 6" : "8 4"}
                       className={e.optional ? undefined : "stc-thread"} markerEnd="url(#stc-arrow)" opacity={e.optional ? 0.75 : 1} />
                   </g>

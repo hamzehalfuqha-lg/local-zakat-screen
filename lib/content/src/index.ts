@@ -112,9 +112,9 @@ export const TV = {
   offline: "Reconnecting…",
   loading: "Loading…",
   notFound: "This screen could not be found",
-  notFoundSub: "Please make a new screen link from the setup page.",
+  notFoundSub: "Open the home page to make a new screen link.",
   noCode: (code: string) => `No screen with the code ${code}`,
-  noCodeSub: "Check the code on the setup page.",
+  noCodeSub: "Check the code, or open the home page to make a new one.",
   pageOf: (n: number, total: number) => `${n} of ${total}`,
 
   // Scrolling list (the "Several needs at once" style)
@@ -376,12 +376,11 @@ export const DEMO_TOUR = {
   sampleNote: "All needs are sample data shaped like LaunchGood campaigns. Scan numbers include demo scans.",
   opsNote: "There is also a password-protected operator page (/ops) for approving masjids and reissuing lost admin links. Ask the team for access.",
   steps: [
-    { path: "/", who: "Masjid admin", title: "Set up a screen", text: "Enter a postcode to see the needs nearby first, then add the masjid name. No account. Try any Canadian postcode or US ZIP code, or press Next to use the sample masjid." },
-    { path: "/b/{board}", who: "The masjid TV", title: "The TV screen (several needs)", text: "What the masjid's TV shows: verified needs nearby, each with its own QR code. It rotates by itself and needs no mouse." },
-    { path: "/b/{board}?layout=single", who: "The masjid TV", title: "One need at a time", text: "The other screen style: one need, large and easy to scan from across the room." },
-    { path: "/b/{board}?card=1", who: "The masjid TV", title: "Message cards", text: "Once per rotation a short full-screen message appears between the needs." },
+    { path: "/", who: "Masjid admin", title: "Open the screen", text: "One page, no setup: the home page already shows verified needs near you. Type a postcode to change the area. The gear button names the screen and saves a TV link. No account." },
+    { path: "/m/{code}", who: "The masjid TV", title: "The TV screen (several needs)", text: "A saved screen on the masjid's TV: verified needs nearby, each with its own QR code. It moves on by itself and needs no mouse." },
+    { path: "/m/{code}?layout=single", who: "The masjid TV", title: "One need at a time", text: "The other screen style: one need, large and easy to scan from across the room." },
     { path: "/n/{board}/{need}", who: "Worshipper's phone", title: "After scanning a QR code", text: "The phone page a QR code opens. Give on LaunchGood, or ask for one message when the need is met." },
-    { path: "/b/{board}?demo=celebrate", who: "The masjid TV", title: "When a need is met", text: "When a need reaches 100%, the screen celebrates for 15 seconds." },
+    { path: "/m/{code}?demo=celebrate", who: "The masjid TV", title: "When a need is met", text: "When a need reaches 100%, the screen celebrates for 15 seconds." },
     { path: "/demo/dashboard", who: "Masjid admin", title: "The masjid's dashboard", text: "What the masjid sees from its private link: needs met, scans, busiest times, whether the TV is on, and a share image." },
     { path: "/poster/{code}", who: "Masjid admin", title: "Printable poster", text: "For screens that only play USB slides: an A4 poster whose QR code opens the live list of needs." },
     { path: "/n/{code}", who: "Worshipper's phone", title: "The poster's phone list", text: "What the poster's QR code opens: every current need near the masjid." },
@@ -392,7 +391,7 @@ export const DEMO_TOUR = {
 // ---------- Demo tour as a system map (concept, /demo/flow) ----------
 
 /**
- * The same ten tour steps, drawn as one connected system. `step` is the 1-based tour step
+ * The same nine tour steps, drawn as one connected system. `step` is the 1-based tour step
  * a node opens; nodes without a step (LaunchGood, the one message) are context only.
  */
 export type FlowLane = "admin" | "tv" | "phone" | "beyond";
@@ -401,7 +400,7 @@ export type FlowEdge = { from: string; to: string; label: string; optional?: boo
 
 export const DEMO_FLOW = {
   eyebrow: "Demo tour · system map",
-  heading: "How it works, from setup to impact",
+  heading: "How it works, from screen to impact",
   intro: "Each part passes something to the next: a link, a QR code, a donation, a met need. Follow the lines from the masjid admin to the wider community. Tap any numbered card to open it.",
   start: "Start at step 1",
   legendStep: "Tour stop: tap to open",
@@ -415,26 +414,24 @@ export const DEMO_FLOW = {
     beyond: { title: "Beyond the masjid", sub: "LaunchGood and the area" },
   } as Record<FlowLane, { title: string; sub: string }>,
   nodes: [
-    { id: "setup", lane: "admin", row: 1, step: 1, art: "setup", title: "Set up a screen", text: "Name and postcode. No account." },
+    { id: "setup", lane: "admin", row: 1, step: 1, art: "setup", title: "Open the screen", text: "One page. Needs show straight away; name and save from the gear." },
     { id: "board", lane: "tv", row: 2, step: 2, art: "board", title: "Several needs", text: "Nearby needs, each with a QR code." },
-    { id: "poster", lane: "admin", row: 2, step: 8, art: "poster", title: "Printable poster", text: "For screens that can't run a live page." },
+    { id: "poster", lane: "admin", row: 2, step: 7, art: "poster", title: "Printable poster", text: "For screens that can't run a live page." },
     { id: "spotlight", lane: "tv", row: 3, step: 3, art: "spotlight", title: "One need at a time", text: "One need at a time, easy to scan." },
-    { id: "list", lane: "phone", row: 3, step: 9, art: "list", title: "Poster's phone list", text: "Every current need near the masjid." },
-    { id: "story", lane: "tv", row: 4, step: 4, art: "story", title: "Message cards", text: "A short message between needs." },
-    { id: "need", lane: "phone", row: 5, step: 5, art: "phone", title: "After scanning", text: "One need, one button to give." },
+    { id: "list", lane: "phone", row: 3, step: 8, art: "list", title: "Poster's phone list", text: "Every current need near the masjid." },
+    { id: "need", lane: "phone", row: 5, step: 4, art: "phone", title: "After scanning", text: "One need, one button to give." },
     { id: "launchgood", lane: "beyond", row: 6, art: "launchgood", title: "LaunchGood", text: "The donation goes straight to the verified campaign." },
     { id: "message", lane: "phone", row: 7, art: "message", title: "One message", text: "Followers hear once when the need is met." },
-    { id: "celebrate", lane: "tv", row: 7, step: 6, art: "celebrate", title: "Need met", text: "The screen celebrates for 15 seconds." },
-    { id: "dashboard", lane: "admin", row: 8, step: 7, art: "dashboard", title: "Masjid dashboard", text: "Needs met, scans, and whether the TV is on." },
-    { id: "community", lane: "beyond", row: 9, step: 10, art: "community", title: "Masjids together", text: "What the area met together." },
+    { id: "celebrate", lane: "tv", row: 7, step: 5, art: "celebrate", title: "Need met", text: "The screen celebrates for 15 seconds." },
+    { id: "dashboard", lane: "admin", row: 8, step: 6, art: "dashboard", title: "Masjid dashboard", text: "Needs met, scans, and whether the TV is on." },
+    { id: "community", lane: "beyond", row: 9, step: 9, art: "community", title: "Masjids together", text: "What the area met together." },
   ] as FlowNode[],
   edges: [
     { from: "setup", to: "board", label: "screen link" },
     { from: "setup", to: "poster", label: "or print", optional: true },
     { from: "board", to: "spotlight", label: "or", optional: true },
     { from: "poster", to: "list", label: "QR scan" },
-    { from: "spotlight", to: "story", label: "rotates in" },
-    { from: "story", to: "need", label: "QR scan" },
+    { from: "spotlight", to: "need", label: "QR scan" },
     { from: "list", to: "need", label: "tap a need" },
     { from: "need", to: "launchgood", label: "donation" },
     { from: "need", to: "message", label: "follow", optional: true },

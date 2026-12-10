@@ -2,10 +2,10 @@
  * Small symbolic line drawings for the system map (/demo/flow).
  * Teal ink for the product, gold thread for what passes between parts. No people are drawn.
  */
-const T = "hsl(186 52% 22%)";
-const G = "hsl(40 70% 50%)";
-const L = "hsl(40 38% 90%)";
-const C = "hsl(42 45% 98%)";
+const T = "hsl(145 40% 30%)";
+const G = "hsl(145 40% 40%)";
+const L = "hsl(0 0% 94%)";
+const C = "#ffffff";
 const sw = { stroke: T, strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** A tiny QR-like block: three finder squares and a few dots. */
@@ -68,7 +68,7 @@ const ART: Record<string, React.ReactNode> = {
   ),
   celebrate: (
     <Tv>
-      <circle cx={60} cy={30} r={11} fill="hsl(40 70% 86%)" stroke={G} strokeWidth={1.6} />
+      <circle cx={60} cy={30} r={11} fill="hsl(145 35% 85%)" stroke={G} strokeWidth={1.6} />
       <path d="M54.5 30l4 4 7-8" {...sw} strokeWidth={2.2} />
       {[[30, 18, G], [88, 20, T], [36, 42, T], [84, 42, G], [46, 14, G], [76, 48, T]].map(([x, y, c], i) => (
         <rect key={i} x={x as number} y={y as number} width={2.4} height={4} rx={0.6} fill={c as string} transform={`rotate(${i * 35} ${x} ${y})`} />
@@ -111,7 +111,7 @@ const ART: Record<string, React.ReactNode> = {
   ),
   launchgood: (
     <g>
-      <path d="M60 58C42 46 34 36 34 26a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 10-8 20-26 32z" fill="hsl(40 70% 90%)" stroke={G} strokeWidth={2} />
+      <path d="M60 58C42 46 34 36 34 26a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 10-8 20-26 32z" fill="hsl(145 45% 93%)" stroke={G} strokeWidth={2} />
       <path d="M50 30l7 7 13-13" {...sw} strokeWidth={2.4} />
       <path d="M10 40h18M92 40h18" stroke={G} strokeWidth={2} strokeDasharray="4 3" />
     </g>
