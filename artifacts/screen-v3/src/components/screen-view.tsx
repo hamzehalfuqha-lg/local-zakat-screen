@@ -154,15 +154,17 @@ function ExtraQr({ boardId }: { boardId: string }) {
   }, []);
   const ask = which === "ask";
   const heading = ask ? V2.askHeading : V2.startHeading;
-  const text = ask ? V2.askText : V2.startTextShort;
+  const text = V2.askText;
   const url = ask ? askUrl(boardId) : startUrl(boardId);
   const label = ask ? V2.askQrLabel : V2.startQrLabel;
   return (
     <div key={which} data-testid={ask ? "panel-ask" : "panel-start"} className="fade-in flex-1 min-h-0 flex flex-col items-center text-center">
       <p className="shrink-0 font-serif font-bold text-foreground" style={{ fontSize: "2.7vh", lineHeight: 1.1 }}>{heading}</p>
-      <p className="panel-extra-text shrink-0 text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY - 0.3}vh`, lineHeight: 1.25 }}>{text}</p>
-      <div className="flex-1 w-full flex items-center justify-center mt-[1.2vh]" style={{ minHeight: "15vh" }}>
-        <div className="bg-white rounded-[0.8vh] border-2 border-muted-foreground/25 aspect-square" style={{ height: "max(15vh, min(19vh, 100%))", maxWidth: "100%" }}>
+      {/* Only the short ask line; the fundraiser heading says enough, so the code keeps its room. */}
+      {ask && <p className="shrink-0 text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY - 0.3}vh`, lineHeight: 1.25 }}>{text}</p>}
+      {/* Fills the free height (never overflows onto the logo below). */}
+      <div className="flex-1 min-h-0 w-full flex items-center justify-center mt-[1.2vh]">
+        <div className="bg-white rounded-[0.8vh] border-2 border-muted-foreground/25 aspect-square" style={{ height: "min(19vh, 100%)", maxWidth: "100%" }}>
           <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#3f3f46" style={{ width: "100%", height: "100%" }} />
         </div>
       </div>
