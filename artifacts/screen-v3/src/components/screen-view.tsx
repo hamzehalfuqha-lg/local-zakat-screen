@@ -4,7 +4,7 @@ import type { LocalNeed, LocalScreen } from "@workspace/api-client-react";
 import { V2 } from "@/content";
 import { almostThere, initials, money, scanUrl, toGo, urgentLabel, type Layout } from "@/lib/fmt";
 import { CardTop, SingleArt } from "@/components/need-art";
-import { CheckCircle2, MapPin } from "lucide-react";
+import { CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
 
 const LOGO = (f: string) => `${import.meta.env.BASE_URL}logos/${f}`;
 const ZAKAT_GREEN = "#3f8f5a";
@@ -19,6 +19,10 @@ export function ZakatMark({ size }: { size: string }) {
 }
 
 const BODY = 2.3; // vh
+/** Side panel width: 15vw on a TV, wider on taller screens so its text never runs off the bottom. */
+const SIDE_W = "max(15vw, 27vh)";
+/** Card sentence size: shrinks on narrow screens so 4 lines always fit. */
+const SENT = "min(2.7vh, 1.55vw)";
 const PAGE_MS = 12_000;
 const CELEBRATION_MS = 15_000;
 
@@ -37,7 +41,7 @@ function Qr({ url, sizeVh, label = V2.qrLabel, testId }: { url: string; sizeVh: 
 function FitQr({ url, maxVh, testId }: { url: string; maxVh: number; testId?: string }) {
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center justify-center mt-[1.6vh]" data-testid={testId}>
-      <div className="min-h-0 aspect-square border border-card-border" style={{ flex: "0 1 auto", height: `${maxVh}vh`, background: "#fff", borderRadius: "1vh" }}>
+      <div className="min-h-0 aspect-square border border-card-border" style={{ flex: "0 1 auto", height: `min(${maxVh}vh, 100%)`, maxWidth: "100%", background: "#fff", borderRadius: "1vh" }}>
         <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
       </div>
       <span className="shrink-0 mt-[1.2vh] lg-pill text-white text-center inline-block" style={{ background: "var(--brand, " + LG_GREEN + ")", fontSize: `${BODY + 0.1}vh`, padding: "0.9vh 2.2vh", lineHeight: 1.1 }}>{V2.qrLabel}</span>
@@ -55,8 +59,8 @@ function Bar({ pct, h = 1 }: { pct: number; h?: number }) {
 
 function Tag({ need, size = BODY }: { need: LocalNeed; size?: number }) {
   const style = { fontSize: `${size}vh`, padding: "0.35vh 1.2vh" };
-  if (need.urgent) return <span data-testid={`tag-urgent-${need.id}`} className="urgent-tag inline-block rounded-full font-semibold whitespace-nowrap" style={style}>{urgentLabel(need.neededBy)}</span>;
-  if (almostThere(need)) return <span data-testid={`tag-almost-${need.id}`} className="almost-tag inline-block rounded-full font-semibold whitespace-nowrap" style={style}>{V2.almostThere}</span>;
+  if (need.urgent) return <span data-testid={`tag-urgent-${need.id}`} className="urgent-tag inline-block max-w-full truncate rounded-full font-semibold whitespace-nowrap" style={style}>{urgentLabel(need.neededBy)}</span>;
+  if (almostThere(need)) return <span data-testid={`tag-almost-${need.id}`} className="almost-tag inline-block max-w-full truncate rounded-full font-semibold whitespace-nowrap" style={style}>{V2.almostThere}</span>;
   return null;
 }
 
@@ -108,18 +112,17 @@ function Badges({ need, size = BODY - 0.1, stack = true, zakatEach = false }: { 
 
 // ---------- header + side panel ----------
 
-export function Header({ place, right, zakat = false }: { place: string | null; right?: ReactNode; zakat?: boolean }) {
+/** `zakat` is still accepted from callers; the verified line now always shows. */
+export function Header({ place, right }: { place: string | null; right?: ReactNode; zakat?: boolean }) {
   return (
     <div className="flex justify-between items-start gap-[3vw] shrink-0">
       <div className="min-w-0">
         <h1 data-testid="text-screen-header" className="font-serif font-extrabold text-foreground" style={{ fontSize: "5.2vh", lineHeight: 1.05 }}>{V2.header}</h1>
         <div className="flex items-center gap-[1.4vw] mt-[0.6vh] min-w-0" style={{ fontSize: `${BODY + 0.5}vh` }}>
           <p data-testid="text-screen-sub" className="text-muted-foreground truncate">{V2.sub(place)}</p>
-          {zakat && (
-            <span data-testid="badge-zakat-verified" className="shrink-0 inline-flex items-center gap-[0.7vh] font-semibold" style={{ color: ZAKAT_GREEN }}>
-              <ZakatMark size={`${BODY + 1.4}vh`} />{V2.zakatVerified}
-            </span>
-          )}
+          <span data-testid="badge-verified" className="shrink-0 inline-flex items-center gap-[0.8vh] text-foreground/80">
+            <ShieldCheck style={{ width: `${BODY + 1.4}vh`, height: `${BODY + 1.4}vh`, color: LG_GREEN }} strokeWidth={1.8} />{V2.zakatVerified}
+          </span>
         </div>
       </div>
       {right}
@@ -151,7 +154,7 @@ function GivenOn({ size = 3.4 }: { size?: number }) {
 
 function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
   return (
-    <aside data-testid="panel-side" className="h-full min-h-0 flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
+    <aside data-testid="panel-side" className="h-full min-h-0 overflow-hidden flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
       <p data-testid="text-met-month" className="font-serif font-extrabold" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: "5.6vh", lineHeight: 1 }}>{data.metThisMonth}</p>
       <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.metThisMonth}</p>
       <div className="arch-rule my-[1.8vh]" />
@@ -170,7 +173,7 @@ function BoardCard({ need, boardId, i, zakatEach }: { need: LocalNeed; boardId: 
   return (
     <article data-testid={`card-need-${need.id}`} className={`rise relative h-full min-h-0 rounded-[2vh] lg-card flex flex-col ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "2.2vh 1.4vw", animationDelay: `${i * 120}ms` }}>
       <CardTop category={need.category} tag={<Tag need={need} size={BODY - 0.6} />} />
-      <p className="shrink-0 font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: "2.7vh", lineHeight: 1.22, height: "calc(2.7vh * 1.22 * 4)", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical" }}>{need.sentence}</p>
+      <p className="shrink-0 font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: SENT, lineHeight: 1.22, height: `calc(${SENT} * 1.22 * 4)`, display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical" }}>{need.sentence}</p>
       <p data-testid={`text-to-go-${need.id}`} className="shrink-0 font-serif font-bold text-foreground mt-[1.6vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
         {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
       </p>
@@ -212,7 +215,7 @@ function BoardStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
   const at = usePager(pages.length, data.needs.map((n) => n.id).join(","));
   const page = pages[at] ?? [];
   return (
-    <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: "1fr 15vw", gap: "1.6vw" }}>
+    <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: `1fr ${SIDE_W}`, gap: "1.6vw" }}>
       <div className="min-h-0 flex flex-col">
         <div key={at} className="flex-1 min-h-0 grid" style={{ gridTemplateColumns: `repeat(${Math.max(page.length, 1)}, minmax(0, 1fr))`, gap: "1.4vw", maxWidth: page.length < 3 ? `${page.length * 27}vw` : undefined }}>
           {page.map((n, i) => <BoardCard key={n.id} need={n} boardId={boardId} i={i} zakatEach={!allZakat(data.needs)} />)}
@@ -230,7 +233,7 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
   const at = usePager(data.needs.length, data.needs.map((n) => n.id).join(","));
   const need = data.needs[at]!;
   return (
-    <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: "1fr 15vw", gap: "1.6vw" }}>
+    <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: `1fr ${SIDE_W}`, gap: "1.6vw" }}>
       <div className="min-h-0 flex flex-col">
         <div key={need.id} data-testid={`card-need-${need.id}`} className={`rise flex-1 min-h-0 rounded-[2.4vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "4vh 3vw", gap: "3vw" }}>
           <div className="flex-1 min-w-0 flex flex-col">
@@ -330,7 +333,7 @@ export function ScreenBody({ data, layout, boardId }: { data: LocalScreen; layou
 
 export function SkeletonBody() {
   return (
-    <div data-testid="state-loading" className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: "1fr 15vw", gap: "1.6vw" }}>
+    <div data-testid="state-loading" className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: `1fr ${SIDE_W}`, gap: "1.6vw" }}>
       <div className="grid grid-cols-3" style={{ gap: "1.4vw" }}>
         {[0, 1, 2].map((k) => (
           <div key={k} className="rounded-[2vh] bg-card border border-card-border animate-pulse flex flex-col" style={{ padding: "2.2vh 1.4vw", animationDelay: `${k * 150}ms` }}>

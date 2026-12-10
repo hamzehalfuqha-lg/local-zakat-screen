@@ -23,8 +23,8 @@ export function CategoryChip({ category, size }: { category: NeedCategory; size:
 export function CardTop({ category, tag }: { category: NeedCategory; tag?: ReactNode }) {
   const I = ICON[category];
   return (
-    <div className="shrink-0 flex items-center gap-[1.2vh] mb-[1.4vh]" style={{ height: "6.4vh" }}>
-      <span className="inline-flex items-center justify-center rounded-full" style={{ width: "6.4vh", height: "6.4vh", background: "hsl(145 45% 93%)", color: "hsl(145 40% 32%)" }}>
+    <div className="shrink-0 min-w-0 flex items-center gap-[1.2vh] mb-[1.4vh]" style={{ height: "6.4vh" }}>
+      <span className="shrink-0 inline-flex items-center justify-center rounded-full" style={{ width: "6.4vh", height: "6.4vh", background: "hsl(145 45% 93%)", color: "hsl(145 40% 32%)" }}>
         <I style={{ width: "3.4vh", height: "3.4vh" }} strokeWidth={1.8} />
       </span>
       <div className="min-w-0 flex flex-col items-start gap-[0.5vh]">

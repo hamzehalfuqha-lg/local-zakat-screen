@@ -19,7 +19,7 @@ export const V2 = {
   confirmedOrg: (name: string) => `Verified by ${name}`,
   confirmedImam: (name: string) => `Verified by the imam of ${name}`,
   confirmedVolunteer: "Verified by a local volunteer",
-  zakatVerified: "Zakat-verified by LaunchGood",
+  zakatVerified: "Verified by LaunchGood and local partners.",
   zakatShort: "Zakat-verified",
   givenOn: "Donations are made on",
   metThisMonth: "needs met this month",
