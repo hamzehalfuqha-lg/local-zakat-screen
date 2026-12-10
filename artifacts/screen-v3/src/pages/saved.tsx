@@ -21,7 +21,7 @@ export default function SavedScreenPage() {
     <ScreenShell brandColor={s?.brandColor ?? null}>
       {({ screenMode, enter }) => (
         <>
-          <Header zakat={!!data && allZakat(data.data.needs)} place={s?.placeName || null} right={!screenMode && data && <div className="chrome"><ScreenModeButton onClick={enter} /></div>} />
+          <Header zakat={!!data && allZakat(data.data.needs)} place={s?.placeName || null} live={data?.data} right={!screenMode && data && <div className="chrome"><ScreenModeButton onClick={enter} /></div>} />
           {isLoading ? <SkeletonBody /> : isError || !data ? (
             <div data-testid="state-error" className="flex-1 flex flex-col items-center justify-center text-center">
               <div className="arch-rule w-[18vw] mb-[3vh]" />

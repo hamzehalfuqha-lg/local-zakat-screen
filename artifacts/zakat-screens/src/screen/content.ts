@@ -7,6 +7,8 @@ export const V2 = {
   notFound: (q: string) => `We couldn't find “${q}”. Showing all verified needs.`,
   change: "Change",
   nearPlaceholder: "Postcode or suburb",
+  /** Header count: "14 live needs near Hamtramck". */
+  liveCount: (n: number, area: string | null) => `${n.toLocaleString("en-US")} live ${n === 1 ? "need" : "needs"} ${area ? `near ${area}` : "right now"}`,
   promptTitle: "Where is this screen?",
   masjidAsk: "Is this screen at…",
   masjidLooking: "Looking for masjids near this postcode…",

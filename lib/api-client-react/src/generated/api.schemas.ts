@@ -150,10 +150,13 @@ export interface CampaignStats {
   /** Zakat-verified campaigns returned by LaunchGood */
   pulled: number;
   active: number;
+  /** Active and zakat-verified */
+  zakat: number;
   /** Active ones with a city and map location */
   local: number;
   /** Local ones that are personal or household needs (shown on screens) */
   shown: number;
+  shownZakat: number;
   /** @nullable */
   updatedAt: string | null;
 }

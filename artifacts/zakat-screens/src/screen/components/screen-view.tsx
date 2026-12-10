@@ -78,10 +78,11 @@ const INITIAL_COLORS = ["#2f7d8c", "#c27c2c", "#3f8a5a", "#4a6fa5", "#a8573f"];
 function VerifierMark({ need, size }: { need: LocalNeed; size: string }) {
   const v = need.verifier!;
   const box = { width: size, height: size, borderRadius: "22%" } as const;
-  if (v.type === "org" && v.logo) {
+  // The logo is the zakat-verified mark: non-zakat campaigns get the plain check instead.
+  if (v.type === "org" && v.logo && need.zakatEligible) {
     return <img src={`${import.meta.env.BASE_URL}logos/${v.logo}`} alt="" className="shrink-0 object-contain" style={box} />;
   }
-  if (v.type === "local_volunteer" || !v.name) {
+  if (v.type === "local_volunteer" || !v.name || !need.zakatEligible) {
     return (
       <span className="inline-flex items-center justify-center shrink-0 text-white" style={{ ...box, background: "#8fb39a" }}>
         <svg viewBox="0 0 24 24" width="66%" height="66%" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
@@ -126,7 +127,8 @@ function Badges({ need, size = BODY - 0.1, stack = true, zakatEach = false }: { 
 // ---------- header + side panel ----------
 
 /** `zakat` is still accepted from callers; the verified line now always shows. */
-export function Header({ place, right }: { place: string | null; right?: ReactNode; zakat?: boolean }) {
+/** `live`: the screen data, for the "14 live needs near Hamtramck" count. */
+export function Header({ place, right, live }: { place: string | null; right?: ReactNode; zakat?: boolean; live?: LocalScreen }) {
   return (
     <div className="flex justify-between items-start gap-[3vw] shrink-0">
       <div className="min-w-0">
@@ -135,6 +137,12 @@ export function Header({ place, right }: { place: string | null; right?: ReactNo
           <span data-testid="badge-verified" className="shrink-0 inline-flex items-center gap-[0.8vh] text-foreground/80">
             <ShieldCheck style={{ width: `${BODY + 1.4}vh`, height: `${BODY + 1.4}vh`, color: LG_GREEN }} strokeWidth={1.8} />{V2.zakatVerified}
           </span>
+          {live && live.needs.length > 0 && (
+            <span data-testid="text-live-count" className="shrink-0 inline-flex items-center gap-[0.8vh] font-semibold text-foreground">
+              <span aria-hidden className="live-dot rounded-full" style={{ width: "1.1vh", height: "1.1vh", background: LG_GREEN }} />
+              {V2.liveCount(live.needs.length, live.location.source !== "none" ? live.location.label : null)}
+            </span>
+          )}
         </div>
       </div>
       {right}

@@ -59,6 +59,7 @@ export default function Home() {
         <>
           <Header
             place={place}
+            live={shown}
             zakat={!!shown && allZakat(shown.needs)}
             right={!screenMode && !embed && (
               <div className="chrome flex flex-col items-end gap-2.5 shrink-0">

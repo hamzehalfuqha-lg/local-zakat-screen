@@ -104,7 +104,9 @@ export async function getEligibleCampaigns(): Promise<RawCampaign[]> {
   const source = pickSource();
   const version = source.version?.() ?? 0;
   if (cache && Date.now() - cache.at < REFRESH_MS && cache.version === version) return cache.campaigns;
-  if (inflight) return inflight;
+  if (inflight) return cache ? cache.campaigns : inflight;
+  // Reloading all of LaunchGood takes ~40 s: keep serving the last data while it runs.
+  const stale = cache?.campaigns;
   inflight = (async () => {
     let all: RawCampaign[];
     try {
@@ -127,6 +129,10 @@ export async function getEligibleCampaigns(): Promise<RawCampaign[]> {
   })().finally(() => {
     inflight = null;
   });
+  if (stale) {
+    inflight.catch(() => {});
+    return stale;
+  }
   return inflight;
 }
 

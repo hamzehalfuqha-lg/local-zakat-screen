@@ -84,7 +84,7 @@ router.get("/v2/campaign-stats", async (_req, res) => {
   const eligible = await getEligibleCampaigns();
   const lg = launchGoodStats();
   res.set("Cache-Control", "no-store");
-  res.json(lg ? { source: "launchgood", ...lg } : { source: "other", pulled: eligible.length, active: eligible.length, local: eligible.length, shown: eligible.length, updatedAt: null });
+  res.json(lg ? { source: "launchgood", ...lg } : { source: "other", pulled: eligible.length, active: eligible.length, zakat: eligible.length, local: eligible.length, shown: eligible.length, shownZakat: eligible.length, updatedAt: null });
 });
 
 const masjidLimit = createLimiter(60, 10 * 60 * 1000);

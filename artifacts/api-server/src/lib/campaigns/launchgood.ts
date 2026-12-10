@@ -6,7 +6,8 @@ import type { CampaignSource, RawCampaign } from "./types";
 /**
  * Real campaigns from the LaunchGood API (api2.launchgood.com, OAuth client credentials).
  *
- * - Loads every active zakat-verified campaign (about 3,000, 100 per page).
+ * - Loads every active campaign (about 6,500, 100 per page; ~30% zakat-verified). Non-zakat ones
+ *   only show on screens set to "All local needs".
  * - Keeps only local ones: a city-level location with coordinates. Overseas appeals
  *   have no coordinates and never appear on a "near here" screen.
  * - Screen sentences come from AI-written, name-free copy (see need-copy.ts). A campaign
@@ -16,7 +17,7 @@ import type { CampaignSource, RawCampaign } from "./types";
 
 const BASE = process.env.LAUNCHGOOD_API_BASE || "https://api2.launchgood.com";
 const PAGE = 100;
-const MAX_PAGES = 60;
+const MAX_PAGES = 120;
 const HEADERS = { Accept: "application/json", "User-Agent": "LocalZakatScreen/1.0" };
 
 interface LgMoney { amountMinor: number; currency: string }
@@ -73,7 +74,7 @@ async function get<T>(path: string): Promise<T> {
 async function fetchAll(): Promise<LgCampaign[]> {
   const out: LgCampaign[] = [];
   for (let page = 0; page < MAX_PAGES; page++) {
-    const body = await get<{ data: LgCampaign[]; meta: { hasMore: boolean } }>(`/campaigns?zakatVerified=true&limit=${PAGE}&offset=${page * PAGE}`);
+    const body = await get<{ data: LgCampaign[]; meta: { hasMore: boolean } }>(`/campaigns?limit=${PAGE}&offset=${page * PAGE}`);
     out.push(...body.data);
     if (!body.meta.hasMore) break;
   }
@@ -99,9 +100,10 @@ async function withTaglines(cs: LgCampaign[]): Promise<CopyInput[]> {
 }
 
 let copyVersion = 0;
+let pulled: { at: number; list: LgCampaign[] } | null = null;
 
 /** Counts from the last LaunchGood load, for the settings drawer ("how many live campaigns did we pull"). */
-export interface LaunchGoodStats { pulled: number; active: number; local: number; shown: number; updatedAt: string }
+export interface LaunchGoodStats { pulled: number; active: number; zakat: number; local: number; shown: number; shownZakat: number; updatedAt: string }
 let lastStats: LaunchGoodStats | null = null;
 export const launchGoodStats = () => lastStats;
 let copyJob: Promise<void> | null = null;
@@ -141,17 +143,22 @@ export const launchGoodSource: CampaignSource = {
   name: "launchgood",
   version: () => copyVersion,
   load: async (): Promise<RawCampaign[]> => {
-    const fetched = await fetchAll();
+    // A copy-version bump reloads the screen data; reuse the pull if it is recent (a full pull is ~70 requests).
+    if (!pulled || Date.now() - pulled.at > 9 * 60 * 1000) pulled = { at: Date.now(), list: await fetchAll() };
+    const fetched = pulled.list;
     const all = fetched.filter((c) => c.status === "active" && isLocal(c));
     const copies = await readCopies(all.map((c) => ({ id: c.id, title: c.name })));
-    const missing = all.filter((c) => !copies.has(c.id));
+    // Zakat-verified first: they are what most screens show.
+    const missing = all.filter((c) => !copies.has(c.id)).sort((a, b) => Number(b.zakatVerified) - Number(a.zakatVerified));
     if (missing.length && !copyJob) {
       logger.info({ missing: missing.length }, "Writing screen copy for new LaunchGood campaigns in the background");
-      copyJob = withTaglines(missing)
-        .then(writeMissingCopies)
-        .then((n) => {
+      // In chunks so new needs appear on screens as each chunk lands, not after the whole backlog.
+      copyJob = (async () => {
+        for (let i = 0; i < missing.length; i += 60) {
+          const n = await writeMissingCopies(await withTaglines(missing.slice(i, i + 60)));
           if (n > 0) copyVersion++;
-        })
+        }
+      })()
         .catch((err) => logger.error({ err }, "Writing screen copy failed"))
         .finally(() => {
           copyJob = null;
@@ -170,7 +177,15 @@ export const launchGoodSource: CampaignSource = {
       }
     }
     logger.info({ local: all.length, withCopy: copies.size, shown: shown.length }, "LaunchGood campaigns loaded");
-    lastStats = { pulled: fetched.length, active: fetched.filter((c) => c.status === "active").length, local: all.length, shown: shown.length, updatedAt: new Date().toISOString() };
+    lastStats = {
+      pulled: fetched.length,
+      active: fetched.filter((c) => c.status === "active").length,
+      zakat: fetched.filter((c) => c.status === "active" && c.zakatVerified).length,
+      local: all.length,
+      shown: shown.length,
+      shownZakat: shown.filter((c) => c.zakatVerified).length,
+      updatedAt: new Date().toISOString(),
+    };
     return shown.map((c) => toRaw(c, copies.get(c.id)!));
   },
 };

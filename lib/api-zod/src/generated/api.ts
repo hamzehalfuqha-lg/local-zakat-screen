@@ -801,8 +801,10 @@ export const GetCampaignStatsResponse = zod.object({
   "source": zod.string(),
   "pulled": zod.int().describe('Zakat-verified campaigns returned by LaunchGood'),
   "active": zod.int(),
+  "zakat": zod.int().describe('Active and zakat-verified'),
   "local": zod.int().describe('Active ones with a city and map location'),
   "shown": zod.int().describe('Local ones that are personal or household needs (shown on screens)'),
+  "shownZakat": zod.int(),
   "updatedAt": zod.string().nullable()
 })
 

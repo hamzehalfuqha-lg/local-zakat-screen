@@ -55,15 +55,15 @@ function CampaignCounts({ onScreen }: { onScreen: number }) {
   if (!data) return null;
   const n = (x: number) => x.toLocaleString("en-US");
   const rows: [string, number][] = data.source === "launchgood"
-    ? [["Zakat-verified campaigns live on LaunchGood", data.active], ["With a city on the map (local)", data.local], ["Personal or household needs (can show on screens)", data.shown], ["On this screen now", onScreen]]
+    ? [["Campaigns live on LaunchGood", data.active], ["… zakat-verified", data.zakat], ["With a city on the map (local)", data.local], ["Personal or household needs", data.shown], ["… zakat-verified", data.shownZakat], ["On this screen now", onScreen]]
     : [["Campaigns loaded", data.pulled], ["On this screen now", onScreen]];
   return (
     <div data-testid="section-campaign-counts" className="rounded-lg border border-card-border bg-muted/40 px-3.5 py-3 text-[13px]">
       <span className="block font-semibold text-foreground mb-1.5">Live campaigns</span>
       {rows.map(([label, v]) => (
-        <div key={label} className="flex justify-between gap-3 py-0.5"><span className="text-muted-foreground">{label}</span><span data-testid={`count-${label.split(" ")[0].toLowerCase()}`} className="font-semibold tabular-nums">{n(v)}</span></div>
+        <div key={`${label}-${v}`} className="flex justify-between gap-3 py-0.5"><span className="text-muted-foreground">{label}</span><span data-testid={`count-${label.replace(/[^a-z]/gi, "").toLowerCase()}`} className="font-semibold tabular-nums">{n(v)}</span></div>
       ))}
-      <p className="mt-1.5 text-xs text-muted-foreground">Overseas appeals and masjid or organisation projects are left out. Radius goes up to 100 km; if it shows no more needs, there are none further out.</p>
+      <p className="mt-1.5 text-xs text-muted-foreground">Overseas appeals and masjid or organisation projects are left out. Non-zakat needs show only with "All local needs". Radius goes up to 100 km; if it shows no more needs, there are none further out.</p>
     </div>
   );
 }

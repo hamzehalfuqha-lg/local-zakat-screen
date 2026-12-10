@@ -804,7 +804,7 @@ components:
           description: The ?near= text that was asked for (even if it was not found)
     CampaignStats:
       type: object
-      required: [source, pulled, active, local, shown, updatedAt]
+      required: [source, pulled, active, zakat, local, shown, shownZakat, updatedAt]
       properties:
         source:
           type: string
@@ -813,12 +813,17 @@ components:
           description: Zakat-verified campaigns returned by LaunchGood
         active:
           type: integer
+        zakat:
+          type: integer
+          description: Active and zakat-verified
         local:
           type: integer
           description: Active ones with a city and map location
         shown:
           type: integer
           description: Local ones that are personal or household needs (shown on screens)
+        shownZakat:
+          type: integer
         updatedAt:
           type: [string, "null"]
     NearbyMasjids:
