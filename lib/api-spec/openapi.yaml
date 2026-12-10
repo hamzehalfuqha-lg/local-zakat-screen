@@ -708,7 +708,7 @@ components:
           description: Logo file name under the web app's /logos folder, if we have one
     LocalNeed:
       type: object
-      required: [id, sentence, neighbourhood, category, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, zakatEligible, verifier, metAt, accountId, accountName]
+      required: [id, sentence, shortSentence, neighbourhood, category, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, zakatEligible, verifier, metAt, accountId, accountName]
       properties:
         id:
           type: string
@@ -719,6 +719,9 @@ components:
           type: string
         sentence:
           type: string
+        shortSentence:
+          type: string
+          description: Same sentence without place or distance (the TV shows those separately)
         neighbourhood:
           type: string
         category:

@@ -14,6 +14,8 @@ export interface LocalNeed {
   accountId: string;
   accountName: string;
   sentence: string;
+  /** Same sentence without place or distance (the TV shows those separately) */
+  shortSentence: string;
   neighbourhood: string;
   category: NeedCategory;
   goal: number;

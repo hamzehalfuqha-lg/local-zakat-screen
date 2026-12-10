@@ -188,6 +188,11 @@ export function needSentenceV2(who: string | null, place: { distance: string } |
   return `${who ?? "A neighbour"} in ${place.neighbourhood} ${verb}${tail}.`;
 }
 
+/** TV sentence without place or distance (shown separately on the card): "A mother of three needs help to keep her home." */
+export function needSentenceShort(who: string | null, purpose: string | null, met = false): string {
+  return `${who ?? "A neighbour"} ${met ? "needed help" : "needs help"}${purpose ? ` ${purpose}` : ""}.`;
+}
+
 // ---------- Phone page after a scan ----------
 
 export const NEED_PAGE = {

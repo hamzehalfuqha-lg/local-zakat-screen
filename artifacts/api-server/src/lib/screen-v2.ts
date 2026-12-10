@@ -1,4 +1,4 @@
-import { needSentenceV2 } from "@workspace/content";
+import { needSentenceShort, needSentenceV2 } from "@workspace/content";
 import { getActiveCampaigns, getEligibleCampaigns, REFRESH_MS, type RawCampaign } from "./campaigns";
 import type { NeedCategory } from "./campaigns/types";
 
@@ -6,6 +6,7 @@ import type { NeedCategory } from "./campaigns/types";
 export interface LocalNeed {
   id: string;
   sentence: string;
+  shortSentence: string;
   neighbourhood: string;
   category: NeedCategory;
   goal: number;
@@ -104,6 +105,7 @@ function toNeed(c: RawCampaign, distanceKm: number | null): LocalNeed {
   return {
     id: c.id,
     sentence: needSentenceV2(c.who ?? null, place, c.purpose ?? null, met),
+    shortSentence: needSentenceShort(c.who ?? null, c.purpose ?? null, met),
     neighbourhood: c.city,
     category: c.category ?? guessCategory(c.title),
     goal: c.goal,

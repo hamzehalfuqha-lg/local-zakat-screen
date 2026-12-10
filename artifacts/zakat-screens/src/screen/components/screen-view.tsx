@@ -60,6 +60,12 @@ function Bar({ pct, h = 1 }: { pct: number; h?: number }) {
   );
 }
 
+/** "8 km away", or the neighbourhood when the screen has no location. */
+function whereText(need: LocalNeed): string {
+  if (need.distanceKm == null) return need.neighbourhood;
+  return need.distanceKm < 1 ? "Under 1 km away" : `${Math.round(need.distanceKm)} km away`;
+}
+
 function Tag({ need, size = BODY }: { need: LocalNeed; size?: number }) {
   const style = { fontSize: `${size}vh`, padding: "0.35vh 1.2vh" };
   if (need.urgent) return <span data-testid={`tag-urgent-${need.id}`} className="urgent-tag inline-block max-w-full truncate rounded-full font-semibold whitespace-nowrap" style={style}>{urgentLabel(need.neededBy)}</span>;
@@ -190,8 +196,8 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
 function BoardCard({ need, boardId, i, zakatEach }: { need: LocalNeed; boardId: string; i: number; zakatEach: boolean }) {
   return (
     <article data-testid={`card-need-${need.id}`} className={`rise relative h-full min-h-0 rounded-[2vh] lg-card flex flex-col ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "2.2vh 1.4vw", animationDelay: `${i * 120}ms` }}>
-      <CardTop category={need.category} tag={<Tag need={need} size={BODY - 0.6} />} />
-      <p className="shrink-0 font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: SENT, lineHeight: 1.22, height: `calc(${SENT} * 1.22 * 4)`, display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical" }}>{need.sentence}</p>
+      <CardTop category={need.category} where={whereText(need)} tag={<Tag need={need} size={BODY - 0.6} />} />
+      <p className="shrink-0 font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: SENT, lineHeight: 1.22, height: `calc(${SENT} * 1.22 * 4)`, display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical" }}>{need.shortSentence}</p>
       <p data-testid={`text-to-go-${need.id}`} className="shrink-0 font-serif font-bold text-foreground mt-[1.6vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
         {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
       </p>
@@ -256,9 +262,9 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
       <div className="min-h-0 flex flex-col">
         <div key={need.id} data-testid={`card-need-${need.id}`} className={`rise flex-1 min-h-0 rounded-[2.4vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "4vh 3vw", gap: "3vw" }}>
           <div className="flex-1 min-w-0 flex flex-col">
-            <SingleArt category={need.category} />
+            <SingleArt category={need.category} where={whereText(need)} />
             {(need.urgent || almostThere(need)) && <div className="mt-[2vh]"><Tag need={need} size={2.6} /></div>}
-            <h2 data-testid="text-need-sentence" className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: "5vh", lineHeight: 1.15 }}>{need.sentence}</h2>
+            <h2 data-testid="text-need-sentence" className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: "5vh", lineHeight: 1.15 }}>{need.shortSentence}</h2>
             <p data-testid={`text-to-go-${need.id}`} className="font-serif font-bold text-foreground mt-[3.4vh]" style={{ fontSize: "6.4vh", lineHeight: 1 }}>
               {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
             </p>
@@ -289,8 +295,8 @@ function RowCard({ need, boardId, zakatEach }: { need: LocalNeed; boardId: strin
   return (
     <article data-testid={`card-need-${need.id}`} className={`rounded-[2vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ height: `${ROW_H}vh`, marginBottom: `${ROW_GAP}vh`, padding: "2.4vh 2vw", gap: "2.4vw" }}>
       <div className="flex-1 min-w-0 flex flex-col">
-        <CardTop category={need.category} tag={<Tag need={need} size={BODY - 0.4} />} />
-        <p className="font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: "3vh", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{need.sentence}</p>
+        <CardTop category={need.category} where={whereText(need)} tag={<Tag need={need} size={BODY - 0.4} />} />
+        <p className="font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: "3vh", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{need.shortSentence}</p>
         <p data-testid={`text-to-go-${need.id}`} className="font-serif font-bold text-foreground mt-[1.4vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
           {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
         </p>
