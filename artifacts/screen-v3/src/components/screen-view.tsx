@@ -193,7 +193,7 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
           <p data-testid="text-met-month" className="font-serif font-extrabold mt-[0.4vh]" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: "7vh", lineHeight: 1 }}>{met}</p>
           <p className="text-foreground/85 mt-[0.8vh]" style={{ fontSize: `${BODY + 0.1}vh`, lineHeight: 1.3 }}>
             <span className="font-semibold text-foreground">{V2.metThisMonth(met, place)}</span>
-            {(() => { const [a, n, b] = V2.withGivers(data.peopleGave); return <>{a}<span data-testid="text-people-gave" className="font-bold text-foreground">{n}</span>{b}</>; })()}
+            {(() => { const [a, n, b] = V2.withGivers(data.peopleGave); return <>{a}<span data-testid="text-people-gave" className="font-bold" style={{ color: `var(--brand, ${LG_GREEN})` }}>{n}</span>{b}</>; })()}
           </p>
         </div>
       ) : (
