@@ -79,7 +79,7 @@ function VerifierMark({ need, size }: { need: LocalNeed; size: string }) {
   const v = need.verifier!;
   const box = { width: size, height: size, borderRadius: "22%" } as const;
   if (v.type === "org" && v.logo) {
-    return <img src={`${import.meta.env.BASE_URL}logos/${v.logo}`} alt="" className="shrink-0 bg-white object-contain border border-card-border" style={box} />;
+    return <img src={`${import.meta.env.BASE_URL}logos/${v.logo}`} alt="" className="shrink-0 object-contain" style={box} />;
   }
   if (v.type === "local_volunteer" || !v.name) {
     return (
