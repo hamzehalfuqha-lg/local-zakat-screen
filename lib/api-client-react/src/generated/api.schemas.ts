@@ -193,6 +193,11 @@ export interface LocalScreen {
   /** People who gave to the needs shown (open and met) */
   peopleGave: number;
   radiusKm: number;
+  /**
+     * All live LaunchGood campaigns within radiusKm (respecting zakatOnly), including ones not shown on screens. Null without an area or LaunchGood data.
+     * @nullable
+     */
+  liveInArea?: number | null;
   zakatOnly: boolean;
   refreshSeconds: number;
   generatedAt: string;

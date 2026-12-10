@@ -1,4 +1,5 @@
 import { needSentenceShort, needSentenceV2 } from "@workspace/content";
+import { launchGoodLivePoints } from "./campaigns/launchgood";
 import { getActiveCampaigns, getEligibleCampaigns, REFRESH_MS, type RawCampaign } from "./campaigns";
 import type { NeedCategory } from "./campaigns/types";
 import { iconUrlFor } from "./campaigns/need-icons";
@@ -189,6 +190,14 @@ export async function buildLocalScreen(input: LocalScreenInput) {
     .map((n) => ({ ...n, urgent: false }))
     .sort((a, b) => (b.metAt ?? "").localeCompare(a.metAt ?? ""));
   const month = new Date().toISOString().slice(0, 7);
+  // All live LaunchGood campaigns in this area (same radius and zakat setting), including ones
+  // the screen can't show (masjid/organisation projects). Null when there is no area or no LaunchGood data.
+  let liveInArea: number | null = null;
+  const points = launchGoodLivePoints();
+  if (located && input.point && points.length) {
+    const { lat, lng } = input.point;
+    liveInArea = points.filter((p) => (!input.zakatOnly || p.zakat) && haversineKm(lat, lng, p.lat, p.lng) <= radiusKm).length;
+  }
 
   return {
     location,
@@ -198,6 +207,7 @@ export async function buildLocalScreen(input: LocalScreenInput) {
     metThisMonth: recentlyMet.filter((n) => n.metAt?.startsWith(month)).length,
     peopleGave: local.reduce((s, n) => s + n.donorCount, 0),
     radiusKm,
+    liveInArea,
     zakatOnly: input.zakatOnly,
     refreshSeconds: REFRESH_MS / 1000,
     generatedAt: new Date(),

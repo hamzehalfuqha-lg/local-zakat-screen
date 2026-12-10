@@ -41,7 +41,7 @@
 
 - Masjid name from postcode (Dec 10): `GET /api/v2/masjids?near=` (`lib/masjids.ts`) lists masjids within 5 km, nearest first: Google Places (New) Text Search when `GOOGLE_MAPS_API_KEY` is set, else OpenStreetMap Overpass (mail.ru mirror; main server often busy), else Nominatim name search. Cached in memory 24 h; first lookup can take ~25 s. Screen shows "Is this screen at…" chips (setup chrome only, hidden in screen mode) when a postcode is set and no name; a pick sets `placeName` (title "People near X need help"); "Skip" remembers the postcode. Never auto-picks: one postcode often has several masjids and OSM misses some (e.g. Baitul Mukarram, Hamtramck). `?place=` in the link sets the name directly.
 
-- Header shows "N live needs near <area>" (pulsing green dot) = needs on this screen after filters. Live campaign counts: `GET /api/v2/campaign-stats` (counts from the last LaunchGood load: pulled / active / local / shown) shown as "Live campaigns" in the settings drawer with "On this screen now". Side-panel givers line uses the area label, not the masjid name.
+- Header shows "37 live campaigns near <area> · 4 on this screen" (pulsing green dot). Total = `LocalScreen.liveInArea`: every live local LaunchGood campaign (before the AI check) within the screen radius, respecting zakatOnly. Live campaign counts: `GET /api/v2/campaign-stats` (counts from the last LaunchGood load: pulled / active / local / shown) shown as "Live campaigns" in the settings drawer with "On this screen now". Side-panel givers line uses the area label, not the masjid name.
 
 ## v2 preview (`artifacts/screen-v2`, served at `/v2/`; not yet approved, `/` is unchanged)
 
@@ -73,6 +73,8 @@
 - QR redirect adds utm_source=masjid_screen&utm_medium=qr&utm_campaign=[boardId].
 
 ## Gotchas
+
+- LaunchGood API limit: 1,000 requests/hour (`ratelimit-*` / `retry-after` headers). A full pull is ~70 requests (every 15 min, cached in the OS temp dir across restarts); per-campaign tagline lookups stop under 300 left / 500 sent per hour. A 429 with a long retry-after pauses all calls until reset.
 
 - Nominatim has poor Canadian postal-code coverage; Canadian codes fall back to an FSA centroid from Zippopotam.us. All lookups are cached in `geocode_cache`.
 - `drizzle-kit push` stops on an interactive prompt when adding a unique column to a non-empty table; add such columns with SQL first, then push shows "No changes".

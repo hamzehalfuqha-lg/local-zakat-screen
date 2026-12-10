@@ -7,8 +7,12 @@ export const V2 = {
   notFound: (q: string) => `We couldn't find “${q}”. Showing all verified needs.`,
   change: "Change",
   nearPlaceholder: "Postcode or suburb",
-  /** Header count: "14 live needs near Hamtramck". */
-  liveCount: (n: number, area: string | null) => `${n.toLocaleString("en-US")} live ${n === 1 ? "need" : "needs"} ${area ? `near ${area}` : "right now"}`,
+  /** Header count: "37 live campaigns near Hamtramck · 4 on this screen". `total` = every live LaunchGood campaign in the area. */
+  liveCount: (total: number | null, onScreen: number, area: string | null) => {
+    const where = area ? `near ${area}` : "right now";
+    if (total == null || total <= onScreen) return `${onScreen.toLocaleString("en-US")} live ${onScreen === 1 ? "campaign" : "campaigns"} ${where}`;
+    return `${total.toLocaleString("en-US")} live campaigns ${where} · ${onScreen.toLocaleString("en-US")} on this screen`;
+  },
   promptTitle: "Where is this screen?",
   masjidAsk: "Is this screen at…",
   masjidLooking: "Looking for masjids near this postcode…",

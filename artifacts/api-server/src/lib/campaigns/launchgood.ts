@@ -1,3 +1,6 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { logger } from "../logger";
 import { readCopies, writeMissingCopies, type CopyInput } from "./need-copy";
 import { drawMissingIcons, iconsEnabled, readIcons } from "./need-icons";
@@ -62,13 +65,56 @@ async function getToken(): Promise<string> {
 
 async function get<T>(path: string): Promise<T> {
   const call = async () => fetch(`${BASE}${path}`, { headers: { ...HEADERS, Authorization: `Bearer ${await getToken()}` } });
+  if (Date.now() < blockedUntil) throw new Error(`LaunchGood rate limit: waiting until ${new Date(blockedUntil).toISOString()}`);
+  sent.push(Date.now());
   let res = await call();
+  const left = Number(res.headers.get("ratelimit-remaining"));
+  if (Number.isFinite(left) && res.headers.has("ratelimit-remaining")) remaining = left;
   if (res.status === 401) {
     token = null; // revoked or rotated: get a fresh one once
     res = await call();
   }
+  // Rate limited (1,000 requests/hour): short waits are retried; long ones stop all calls until the reset.
+  for (let i = 0; res.status === 429 && i < 3; i++) {
+    const after = Number(res.headers.get("retry-after")) || 5 * 2 ** i;
+    if (after > 30) {
+      blockedUntil = Date.now() + after * 1000;
+      logger.warn({ retryAfterSec: after }, "LaunchGood rate limit reached; pausing calls");
+      break;
+    }
+    await sleep(after * 1000);
+    res = await call();
+  }
   if (!res.ok) throw new Error(`LaunchGood ${path} failed: ${res.status}`);
   return (await res.json()) as T;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * LaunchGood allows 1,000 requests an hour. A full pull is ~70 requests; the rest of the budget
+ * goes to taglines for new campaigns, which stop (copy is then written from the title alone)
+ * once LaunchGood reports fewer than 300 left or we sent 500 in the last hour.
+ */
+let blockedUntil = 0;
+let remaining = Infinity;
+const sent: number[] = [];
+function taglineBudgetLeft(): boolean {
+  const hourAgo = Date.now() - 60 * 60 * 1000;
+  while (sent.length && sent[0]! < hourAgo) sent.shift();
+  return remaining >= 300 && sent.length < 500 && Date.now() >= blockedUntil;
+}
+
+/** The last full pull, kept on disk so a server restart doesn't pull all ~70 pages again (LaunchGood rate-limits). */
+const PULL_FILE = join(tmpdir(), "launchgood-pull.json");
+const PULL_MAX_AGE_MS = 15 * 60 * 1000; // ~280 requests/hour for pulls
+async function readPullFile(): Promise<{ at: number; list: LgCampaign[] } | null> {
+  try {
+    const saved = JSON.parse(await readFile(PULL_FILE, "utf8")) as { at: number; list: LgCampaign[] };
+    return Date.now() - saved.at < PULL_MAX_AGE_MS ? saved : null;
+  } catch {
+    return null;
+  }
 }
 
 async function fetchAll(): Promise<LgCampaign[]> {
@@ -89,6 +135,11 @@ async function withTaglines(cs: LgCampaign[]): Promise<CopyInput[]> {
   const out: CopyInput[] = [];
   for (const c of cs) {
     let tagline: string | null = null;
+    if (!taglineBudgetLeft()) {
+      out.push({ id: c.id, title: c.name, tagline: null, location: c.location ?? "", categories: c.categories });
+      continue;
+    }
+    await sleep(300); // one request at a time, spaced out
     try {
       tagline = (await get<{ tagline: string | null }>(`/campaigns/${encodeURIComponent(c.id)}`)).tagline ?? null;
     } catch (err) {
@@ -106,6 +157,10 @@ let pulled: { at: number; list: LgCampaign[] } | null = null;
 export interface LaunchGoodStats { pulled: number; active: number; zakat: number; local: number; shown: number; shownZakat: number; updatedAt: string }
 let lastStats: LaunchGoodStats | null = null;
 export const launchGoodStats = () => lastStats;
+/** Every live local campaign from the last pull (before the AI "personal need" check), for area counts. */
+export interface LivePoint { lat: number; lng: number; zakat: boolean }
+let livePoints: LivePoint[] = [];
+export const launchGoodLivePoints = () => livePoints;
 let copyJob: Promise<void> | null = null;
 
 function toRaw(c: LgCampaign, copy: { who: string | null; purpose: string | null; category: RawCampaign["category"] }): RawCampaign {
@@ -144,9 +199,16 @@ export const launchGoodSource: CampaignSource = {
   version: () => copyVersion,
   load: async (): Promise<RawCampaign[]> => {
     // A copy-version bump reloads the screen data; reuse the pull if it is recent (a full pull is ~70 requests).
-    if (!pulled || Date.now() - pulled.at > 9 * 60 * 1000) pulled = { at: Date.now(), list: await fetchAll() };
+    if (!pulled || Date.now() - pulled.at > PULL_MAX_AGE_MS) {
+      pulled = (await readPullFile()) ?? { at: Date.now(), list: await fetchAll() };
+      const toSave = pulled;
+      mkdir(tmpdir(), { recursive: true })
+        .then(() => writeFile(PULL_FILE, JSON.stringify(toSave)))
+        .catch((err) => logger.warn({ err }, "Could not save LaunchGood pull"));
+    }
     const fetched = pulled.list;
     const all = fetched.filter((c) => c.status === "active" && isLocal(c));
+    livePoints = all.map((c) => ({ lat: c.latitude!, lng: c.longitude!, zakat: c.zakatVerified === true }));
     const copies = await readCopies(all.map((c) => ({ id: c.id, title: c.name })));
     // Zakat-verified first: they are what most screens show.
     const missing = all.filter((c) => !copies.has(c.id)).sort((a, b) => Number(b.zakatVerified) - Number(a.zakatVerified));

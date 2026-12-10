@@ -127,7 +127,7 @@ function Badges({ need, size = BODY - 0.1, stack = true, zakatEach = false }: { 
 // ---------- header + side panel ----------
 
 /** `zakat` is still accepted from callers; the verified line now always shows. */
-/** `live`: the screen data, for the "14 live needs near Hamtramck" count. */
+/** `live`: the screen data, for the "37 live campaigns near Hamtramck · 4 on this screen" count. */
 export function Header({ place, right, live }: { place: string | null; right?: ReactNode; zakat?: boolean; live?: LocalScreen }) {
   return (
     <div className="flex justify-between items-start gap-[3vw] shrink-0">
@@ -140,7 +140,7 @@ export function Header({ place, right, live }: { place: string | null; right?: R
           {live && live.needs.length > 0 && (
             <span data-testid="text-live-count" className="shrink-0 inline-flex items-center gap-[0.8vh] font-semibold text-foreground">
               <span aria-hidden className="live-dot rounded-full" style={{ width: "1.1vh", height: "1.1vh", background: LG_GREEN }} />
-              {V2.liveCount(live.needs.length, live.location.source !== "none" ? live.location.label : null)}
+              {V2.liveCount(live.liveInArea ?? null, live.needs.length, live.location.source !== "none" ? live.location.label : null)}
             </span>
           )}
         </div>

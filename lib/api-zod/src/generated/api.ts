@@ -788,6 +788,7 @@ export const GetLocalScreenResponse = zod.object({
   "metThisMonth": zod.int(),
   "peopleGave": zod.int().describe('People who gave to the needs shown (open and met)'),
   "radiusKm": zod.int(),
+  "liveInArea": zod.int().nullish().describe('All live LaunchGood campaigns within radiusKm (respecting zakatOnly), including ones not shown on screens. Null without an area or LaunchGood data.'),
   "zakatOnly": zod.boolean(),
   "refreshSeconds": zod.int(),
   "generatedAt": zod.coerce.date()
@@ -1012,6 +1013,7 @@ export const GetSavedScreenResponse = zod.object({
   "metThisMonth": zod.int(),
   "peopleGave": zod.int().describe('People who gave to the needs shown (open and met)'),
   "radiusKm": zod.int(),
+  "liveInArea": zod.int().nullish().describe('All live LaunchGood campaigns within radiusKm (respecting zakatOnly), including ones not shown on screens. Null without an area or LaunchGood data.'),
   "zakatOnly": zod.boolean(),
   "refreshSeconds": zod.int(),
   "generatedAt": zod.coerce.date()

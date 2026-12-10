@@ -871,6 +871,10 @@ components:
           description: People who gave to the needs shown (open and met)
         radiusKm:
           type: integer
+        liveInArea:
+          type: integer
+          nullable: true
+          description: All live LaunchGood campaigns within radiusKm (respecting zakatOnly), including ones not shown on screens. Null without an area or LaunchGood data.
         zakatOnly:
           type: boolean
         refreshSeconds:
