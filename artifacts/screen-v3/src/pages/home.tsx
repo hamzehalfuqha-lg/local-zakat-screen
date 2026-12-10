@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getGetLocalScreenQueryKey, useGetLocalScreen, type LocalScreen } from "@workspace/api-client-react";
 import { V2 } from "@/content";
 import { readSettings, writeSettings, type ScreenSettings } from "@/lib/fmt";
-import { Celebration, Header, ScreenBody, SkeletonBody, useCelebration } from "@/components/screen-view";
+import { allZakat, Celebration, Header, ScreenBody, SkeletonBody, useCelebration } from "@/components/screen-view";
 import { GearButton, ScreenModeButton, ScreenShell } from "@/components/screen-shell";
 import { SettingsDrawer } from "@/components/settings-drawer";
 import { NearBox } from "@/components/near-box";
@@ -46,7 +46,9 @@ export default function Home() {
   const celebrating = useCelebration(shown);
   const unknown = !!data && (data.location.source === "none" || data.notFound);
   const place = settings.placeName.trim() || data?.location.label || null;
-  const focusNear = () => document.getElementById("near-input")?.focus();
+  // One place to type the area: the big prompt when we don't know it yet, otherwise "Change" opens a small box.
+  const [editingNear, setEditingNear] = useState(false);
+  const submitNear = (near: string) => { update({ ...settings, near }); setEditingNear(false); };
 
   return (
     <ScreenShell brandColor={settings.brandColor} onGear={() => setDrawer(true)}>
@@ -54,14 +56,15 @@ export default function Home() {
         <>
           <Header
             place={place}
+            zakat={!!shown && allZakat(shown.needs)}
             right={!screenMode && !embed && (
               <div className="chrome flex flex-col items-end gap-2.5 shrink-0">
                 <div className="flex items-center gap-2">
-                  <NearBox value={settings.near} onSubmit={(near) => update({ ...settings, near })} inputId="near-input" />
+                  {editingNear && !unknown && <NearBox value={settings.near} onSubmit={submitNear} inputId="near-input" autoFocus />}
                   <ScreenModeButton onClick={enter} />
                   <GearButton onClick={() => setDrawer(true)} />
                 </div>
-                <LocationLine data={data} onChange={focusNear} />
+                {!unknown && !editingNear && <LocationLine data={data} onChange={() => setEditingNear(true)} />}
               </div>
             )}
           />
@@ -71,7 +74,7 @@ export default function Home() {
                 <p className="font-serif font-semibold text-foreground" style={{ fontSize: "3vh" }}>{V2.promptTitle}</p>
                 <p className="text-muted-foreground font-sans text-sm mt-1">{V2.promptText}</p>
               </div>
-              <NearBox big value={settings.near} onSubmit={(near) => update({ ...settings, near })} />
+              <NearBox big value={settings.near} onSubmit={submitNear} />
             </div>
           )}
           {isLoading && !data ? <SkeletonBody /> : isError && !data ? (

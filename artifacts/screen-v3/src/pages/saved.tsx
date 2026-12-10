@@ -1,7 +1,7 @@
 import { useParams } from "wouter";
 import { getGetSavedScreenQueryKey, useGetSavedScreen } from "@workspace/api-client-react";
 import { V2 } from "@/content";
-import { Celebration, Header, ScreenBody, SkeletonBody, useCelebration } from "@/components/screen-view";
+import { allZakat, Celebration, Header, ScreenBody, SkeletonBody, useCelebration } from "@/components/screen-view";
 import { ScreenModeButton, ScreenShell } from "@/components/screen-shell";
 
 export default function SavedScreenPage() {
@@ -21,7 +21,7 @@ export default function SavedScreenPage() {
     <ScreenShell brandColor={s?.brandColor ?? null}>
       {({ screenMode, enter }) => (
         <>
-          <Header place={s?.placeName || data?.data.location.label || null} right={!screenMode && data && <div className="chrome"><ScreenModeButton onClick={enter} /></div>} />
+          <Header zakat={!!data && allZakat(data.data.needs)} place={s?.placeName || data?.data.location.label || null} right={!screenMode && data && <div className="chrome"><ScreenModeButton onClick={enter} /></div>} />
           {isLoading ? <SkeletonBody /> : isError || !data ? (
             <div data-testid="state-error" className="flex-1 flex flex-col items-center justify-center text-center">
               <div className="arch-rule w-[18vw] mb-[3vh]" />
