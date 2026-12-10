@@ -1,7 +1,7 @@
 /** v2 screen wording. Plain and short: readable from across a room in 3 seconds. */
 export const V2 = {
   header: "People near here need help",
-  sub: (place: string | null) => (place ? `Verified local needs · ${place}` : "Verified local needs"),
+  sub: (place: string | null) => place ?? "",
   showingNear: (label: string) => `Showing needs near ${label}`,
   showingAll: "Showing all verified needs, soonest needed first",
   notFound: (q: string) => `We couldn't find “${q}”. Showing all verified needs.`,
