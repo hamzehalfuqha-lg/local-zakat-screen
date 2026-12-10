@@ -138,34 +138,35 @@ export function Header({ place, right }: { place: string | null; right?: ReactNo
   );
 }
 
-/** "Need zakat?" block. Its QR grows to fill the panel's free height, so there is no empty gap. */
-function AskQr({ boardId }: { boardId: string }) {
+/** Seconds each of the two extra QR codes ("Need zakat?", "Start a fundraiser") stays in the side panel. */
+const EXTRA_MS = PAGE_MS * 2;
+
+/**
+ * The side panel's one secondary QR. It takes turns between "Need zakat?" and "Start a local
+ * fundraiser" so the screen never shows more than one non-donation code. Deliberately quieter
+ * than the need cards: smaller code, grey frame, plain text label instead of a button.
+ */
+function ExtraQr({ boardId }: { boardId: string }) {
+  const [which, setWhich] = useState<"ask" | "start">("ask");
+  useEffect(() => {
+    const t = setInterval(() => setWhich((w) => (w === "ask" ? "start" : "ask")), EXTRA_MS);
+    return () => clearInterval(t);
+  }, []);
+  const ask = which === "ask";
+  const heading = ask ? V2.askHeading : V2.startHeading;
+  const text = ask ? V2.askText : V2.startText;
+  const url = ask ? askUrl(boardId) : startUrl(boardId);
+  const label = ask ? V2.askQrLabel : V2.startQrLabel;
   return (
-    <div data-testid="panel-ask" className="flex-1 min-h-0 flex flex-col items-center text-center">
-      <p className="shrink-0 font-serif font-bold text-foreground" style={{ fontSize: "3vh", lineHeight: 1.1 }}>{V2.askHeading}</p>
-      <p className="shrink-0 text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY - 0.2}vh`, lineHeight: 1.25 }}>{V2.askText}</p>
+    <div key={which} data-testid={ask ? "panel-ask" : "panel-start"} className="fade-in flex-1 min-h-0 flex flex-col items-center text-center">
+      <p className="shrink-0 font-serif font-bold text-foreground" style={{ fontSize: "2.7vh", lineHeight: 1.1 }}>{heading}</p>
+      <p className="shrink-0 text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY - 0.3}vh`, lineHeight: 1.25 }}>{text}</p>
       <div className="flex-1 min-h-0 w-full flex items-center justify-center mt-[1.2vh]">
-        <div className="bg-white rounded-[0.8vh] border border-card-border aspect-square" style={{ height: "min(24vh, 100%)", maxWidth: "100%" }}>
-          <QRCodeSVG value={askUrl(boardId)} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
+        <div className="bg-white rounded-[0.8vh] border-2 border-muted-foreground/25 aspect-square" style={{ height: "min(17vh, 100%)", maxWidth: "100%" }}>
+          <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#3f3f46" style={{ width: "100%", height: "100%" }} />
         </div>
       </div>
-      <span className="shrink-0 mt-[1vh] lg-pill border-2 border-foreground text-foreground" style={{ fontSize: `${BODY - 0.3}vh`, padding: "0.6vh 1.6vh" }}>{V2.askQrLabel}</span>
-    </div>
-  );
-}
-
-/** A slim strip under the needs: scan to start a local fundraiser on LaunchGood (guided by Aya). */
-function StartStrip({ boardId }: { boardId: string }) {
-  return (
-    <div data-testid="panel-start" className="shrink-0 mt-[1.2vh] rounded-[1.6vh] bg-secondary flex items-center gap-[1.2vw]" style={{ padding: "1vh 1.2vw" }}>
-      <div className="bg-white rounded-[0.8vh] border border-card-border shrink-0" style={{ width: "8.5vh", height: "8.5vh" }}>
-        <QRCodeSVG value={startUrl(boardId)} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-serif font-bold text-foreground truncate" style={{ fontSize: `${BODY + 0.4}vh`, lineHeight: 1.15 }}>{V2.startHeading}</p>
-        <p className="text-muted-foreground mt-[0.4vh] truncate" style={{ fontSize: `${BODY - 0.2}vh`, lineHeight: 1.25 }}>{V2.startText}</p>
-      </div>
-      <span className="shrink-0 lg-pill border-2 border-foreground text-foreground whitespace-nowrap" style={{ fontSize: `${BODY - 0.3}vh`, padding: "0.6vh 1.6vh" }}>{V2.startQrLabel}</span>
+      <span className="shrink-0 mt-[0.8vh] text-muted-foreground font-semibold" style={{ fontSize: `${BODY - 0.3}vh` }}>{label}</span>
     </div>
   );
 }
@@ -208,7 +209,7 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
       )}
       </section>
       <section className="flex-1 min-h-0 flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
-        <AskQr boardId={boardId} />
+        <ExtraQr boardId={boardId} />
         <div className="shrink-0 border-t border-card-border mt-[1.6vh] pt-[1.6vh]"><GivenOn /></div>
       </section>
     </aside>
@@ -226,7 +227,7 @@ function BoardCard({ need, boardId, i, zakatEach }: { need: LocalNeed; boardId: 
         {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
       </p>
       <div className="mt-[1vh]"><Bar pct={need.percentFunded} /></div>
-      <FitQr url={scanUrl(boardId, need.id)} maxVh={21} testId={`qr-need-${need.id}`} />
+      <FitQr url={scanUrl(boardId, need.id)} maxVh={26} testId={`qr-need-${need.id}`} />
       <div className="shrink-0 border-t border-card-border mt-[1.8vh] pt-[1.4vh]"><Badges need={need} size={BODY - 0.5} zakatEach={zakatEach} /></div>
     </article>
   );
@@ -298,7 +299,6 @@ function BoardStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
           {page.map((n, i) => <BoardCard key={n.id} need={n} boardId={boardId} i={i} zakatEach={!allZakat(data.needs)} />)}
         </div>
         <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><PageTimer n={pages.length} at={at} perPageSec={PAGE_MS / 1000} /></div>
-        <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />
     </div>
@@ -328,7 +328,6 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
           <Qr url={scanUrl(boardId, need.id)} sizeVh={46} testId={`qr-need-${need.id}`} />
         </div>
         <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><PageTimer n={data.needs.length} at={at} perPageSec={PAGE_MS / 1000} /></div>
-        <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />
     </div>
@@ -375,7 +374,6 @@ function VerticalStyle({ data, boardId }: { data: LocalScreen; boardId: string }
           </div>
         </div>
         {move && <LoopNote sec={needs.length * UP_SEC} />}
-        <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />
     </div>
@@ -400,7 +398,6 @@ function HorizontalStyle({ data, boardId }: { data: LocalScreen; boardId: string
           </div>
         </div>
         {move && <LoopNote sec={needs.length * ACROSS_SEC} />}
-        <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />
     </div>

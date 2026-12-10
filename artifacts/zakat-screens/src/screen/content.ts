@@ -50,12 +50,11 @@ export const V2 = {
   backIn: (when: string) => `Each page shows again every ${when}`,
 };
 
-/** "45 seconds", "1 minute", "about 3 minutes". */
+/** "45 seconds", "1 minute", "3 minutes" (rounded). */
 export function duration(sec: number): string {
   if (sec < 60) return `${Math.round(sec / 5) * 5 || 5} seconds`;
   const min = Math.round(sec / 60);
-  if (sec % 60 === 0) return min === 1 ? "1 minute" : `${min} minutes`;
-  return `about ${min} ${min === 1 ? "minute" : "minutes"}`;
+  return min === 1 ? "1 minute" : `${min} minutes`;
 }
 
 /** Screen settings → campaigns (pilot). Venue-facing, never shown on the public screen. */
