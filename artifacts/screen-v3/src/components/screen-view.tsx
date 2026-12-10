@@ -183,6 +183,37 @@ function GivenOn({ size = 3.4 }: { size?: number }) {
   );
 }
 
+/**
+ * Shown instead of the "Alhamdulillah" count when no need was met this month: a short hadith
+ * encouraging giving (rotates with the extra QR), then the givers count.
+ */
+function Saying({ peopleGave, place }: { peopleGave: number; place: string | null }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((x) => (x + 1) % V2.sayings.length), EXTRA_MS);
+    return () => clearInterval(t);
+  }, []);
+  const saying = V2.sayings[i]!;
+  const [n, rest] = V2.giversLine(peopleGave, place);
+  return (
+    <div data-testid="panel-saying" className="shrink-0 text-center">
+      <p className="font-semibold uppercase" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.5}vh`, letterSpacing: "0.08em" }}>
+        <span aria-hidden className="block mb-[0.6vh]" style={{ fontSize: "2.2em", lineHeight: 1, letterSpacing: 0 }}>🤲</span>
+        {V2.sayingEyebrow}
+      </p>
+      <div key={i} className="fade-in">
+        <p data-testid="text-saying" className="font-serif font-bold text-foreground mt-[1vh]" style={{ fontSize: "2.5vh", lineHeight: 1.25 }}>“{saying.text}”</p>
+        <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY - 0.5}vh` }}>{saying.source}</p>
+      </div>
+      {peopleGave > 0 && (
+        <p className="text-foreground/85 mt-[1.4vh] pt-[1.2vh] border-t border-card-border" style={{ fontSize: `${BODY - 0.1}vh`, lineHeight: 1.3 }}>
+          <span data-testid="text-people-gave" className="font-bold" style={{ color: `var(--brand, ${LG_GREEN})` }}>{n}</span>{rest}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Venue name ("Masjid Al-Noor"), used to credit the community in the side panel. */
 const PlaceCtx = createContext<string | null>(null);
 
@@ -202,10 +233,7 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
           </p>
         </div>
       ) : (
-        <div className="shrink-0 text-center">
-          <p data-testid="text-people-gave" className="font-serif font-bold text-foreground" style={{ fontSize: "4.6vh", lineHeight: 1 }}>{data.peopleGave.toLocaleString("en-US")}</p>
-          <p className="text-muted-foreground mt-[0.6vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>{V2.peopleGave(data.peopleGave)}</p>
-        </div>
+        <Saying peopleGave={data.peopleGave} place={place ?? (data.location.source !== "none" ? data.location.label : null)} />
       )}
       </section>
       <section className="flex-1 min-h-0 flex flex-col rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
@@ -406,19 +434,30 @@ function HorizontalStyle({ data, boardId }: { data: LocalScreen; boardId: string
 
 // ---------- states ----------
 
+/** One of the two equal QR blocks on the empty screen. */
+function EmptyAction({ heading, text, url, label, testId }: { heading: string; text: string; url: string; label: string; testId: string }) {
+  return (
+    <div className="flex flex-col items-center text-center rounded-[2vh] bg-secondary" style={{ padding: "3vh 2vw", width: "26vw" }}>
+      <p className="font-serif font-bold text-foreground flex items-end justify-center" style={{ fontSize: "3.8vh", lineHeight: 1.1, minHeight: "8.4vh" }}>{heading}</p>
+      <p className="text-muted-foreground mt-[1vh] mb-[2.4vh]" style={{ fontSize: "2.4vh", lineHeight: 1.3, minHeight: "6.2vh" }}>{text}</p>
+      <Qr url={url} sizeVh={28} label={label} testId={testId} />
+    </div>
+  );
+}
+
+/** No needs near here: say so, and give equal weight to starting a local fundraiser and asking for zakat. */
 function Empty({ boardId }: { boardId: string }) {
   return (
-    <div data-testid="state-empty" className="flex-1 min-h-0 flex items-center justify-center gap-[6vw] fade-in">
-      <div className="max-w-[46vw]">
-        <span className="inline-flex items-center justify-center rounded-full" style={{ width: "14vh", height: "14vh", background: "hsl(145 45% 93%)", color: "hsl(145 40% 32%)" }}><MapPin style={{ width: "7vh", height: "7vh" }} strokeWidth={1.6} /></span>
-        <h2 className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: "6vh", lineHeight: 1.1 }}>{V2.emptyLarge}</h2>
-        <p className="text-muted-foreground mt-[2vh]" style={{ fontSize: "3vh", lineHeight: 1.35 }}>{V2.emptySmall}</p>
-        <div className="mt-[4vh]"><GivenOn size={5} /></div>
+    <div data-testid="state-empty" className="flex-1 min-h-0 flex items-center justify-center gap-[4vw] fade-in">
+      <div className="max-w-[30vw]">
+        <span className="inline-flex items-center justify-center rounded-full" style={{ width: "12vh", height: "12vh", background: "hsl(145 45% 93%)", color: "hsl(145 40% 32%)" }}><MapPin style={{ width: "6vh", height: "6vh" }} strokeWidth={1.6} /></span>
+        <h2 className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: "5.4vh", lineHeight: 1.1 }}>{V2.emptyLarge}</h2>
+        <p className="text-muted-foreground mt-[2vh]" style={{ fontSize: "2.8vh", lineHeight: 1.35 }}>{V2.emptySmall}</p>
+        <div className="mt-[4vh] flex"><GivenOn size={5} /></div>
       </div>
-      <div className="flex flex-col items-center text-center">
-        <p className="font-serif font-bold text-foreground" style={{ fontSize: "4.4vh" }}>{V2.askHeading}</p>
-        <p className="text-muted-foreground mt-[1vh] mb-[2.4vh]" style={{ fontSize: "2.8vh" }}>{V2.askText}</p>
-        <Qr url={askUrl(boardId)} sizeVh={34} label={V2.askQrLabel} testId="qr-ask" />
+      <div className="flex gap-[1.6vw]">
+        <EmptyAction heading={V2.startHeading} text={V2.startText} url={startUrl(boardId)} label={V2.startQrLabel} testId="qr-start" />
+        <EmptyAction heading={V2.askHeading} text={V2.askText} url={askUrl(boardId)} label={V2.askQrLabel} testId="qr-ask" />
       </div>
     </div>
   );
@@ -479,7 +518,7 @@ export function ScreenBody({ data, layout, boardId, place = null }: { data: Loca
 }
 
 function Body({ data, layout, boardId }: { data: LocalScreen; layout: Layout; boardId: string }) {
-  if (data.needs.length === 0) return <Empty boardId={boardId} />;
+  if (data.needs.length === 0 || new URLSearchParams(window.location.search).get("demo") === "empty") return <Empty boardId={boardId} />;
   if (layout === "single") return <SingleStyle data={data} boardId={boardId} />;
   if (layout === "vertical") return <VerticalStyle data={data} boardId={boardId} />;
   if (layout === "horizontal") return <HorizontalStyle data={data} boardId={boardId} />;

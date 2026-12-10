@@ -27,6 +27,17 @@ export const V2 = {
     `${n === 1 ? "need" : "needs"} met this month by ${place ? `${place} community` : "this community"}`,
   withGivers: (n: number) => [", with ", n.toLocaleString("en-US"), ` ${n === 1 ? "person" : "people"} giving.`] as const,
   peopleGave: (n: number) => `${n === 1 ? "person has" : "people have"} given to local needs`,
+  /** Side panel when no need was met this month: a short authentic hadith, rotating, in English only. */
+  sayingEyebrow: "From the Sunnah",
+  sayings: [
+    { text: "Charity does not decrease wealth.", source: "Sahih Muslim" },
+    { text: "Allah helps His servant as long as he helps his brother.", source: "Sahih Muslim" },
+    { text: "Protect yourselves from the Fire, even with half a date.", source: "Sahih al-Bukhari" },
+    { text: "Zakat is taken from their rich and given to their poor.", source: "Sahih al-Bukhari" },
+  ],
+  /** "1,352 people have helped neighbours in West Philadelphia." Falls back to "near here". */
+  giversLine: (n: number, place: string | null) =>
+    [n.toLocaleString("en-US"), ` ${n === 1 ? "person has" : "people have"} helped neighbours ${place ? `in ${place}` : "near here"}.`] as const,
   askHeading: "Need zakat?",
   askText: "For you or someone you know.",
   askQrLabel: "Scan to ask",
@@ -34,7 +45,7 @@ export const V2 = {
   startText: "Set it up in a short conversation with Aya on LaunchGood.",
   startQrLabel: "Scan to start",
   emptyLarge: "No needs near here right now.",
-  emptySmall: "New needs appear here as soon as they are verified.",
+  emptySmall: "New needs appear here as soon as they are verified. Know someone who needs help? Start a local zakat fundraiser for them.",
   celebrateLarge: "Alhamdulillah! Need met.",
   celebrateUnder: "Thank you to everyone who gave.",
   celebrateTotals: (amt: string, n: number) => `${amt} raised from ${n} ${n === 1 ? "donation" : "donations"}`,
