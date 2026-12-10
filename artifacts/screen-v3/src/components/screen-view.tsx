@@ -137,15 +137,18 @@ export function Header({ place, right, live }: { place: string | null; right?: R
           <span data-testid="badge-verified" className="shrink-0 inline-flex items-center gap-[0.8vh] text-foreground/80">
             <ShieldCheck style={{ width: `${BODY + 1.4}vh`, height: `${BODY + 1.4}vh`, color: LG_GREEN }} strokeWidth={1.8} />{V2.zakatVerified}
           </span>
-          {live && live.needs.length > 0 && (
-            <span data-testid="text-live-count" className="shrink-0 inline-flex items-center gap-[0.8vh] font-semibold text-foreground">
-              <span aria-hidden className="live-dot rounded-full" style={{ width: "1.1vh", height: "1.1vh", background: LG_GREEN }} />
-              {V2.liveCount(live.liveInArea ?? null, live.needs.length, live.location.source !== "none" ? live.location.label : null)}
-            </span>
-          )}
         </div>
       </div>
-      {right}
+      {/* Right column: setup buttons (hidden in screen mode), then the small live count, which always shows. */}
+      <div className="flex flex-col items-end gap-[1vh] shrink-0">
+        {right}
+        {live && live.needs.length > 0 && (
+          <span data-testid="text-live-count" className="inline-flex items-center gap-[0.7vh] text-foreground/70 whitespace-nowrap" style={{ fontSize: `${BODY - 0.4}vh` }}>
+            <span aria-hidden className="live-dot rounded-full shrink-0" style={{ width: "0.9vh", height: "0.9vh", background: LG_GREEN }} />
+            {V2.liveCount(live.liveInArea ?? null, live.needs.length, live.location.source !== "none" ? live.location.label : null)}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
