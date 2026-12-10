@@ -47,6 +47,7 @@
 ## v3 sandbox (`artifacts/screen-v3`, served at `/v3/`; now promoted to `/`, kept for reference)
 
 - Restyled to match launchgood.com (card art = simple line icon in a soft green circle plus the need type, chosen by the user over photos, pattern bands and arch-tile drawings; Plus Jakarta Sans, white background, black text, LaunchGood green progress bars and "Scan to give" pills, black outline pill buttons). One "Zakat-verified by LaunchGood" badge in the header; "Need zakat?" ask QR and "Donations are made on LaunchGood" logo in the side panel; brand images in `screen-v3/public/logos`.
+- Under the cards: paged layouts show a page timer (one segment per page, current fills over 12 s; one bar when >12 pages) plus "2 of 4 · Each page shows again every 50 seconds"; scrolling layouts show "Each need shows again every N seconds". Lets a viewer who missed a need know how long to wait.
 - TV cards use `shortSentence` (no place/distance); distance ("13 km away", or neighbourhood when no location) shows as a pin line next to the need type. `sentence` is kept for v2 and phone pages.
 - Started as an exact copy of the v2 preview, made so the user can try drastic changes without touching `/v2/` or `/`. Its localStorage keys use a `v3-` prefix so it never shares settings with v2. It shares the same API server and database as v2: make any backend change additive (new routes/fields), never change v2 behaviour.
 

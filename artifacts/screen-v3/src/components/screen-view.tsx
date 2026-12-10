@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { LocalNeed, LocalScreen } from "@workspace/api-client-react";
-import { V2 } from "@/content";
+import { V2, duration } from "@/content";
 import { almostThere, initials, money, scanUrl, toGo, urgentLabel, type Layout } from "@/lib/fmt";
 import { CardTop, SingleArt } from "@/components/need-art";
 import { CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
@@ -240,13 +240,42 @@ function usePager(count: number, resetKey: string) {
   return Math.min(i, Math.max(0, count - 1));
 }
 
-function Dots({ n, at }: { n: number; at: number }) {
+/**
+ * Page timer under the cards: one segment per page, the current one fills over the page time,
+ * and a quiet line says how often each page comes round, so a viewer who missed a need can wait for it.
+ * Many pages (over 12) collapse into one bar for the current page.
+ */
+function PageTimer({ n, at, perPageSec }: { n: number; at: number; perPageSec: number }) {
   if (n <= 1) return null;
+  const segs = n <= 12 ? n : 1;
   return (
-    <div className="flex items-center gap-[0.8vh]" data-testid="text-page">
-      {Array.from({ length: n }, (_, k) => (
-        <span key={k} className={`page-dot rounded-full ${k === at ? "brand-bg" : "bg-muted-foreground/30"}`} style={{ width: "1vh", height: "1vh", transform: k === at ? "scale(1.4)" : "none" }} />
-      ))}
+    <div className="flex items-center justify-center gap-[1.2vw] text-muted-foreground" data-testid="text-page" style={{ fontSize: "1.9vh" }}>
+      <div className="flex items-center gap-[0.5vw]" style={{ width: segs === 1 ? "8vw" : `${Math.min(segs * 2.6, 26)}vw` }}>
+        {Array.from({ length: segs }, (_, k) => {
+          const current = segs === 1 || k === at;
+          return (
+            <span key={k} className="flex-1 rounded-full overflow-hidden bg-muted-foreground/20" style={{ height: "0.7vh" }}>
+              {current ? (
+                <span key={at} className="block h-full brand-bg page-fill" style={{ animationDuration: `${perPageSec}s` }} />
+              ) : k < at ? (
+                <span className="block h-full w-full bg-muted-foreground/45" />
+              ) : null}
+            </span>
+          );
+        })}
+      </div>
+      <span data-testid="text-page-of">
+        {V2.pageOf(at + 1, n)} · {V2.backIn(duration(n * perPageSec))}
+      </span>
+    </div>
+  );
+}
+
+/** Quiet line under the endless carousels. */
+function LoopNote({ sec }: { sec: number }) {
+  return (
+    <div className="flex justify-center text-muted-foreground shrink-0 mt-[1vh]" data-testid="text-loop" style={{ fontSize: "1.9vh" }}>
+      {V2.comesBack(duration(sec))}
     </div>
   );
 }
@@ -265,7 +294,7 @@ function BoardStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
         <div key={at} className="flex-1 min-h-0 grid" style={{ gridTemplateColumns: `repeat(${Math.max(page.length, 1)}, minmax(0, 1fr))`, gap: "1.4vw", maxWidth: page.length < 3 ? `${page.length * 27}vw` : undefined }}>
           {page.map((n, i) => <BoardCard key={n.id} need={n} boardId={boardId} i={i} zakatEach={!allZakat(data.needs)} />)}
         </div>
-        <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><Dots n={pages.length} at={at} /></div>
+        <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><PageTimer n={pages.length} at={at} perPageSec={PAGE_MS / 1000} /></div>
         <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />
@@ -295,7 +324,7 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
           </div>
           <Qr url={scanUrl(boardId, need.id)} sizeVh={46} testId={`qr-need-${need.id}`} />
         </div>
-        <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><Dots n={data.needs.length} at={at} /></div>
+        <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><PageTimer n={data.needs.length} at={at} perPageSec={PAGE_MS / 1000} /></div>
         <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />
@@ -342,6 +371,7 @@ function VerticalStyle({ data, boardId }: { data: LocalScreen; boardId: string }
             {list.map((n, i) => <RowCard key={`${n.id}-${i}`} need={n} boardId={boardId} zakatEach={zakatEach} />)}
           </div>
         </div>
+        {move && <LoopNote sec={needs.length * UP_SEC} />}
         <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />
@@ -366,6 +396,7 @@ function HorizontalStyle({ data, boardId }: { data: LocalScreen; boardId: string
             ))}
           </div>
         </div>
+        {move && <LoopNote sec={needs.length * ACROSS_SEC} />}
         <StartStrip boardId={boardId} />
       </div>
       <SidePanel data={data} boardId={boardId} />

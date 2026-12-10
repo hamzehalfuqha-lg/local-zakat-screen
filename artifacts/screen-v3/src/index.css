@@ -477,6 +477,9 @@
 .drawer-in{animation:drawerIn .35s cubic-bezier(.2,.7,.2,1) both}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:none}}
 .page-dot{transition:transform .4s ease,opacity .4s ease}
+@keyframes pageFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.page-fill{width:100%;transform-origin:left;animation:pageFill linear forwards;will-change:transform}
+@media (prefers-reduced-motion: reduce){.page-fill{animation:none;transform:none}}
 
 /* LaunchGood-style cards: white, light grey edge, soft shadow */
 .lg-card{background:#fff;border:1px solid hsl(var(--border));box-shadow:0 2px 8px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}

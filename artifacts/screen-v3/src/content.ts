@@ -45,7 +45,18 @@ export const V2 = {
   exitScreenMode: "Exit screen mode",
   settings: "Settings",
   pageOf: (a: number, b: number) => `${a} of ${b}`,
+  /** Under the cards, so a viewer knows when a need they missed will be back. */
+  comesBack: (every: string) => `Each need shows again every ${every}`,
+  backIn: (when: string) => `Each page shows again every ${when}`,
 };
+
+/** "45 seconds", "1 minute", "about 3 minutes". */
+export function duration(sec: number): string {
+  if (sec < 60) return `${Math.round(sec / 5) * 5 || 5} seconds`;
+  const min = Math.round(sec / 60);
+  if (sec % 60 === 0) return min === 1 ? "1 minute" : `${min} minutes`;
+  return `about ${min} ${min === 1 ? "minute" : "minutes"}`;
+}
 
 /** Screen settings → campaigns (pilot). Venue-facing, never shown on the public screen. */
 export const CAMPAIGNS = {
