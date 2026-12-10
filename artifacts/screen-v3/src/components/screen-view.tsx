@@ -3,7 +3,7 @@ import { QRCodeSVG } from "qrcode.react";
 import type { LocalNeed, LocalScreen } from "@workspace/api-client-react";
 import { V2 } from "@/content";
 import { almostThere, initials, money, scanUrl, toGo, urgentLabel, type Layout } from "@/lib/fmt";
-import { CardTop, readArtStyle, SingleArt, type ArtStyle } from "@/components/need-art";
+import { CardTop, SingleArt } from "@/components/need-art";
 import { CheckCircle2, MapPin } from "lucide-react";
 
 const LOGO = (f: string) => `${import.meta.env.BASE_URL}logos/${f}`;
@@ -166,11 +166,11 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
 
 // ---------- board style ----------
 
-function BoardCard({ need, boardId, i, zakatEach, art }: { need: LocalNeed; boardId: string; i: number; zakatEach: boolean; art: ArtStyle }) {
+function BoardCard({ need, boardId, i, zakatEach }: { need: LocalNeed; boardId: string; i: number; zakatEach: boolean }) {
   return (
     <article data-testid={`card-need-${need.id}`} className={`rise relative h-full min-h-0 rounded-[2vh] lg-card flex flex-col ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "2.2vh 1.4vw", animationDelay: `${i * 120}ms` }}>
       <div className="absolute" style={{ top: "1.6vh", right: "1.1vw" }}><Tag need={need} size={BODY - 0.3} /></div>
-      <CardTop category={need.category} style={art} pad={{ y: "2.2vh", x: "1.4vw" }} />
+      <CardTop category={need.category} />
       <p className="shrink-0 font-serif font-bold text-foreground" style={{ fontSize: "2.7vh", lineHeight: 1.22 }}>{need.sentence}</p>
       <p data-testid={`text-to-go-${need.id}`} className="shrink-0 font-serif font-bold text-foreground mt-[1.6vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
         {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
@@ -212,12 +212,11 @@ function BoardStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
   }, [data.needs]);
   const at = usePager(pages.length, data.needs.map((n) => n.id).join(","));
   const page = pages[at] ?? [];
-  const [art] = useState(readArtStyle);
   return (
     <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: "1fr 15vw", gap: "1.6vw" }}>
       <div className="min-h-0 flex flex-col">
         <div key={at} className="flex-1 min-h-0 grid" style={{ gridTemplateColumns: `repeat(${Math.max(page.length, 1)}, minmax(0, 1fr))`, gap: "1.4vw", maxWidth: page.length < 3 ? `${page.length * 27}vw` : undefined }}>
-          {page.map((n, i) => <BoardCard key={n.id} need={n} boardId={boardId} i={i} zakatEach={!allZakat(data.needs)} art={art} />)}
+          {page.map((n, i) => <BoardCard key={n.id} need={n} boardId={boardId} i={i} zakatEach={!allZakat(data.needs)} />)}
         </div>
         <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><Dots n={pages.length} at={at} /></div>
       </div>
@@ -231,13 +230,12 @@ function BoardStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
 function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) {
   const at = usePager(data.needs.length, data.needs.map((n) => n.id).join(","));
   const need = data.needs[at]!;
-  const [art] = useState(readArtStyle);
   return (
     <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: "1fr 15vw", gap: "1.6vw" }}>
       <div className="min-h-0 flex flex-col">
         <div key={need.id} data-testid={`card-need-${need.id}`} className={`rise flex-1 min-h-0 rounded-[2.4vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "4vh 3vw", gap: "3vw" }}>
           <div className="flex-1 min-w-0 flex flex-col">
-            <SingleArt category={need.category} style={art} />
+            <SingleArt category={need.category} />
             {(need.urgent || almostThere(need)) && <div className="mt-[2vh]"><Tag need={need} size={2.6} /></div>}
             <h2 data-testid="text-need-sentence" className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: "5vh", lineHeight: 1.15 }}>{need.sentence}</h2>
             <p data-testid={`text-to-go-${need.id}`} className="font-serif font-bold text-foreground mt-[3.4vh]" style={{ fontSize: "6.4vh", lineHeight: 1 }}>
