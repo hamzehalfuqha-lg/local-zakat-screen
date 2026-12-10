@@ -1,5 +1,6 @@
 import { logger } from "../logger";
 import { readCopies, writeMissingCopies, type CopyInput } from "./need-copy";
+import { drawMissingIcons, iconsEnabled, readIcons } from "./need-icons";
 import type { CampaignSource, RawCampaign } from "./types";
 
 /**
@@ -152,6 +153,16 @@ export const launchGoodSource: CampaignSource = {
     }
 
     const shown = all.filter((c) => copies.get(c.id)?.ok);
+    if (iconsEnabled()) {
+      // Card illustrations for the campaigns that can be shown; drawn in the background, shown as they land.
+      const inputs = shown.map((c) => ({ id: c.id, ...copies.get(c.id)! }));
+      const { ready, failedRecently } = await readIcons(inputs);
+      const todo = inputs.filter((c) => !ready.has(c.id) && !failedRecently.has(c.id));
+      if (todo.length) {
+        logger.info({ todo: todo.length, ready: ready.size }, "Drawing card illustrations in the background");
+        drawMissingIcons(todo).catch((err) => logger.error({ err }, "Drawing card illustrations failed"));
+      }
+    }
     logger.info({ local: all.length, withCopy: copies.size, shown: shown.length }, "LaunchGood campaigns loaded");
     return shown.map((c) => toRaw(c, copies.get(c.id)!));
   },

@@ -754,6 +754,9 @@ components:
         metAt:
           type: [string, "null"]
           format: date-time
+        iconUrl:
+          type: [string, "null"]
+          description: AI-drawn card illustration (served by /api/need-icons/{id}); null or missing = use the line icon
     ScreenLocation:
       type: object
       required: [source, label, query]

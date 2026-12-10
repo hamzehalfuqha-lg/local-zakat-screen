@@ -91,3 +91,18 @@ export const needCopyTable = pgTable("need_copy", {
   ok: boolean("ok").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * AI-drawn card illustration per campaign (one-off, stored so it is drawn once).
+ * Regenerated only when the campaign's screen copy changes (source_hash).
+ */
+export const needIconTable = pgTable("need_icon", {
+  campaignId: text("campaign_id").primaryKey(),
+  sourceHash: text("source_hash").notNull(),
+  /** "ok" = image stored; "failed" = last try failed (retried after a while). */
+  status: text("status", { enum: ["ok", "failed"] }).notNull(),
+  /** Base64 JPEG. */
+  image: text("image"),
+  error: text("error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

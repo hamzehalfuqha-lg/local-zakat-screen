@@ -1,6 +1,7 @@
 import { needSentenceShort, needSentenceV2 } from "@workspace/content";
 import { getActiveCampaigns, getEligibleCampaigns, REFRESH_MS, type RawCampaign } from "./campaigns";
 import type { NeedCategory } from "./campaigns/types";
+import { iconUrlFor } from "./campaigns/need-icons";
 
 /** v2 preview screen: one need as shown on the zero-setup screen. */
 export interface LocalNeed {
@@ -22,6 +23,8 @@ export interface LocalNeed {
   metAt: string | null;
   accountId: string;
   accountName: string;
+  /** AI-drawn card illustration (real campaigns, when an OpenAI key is set); null = use the line icon. */
+  iconUrl: string | null;
 }
 
 export interface ScreenLocation {
@@ -120,6 +123,7 @@ function toNeed(c: RawCampaign, distanceKm: number | null): LocalNeed {
     zakatEligible: c.zakat_verified === true,
     verifier: verifierFor(c),
     metAt: c.met_at,
+    iconUrl: iconUrlFor(c.id),
     ...accountFor(c),
   };
 }

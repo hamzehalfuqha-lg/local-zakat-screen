@@ -757,7 +757,8 @@ export const GetLocalScreenResponse = zod.object({
   "name": zod.string().nullable().describe('Organisation name, or the imam\'s masjid; null for a local volunteer'),
   "logo": zod.string().nullable().describe('Logo file name under the web app\'s /logos folder, if we have one')
 }),zod.null()]),
-  "metAt": zod.coerce.date().nullable()
+  "metAt": zod.coerce.date().nullable(),
+  "iconUrl": zod.string().nullish().describe('AI-drawn card illustration (served by /api/need-icons/{id}); null or missing = use the line icon')
 })),
   "recentlyMet": zod.array(zod.object({
   "id": zod.string(),
@@ -781,7 +782,8 @@ export const GetLocalScreenResponse = zod.object({
   "name": zod.string().nullable().describe('Organisation name, or the imam\'s masjid; null for a local volunteer'),
   "logo": zod.string().nullable().describe('Logo file name under the web app\'s /logos folder, if we have one')
 }),zod.null()]),
-  "metAt": zod.coerce.date().nullable()
+  "metAt": zod.coerce.date().nullable(),
+  "iconUrl": zod.string().nullish().describe('AI-drawn card illustration (served by /api/need-icons/{id}); null or missing = use the line icon')
 })),
   "metThisMonth": zod.int(),
   "peopleGave": zod.int().describe('People who gave to the needs shown (open and met)'),
@@ -942,7 +944,8 @@ export const GetSavedScreenResponse = zod.object({
   "name": zod.string().nullable().describe('Organisation name, or the imam\'s masjid; null for a local volunteer'),
   "logo": zod.string().nullable().describe('Logo file name under the web app\'s /logos folder, if we have one')
 }),zod.null()]),
-  "metAt": zod.coerce.date().nullable()
+  "metAt": zod.coerce.date().nullable(),
+  "iconUrl": zod.string().nullish().describe('AI-drawn card illustration (served by /api/need-icons/{id}); null or missing = use the line icon')
 })),
   "recentlyMet": zod.array(zod.object({
   "id": zod.string(),
@@ -966,7 +969,8 @@ export const GetSavedScreenResponse = zod.object({
   "name": zod.string().nullable().describe('Organisation name, or the imam\'s masjid; null for a local volunteer'),
   "logo": zod.string().nullable().describe('Logo file name under the web app\'s /logos folder, if we have one')
 }),zod.null()]),
-  "metAt": zod.coerce.date().nullable()
+  "metAt": zod.coerce.date().nullable(),
+  "iconUrl": zod.string().nullish().describe('AI-drawn card illustration (served by /api/need-icons/{id}); null or missing = use the line icon')
 })),
   "metThisMonth": zod.int(),
   "peopleGave": zod.int().describe('People who gave to the needs shown (open and met)'),

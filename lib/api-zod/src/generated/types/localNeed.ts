@@ -39,4 +39,9 @@ export interface LocalNeed {
   verifier: Verifier | null;
   /** @nullable */
   metAt: Date | null;
+  /**
+     * AI-drawn card illustration (served by /api/need-icons/{id}); null or missing = use the line icon
+     * @nullable
+     */
+  iconUrl?: string | null;
 }
