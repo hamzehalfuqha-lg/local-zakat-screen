@@ -53,7 +53,8 @@ export const V2 = {
   giversLine: (n: number, place: string | null) =>
     [n.toLocaleString("en-US"), ` ${n === 1 ? "person has" : "people have"} helped neighbours ${place ? `in ${place}` : "near here"}.`] as const,
   askHeading: "Need zakat?",
-  askText: "For you or someone you know.",
+  /** Non-breaking spaces keep "someone you know." together, so the line breaks after "or". */
+  askText: "For you or someone\u00a0you\u00a0know.",
   askQrLabel: "Scan to ask",
   startHeading: "Start a local fundraiser",
   startText: "Set it up in a short conversation with Aya on LaunchGood.",
