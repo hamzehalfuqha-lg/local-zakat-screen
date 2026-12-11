@@ -15,4 +15,19 @@ export type GetLocalScreenParams = {
    */
   radiusKm?: number;
   zakatOnly?: boolean;
+  /**
+   * Venue name, used to find the venue's own LaunchGood campaign
+   * @maxLength 60
+   */
+  place?: string;
+  /**
+   * Venue website, also used to find its own campaign
+   * @maxLength 300
+   */
+  site?: string;
+  /**
+   * The venue's own campaign (ID, slug or LaunchGood link), or "none". Unset = find it from the name.
+   * @maxLength 300
+   */
+  hostCampaign?: string;
 };

@@ -720,12 +720,21 @@ export const getLocalScreenQueryNearMax = 60;
 export const getLocalScreenQueryRadiusKmMin = 1;
 export const getLocalScreenQueryRadiusKmMax = 100;
 
+export const getLocalScreenQueryPlaceMax = 60;
+
+export const getLocalScreenQuerySiteMax = 300;
+
+export const getLocalScreenQueryHostCampaignMax = 300;
+
 
 
 export const GetLocalScreenQueryParams = zod.object({
   "near": zod.coerce.string().max(getLocalScreenQueryNearMax).optional(),
   "radiusKm": zod.coerce.number().int().min(getLocalScreenQueryRadiusKmMin).max(getLocalScreenQueryRadiusKmMax).optional(),
-  "zakatOnly": zod.coerce.boolean().optional()
+  "zakatOnly": zod.coerce.boolean().optional(),
+  "place": zod.coerce.string().max(getLocalScreenQueryPlaceMax).optional().describe('Venue name, used to find the venue\'s own LaunchGood campaign'),
+  "site": zod.coerce.string().max(getLocalScreenQuerySiteMax).optional().describe('Venue website, also used to find its own campaign'),
+  "hostCampaign": zod.coerce.string().max(getLocalScreenQueryHostCampaignMax).optional().describe('The venue\'s own campaign (ID, slug or LaunchGood link), or "none". Unset = find it from the name.')
 })
 
 export const GetLocalScreenResponse = zod.object({
@@ -789,6 +798,17 @@ export const GetLocalScreenResponse = zod.object({
   "peopleGave": zod.int().describe('People who gave to the needs shown (open and met)'),
   "radiusKm": zod.int(),
   "liveInArea": zod.int().nullish().describe('All live LaunchGood campaigns within radiusKm (respecting zakatOnly), including ones not shown on screens. Null without an area or LaunchGood data.'),
+  "hostCampaign": zod.union([zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "raised": zod.number(),
+  "goal": zod.number(),
+  "currency": zod.string(),
+  "percentFunded": zod.int(),
+  "donorCount": zod.int(),
+  "zakatVerified": zod.boolean(),
+  "chosen": zod.boolean().describe('True when the venue picked it; false when found from the venue name')
+}),zod.null()]).optional().describe('The venue\'s own LaunchGood campaign, shown in its own box (null when none)'),
   "zakatOnly": zod.boolean(),
   "refreshSeconds": zod.int(),
   "generatedAt": zod.coerce.date()
@@ -871,6 +891,8 @@ export const saveScreenBodyLogoMax = 400000;
 
 
 export const saveScreenBodyLogoRegExp = new RegExp('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$');
+export const saveScreenBodyHostCampaignMax = 300;
+
 export const saveScreenBodyFiltersHiddenItemMax = 64;
 
 export const saveScreenBodyFiltersHiddenMax = 500;
@@ -893,6 +915,7 @@ export const SaveScreenBody = zod.object({
   "brandColor": zod.string().regex(saveScreenBodyBrandColorRegExp).nullish(),
   "logo": zod.string().max(saveScreenBodyLogoMax).regex(saveScreenBodyLogoRegExp).nullish().describe('Venue logo as a small data URL (resized in the browser)'),
   "zakatOnly": zod.boolean(),
+  "hostCampaign": zod.string().max(saveScreenBodyHostCampaignMax).nullish(),
   "filters": zod.object({
   "mode": zod.enum(['broad', 'curated']),
   "hidden": zod.array(zod.string().max(saveScreenBodyFiltersHiddenItemMax)).max(saveScreenBodyFiltersHiddenMax),
@@ -927,6 +950,7 @@ export const SaveScreenResponse = zod.object({
   "layout": zod.enum(['single', 'board', 'vertical', 'horizontal']),
   "brandColor": zod.string().nullable(),
   "logo": zod.string().nullable(),
+  "hostCampaign": zod.string().nullish(),
   "zakatOnly": zod.boolean(),
   "filters": zod.object({
   "mode": zod.enum(['broad', 'curated']),
@@ -972,6 +996,7 @@ export const GetSavedScreenResponse = zod.object({
   "layout": zod.enum(['single', 'board', 'vertical', 'horizontal']),
   "brandColor": zod.string().nullable(),
   "logo": zod.string().nullable(),
+  "hostCampaign": zod.string().nullish(),
   "zakatOnly": zod.boolean(),
   "filters": zod.object({
   "mode": zod.enum(['broad', 'curated']),
@@ -1043,6 +1068,17 @@ export const GetSavedScreenResponse = zod.object({
   "peopleGave": zod.int().describe('People who gave to the needs shown (open and met)'),
   "radiusKm": zod.int(),
   "liveInArea": zod.int().nullish().describe('All live LaunchGood campaigns within radiusKm (respecting zakatOnly), including ones not shown on screens. Null without an area or LaunchGood data.'),
+  "hostCampaign": zod.union([zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "raised": zod.number(),
+  "goal": zod.number(),
+  "currency": zod.string(),
+  "percentFunded": zod.int(),
+  "donorCount": zod.int(),
+  "zakatVerified": zod.boolean(),
+  "chosen": zod.boolean().describe('True when the venue picked it; false when found from the venue name')
+}),zod.null()]).optional().describe('The venue\'s own LaunchGood campaign, shown in its own box (null when none)'),
   "zakatOnly": zod.boolean(),
   "refreshSeconds": zod.int(),
   "generatedAt": zod.coerce.date()
@@ -1106,6 +1142,7 @@ export const UpdateScreenFiltersResponse = zod.object({
   "layout": zod.enum(['single', 'board', 'vertical', 'horizontal']),
   "brandColor": zod.string().nullable(),
   "logo": zod.string().nullable(),
+  "hostCampaign": zod.string().nullish(),
   "zakatOnly": zod.boolean(),
   "filters": zod.object({
   "mode": zod.enum(['broad', 'curated']),

@@ -35,6 +35,7 @@ export * from './getScreenPreviewParams';
 export * from './getSiteBrandParams';
 export * from './healthStatus';
 export * from './heartbeatResult';
+export * from './hostCampaign';
 export * from './localNeed';
 export * from './localScreen';
 export * from './localTotals';

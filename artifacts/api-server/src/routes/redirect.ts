@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db, boardsTable, scansTable } from "@workspace/db";
 import { clientIp, createLimiter } from "../lib/security";
 import { findCampaign } from "../lib/campaigns";
+import { launchGoodActiveCampaigns } from "../lib/campaigns/launchgood";
 import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
@@ -107,6 +108,13 @@ router.get("/s/:boardId/:campaignId", async (req, res) => {
       target = campaign.url;
       src = campaign.src ?? null;
       campaignKnown = true;
+    } else {
+      // A venue's own campaign (shown in its own box, not one of the screen's needs).
+      const own = launchGoodActiveCampaigns().find((c) => c.id === campaignId);
+      if (own) {
+        target = own.url;
+        campaignKnown = true;
+      }
     }
   } catch (err) {
     logger.error({ err }, "Campaign lookup failed during redirect");

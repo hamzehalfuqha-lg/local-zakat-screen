@@ -210,6 +210,19 @@ export interface NearbyMasjids {
   masjids: NearbyMasjidsMasjidsItem[];
 }
 
+export interface HostCampaign {
+  id: string;
+  title: string;
+  raised: number;
+  goal: number;
+  currency: string;
+  percentFunded: number;
+  donorCount: number;
+  zakatVerified: boolean;
+  /** True when the venue picked it; false when found from the venue name */
+  chosen: boolean;
+}
+
 export interface LocalScreen {
   location: ScreenLocation;
   /** True when ?near= could not be located (all needs are shown instead) */
@@ -225,6 +238,8 @@ export interface LocalScreen {
      * @nullable
      */
   liveInArea?: number | null;
+  /** The venue's own LaunchGood campaign, shown in its own box (null when none) */
+  hostCampaign?: HostCampaign | null;
   zakatOnly: boolean;
   refreshSeconds: number;
   generatedAt: string;
@@ -270,6 +285,11 @@ export interface SavedScreenInput {
      */
   logo?: string | null;
   zakatOnly: boolean;
+  /**
+     * @maxLength 300
+     * @nullable
+     */
+  hostCampaign?: string | null;
   filters?: ScreenFilters;
 }
 
@@ -284,6 +304,8 @@ export interface SavedScreen {
   brandColor: string | null;
   /** @nullable */
   logo: string | null;
+  /** @nullable */
+  hostCampaign?: string | null;
   zakatOnly: boolean;
   filters: ScreenFilters;
 }
@@ -706,6 +728,21 @@ export type GetLocalScreenParams = {
    */
   radiusKm?: number;
   zakatOnly?: boolean;
+  /**
+   * Venue name, used to find the venue's own LaunchGood campaign
+   * @maxLength 60
+   */
+  place?: string;
+  /**
+   * Venue website, also used to find its own campaign
+   * @maxLength 300
+   */
+  site?: string;
+  /**
+   * The venue's own campaign (ID, slug or LaunchGood link), or "none". Unset = find it from the name.
+   * @maxLength 300
+   */
+  hostCampaign?: string;
 };
 
 export type GetNearbyMasjidsParams = {

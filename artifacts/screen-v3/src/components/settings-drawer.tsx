@@ -2,7 +2,7 @@ import { getGetCampaignStatsQueryKey, getSiteBrand, useGetCampaignStats, type Si
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Check, ChevronRight, Copy, ImagePlus, X } from "lucide-react";
-import { useSaveScreen, type LocalNeed, type SavedScreenCreated, type ScreenFilters } from "@workspace/api-client-react";
+import { useSaveScreen, type LocalNeed, type SavedScreenCreated, type ScreenFilters, type HostCampaign } from "@workspace/api-client-react";
 import { applyScreenFilters } from "@workspace/content";
 import type { ScreenSettings, VenueTheme } from "@/lib/fmt";
 import { logoToDataUrl } from "@/lib/logo";
@@ -114,6 +114,42 @@ function WebsiteBrand({ theme, logo, onApply }: { theme: VenueTheme | null; logo
   );
 }
 
+/**
+ * The venue's own LaunchGood campaign. Found automatically from the place name (or website) when the
+ * campaign was clearly made by this venue; the venue can hide it or paste a different campaign link.
+ */
+function HostField({ value, host, onChange }: { value: string | null; host: HostCampaign | null; onChange: (v: string | null) => void }) {
+  const [link, setLink] = useState("");
+  const hidden = value === "none";
+  return (
+    <div data-testid="section-host">
+      <span className="block text-[13px] font-semibold text-foreground">Your masjid's own campaign</span>
+      <span className="block text-xs text-muted-foreground mt-0.5">Shown in its own box beside the local needs, with its own code.</span>
+      {host && !hidden ? (
+        <div className="mt-2 rounded-lg border border-card-border bg-background p-3 flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p data-testid="text-host-found" className="text-sm font-semibold leading-snug">{host.title}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{host.chosen ? "Chosen by you" : "Found from your place name"} · {host.zakatVerified ? "zakat-verified" : "not zakat"}</p>
+          </div>
+          <button type="button" data-testid="button-host-hide" onClick={() => onChange("none")} className="shrink-0 text-xs font-semibold text-muted-foreground hover:text-foreground">Don't show</button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground mt-2">
+          {hidden ? "Hidden on this screen." : "None found for this place name."}
+          {hidden && <button type="button" data-testid="button-host-auto" onClick={() => onChange(null)} className="ml-2 font-semibold brand-text hover:underline">Find it again</button>}
+        </p>
+      )}
+      <div className="mt-2 flex gap-2">
+        <input data-testid="input-host-link" value={link} maxLength={300} onChange={(e) => setLink(e.target.value)} placeholder="Or paste its LaunchGood link"
+          className="flex-1 min-w-0 h-9 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />
+        <button type="button" data-testid="button-host-use" disabled={link.trim().length < 3} onClick={() => { onChange(link.trim()); setLink(""); }}
+          className="shrink-0 h-9 px-3 rounded-lg border border-card-border bg-background text-sm font-semibold hover:bg-muted disabled:opacity-50">Use</button>
+      </div>
+      {value && value !== "none" && !host && <p data-testid="text-host-missing" className="text-xs text-destructive mt-1.5">We couldn't find a live campaign at that link.</p>}
+    </div>
+  );
+}
+
 /** Logo upload: resized in the browser, previewed, removable. */
 function LogoField({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
   const [err, setErr] = useState<string | null>(null);
@@ -190,7 +226,8 @@ function CampaignCounts({ onScreen }: { onScreen: number }) {
   );
 }
 
-export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, filters, onFilters, found }: {
+export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, filters, onFilters, found, host = null }: {
+  host?: HostCampaign | null;
   open: boolean;
   settings: ScreenSettings;
   onChange: (s: ScreenSettings) => void;
@@ -218,7 +255,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
     if (!placeName) return setErr("Add a place name to save this screen.");
     if (n.length < 2) return setErr("Add an area or postcode to save this screen.");
     save.mutate(
-      { data: { placeName, near: n, radiusKm: settings.radiusKm, layout: settings.layout, brandColor: settings.brandColor, logo: settings.logo, zakatOnly: settings.zakatOnly, filters } },
+      { data: { placeName, near: n, radiusKm: settings.radiusKm, layout: settings.layout, brandColor: settings.brandColor, logo: settings.logo, hostCampaign: settings.hostCampaign, zakatOnly: settings.zakatOnly, filters } },
       { onSuccess: (r) => { setSaved(r); onSaved(r); }, onError: () => setErr("Couldn't save right now. Please try again.") },
     );
   };
@@ -242,6 +279,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
           </Field>
           <WebsiteBrand theme={settings.theme} logo={settings.logo} onApply={(theme, logo) => set(logo !== undefined ? { theme, logo } : { theme })} />
           <LogoField value={settings.logo} onChange={(logo) => set({ logo })} />
+          <HostField value={settings.hostCampaign} host={host} onChange={(hostCampaign) => set({ hostCampaign })} />
           <Field label="Area or postcode">
             <input data-testid="input-settings-near" value={near} maxLength={60} onChange={(e) => setNear(e.target.value)} onBlur={commitNear} onKeyDown={(e) => e.key === "Enter" && commitNear()} placeholder="M1P 4P5 or Scarborough"
               className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />

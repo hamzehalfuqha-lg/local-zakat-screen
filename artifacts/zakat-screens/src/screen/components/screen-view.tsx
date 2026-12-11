@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import type { LocalNeed, LocalScreen } from "@workspace/api-client-react";
+import type { HostCampaign, LocalNeed, LocalScreen } from "@workspace/api-client-react";
 import { V2, duration } from "@/screen/content";
 import { almostThere, initials, money, scanUrl, toGo, urgentLabel, type Layout } from "@/screen/lib/fmt";
 import { CardTop, SingleArt } from "@/screen/components/need-art";
@@ -243,6 +243,39 @@ function Saying({ peopleGave, place }: { peopleGave: number; place: string | nul
   );
 }
 
+/**
+ * The venue's own LaunchGood campaign (e.g. its building appeal). Has its own labelled box with its own
+ * code, instead of the hadith/met box, so it is never mistaken for one of the local needs.
+ */
+function HostBox({ host, boardId }: { host: HostCampaign; boardId: string }) {
+  const place = useContext(PlaceCtx);
+  const done = host.percentFunded >= 100;
+  const accent = `var(--venue, var(--brand, ${LG_GREEN}))`;
+  return (
+    <div data-testid="panel-host" className="shrink-0 flex flex-col items-center text-center">
+      <p className="font-semibold uppercase" style={{ color: accent, fontSize: `${BODY - 0.5}vh`, letterSpacing: "0.08em" }}>{V2.hostEyebrow(place)}</p>
+      <p data-testid="text-host-title" className="font-serif font-bold text-foreground mt-[0.6vh] overflow-hidden" style={{ fontSize: "2.3vh", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical" }}>{host.title}</p>
+      <p className="text-foreground mt-[0.8vh]" style={{ fontSize: `${BODY}vh`, lineHeight: 1.2 }}>
+        {done
+          ? <><span className="font-bold">{money(host.raised, host.currency)}</span> {V2.hostRaised} · {V2.hostDonors(host.donorCount)}</>
+          : <><span className="font-bold">{money(host.goal - host.raised, host.currency)}</span> {V2.toGo}</>}
+      </p>
+      {!done && (
+        <div className="w-full mt-[0.6vh] rounded-full bg-muted overflow-hidden" style={{ height: "0.7vh" }}>
+          <div className="h-full rounded-full" style={{ background: accent, width: `${Math.max(2, Math.min(100, host.percentFunded))}%` }} />
+        </div>
+      )}
+      <div className="bg-white rounded-[0.8vh] border border-card-border mt-[1.2vh]" style={{ width: "13vh", height: "13vh" }}>
+        <QRCodeSVG value={scanUrl(boardId, host.id)} marginSize={2} level="H" imageSettings={QR_LOGO} bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
+      </div>
+      <span className="text-muted-foreground mt-[0.8vh] inline-flex items-center gap-[0.3vw]" style={{ fontSize: `${BODY - 0.6}vh`, lineHeight: 1.2 }}>
+        {host.zakatVerified && <ShieldCheck aria-hidden style={{ width: "1.1em", height: "1.1em", color: LG_GREEN }} strokeWidth={2} />}
+        {host.zakatVerified ? V2.hostZakat : V2.hostNotZakat}
+      </span>
+    </div>
+  );
+}
+
 /** Venue name ("Masjid Al-Noor"), used to credit the community in the side panel. */
 const PlaceCtx = createContext<string | null>(null);
 
@@ -253,7 +286,9 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
   return (
     <aside data-testid="panel-side" className="h-full min-h-0 overflow-hidden flex flex-col" style={{ gap: "1.6vh" }}>
       <section className="shrink-0 rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
-      {met > 0 ? (
+      {data.hostCampaign ? (
+        <HostBox host={data.hostCampaign} boardId={boardId} />
+      ) : met > 0 ? (
         <div data-testid="panel-met" className="shrink-0 text-center">
           <p className="font-semibold uppercase" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}><span aria-hidden className="block mb-[0.6vh]" style={{ fontSize: "2.2em", lineHeight: 1, letterSpacing: 0 }}>🤲</span>{V2.metEyebrow}</p>
           <p data-testid="text-met-month" className="font-serif font-extrabold mt-[0.4vh]" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: "7vh", lineHeight: 1 }}>{met}</p>

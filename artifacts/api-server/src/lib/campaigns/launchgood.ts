@@ -24,10 +24,12 @@ const MAX_PAGES = 120;
 const HEADERS = { Accept: "application/json", "User-Agent": "LocalZakatScreen/1.0" };
 
 interface LgMoney { amountMinor: number; currency: string }
-interface LgCampaign {
+export interface LgCampaign {
   id: string;
+  slug?: string;
   url: string;
   name: string;
+  fundedPercentage?: number;
   status: string;
   categories: string[];
   goal: LgMoney;
@@ -161,6 +163,9 @@ export const launchGoodStats = () => lastStats;
 export interface LivePoint { lat: number; lng: number; zakat: boolean }
 let livePoints: LivePoint[] = [];
 export const launchGoodLivePoints = () => livePoints;
+/** Every active campaign from the last pull (any kind, any place): for finding a venue's own campaign. */
+let activeList: LgCampaign[] = [];
+export const launchGoodActiveCampaigns = () => activeList;
 let copyJob: Promise<void> | null = null;
 
 function toRaw(c: LgCampaign, copy: { who: string | null; purpose: string | null; category: RawCampaign["category"] }): RawCampaign {
@@ -208,6 +213,7 @@ export const launchGoodSource: CampaignSource = {
     }
     const fetched = pulled.list;
     const all = fetched.filter((c) => c.status === "active" && isLocal(c));
+    activeList = fetched.filter((c) => c.status === "active");
     livePoints = all.map((c) => ({ lat: c.latitude!, lng: c.longitude!, zakat: c.zakatVerified === true }));
     const copies = await readCopies(all.map((c) => ({ id: c.id, title: c.name })));
     // Zakat-verified first: they are what most screens show.

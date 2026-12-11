@@ -42,8 +42,10 @@ export interface ScreenSettings {
   /** Venue logo (small data URL), shown in the header. Kept in this browser; saved screens store it on the server. */
   logo: string | null;
   zakatOnly: boolean;
+  /** The venue's own LaunchGood campaign: null = find it from the place name, "none" = hide, else its link/ID. */
+  hostCampaign: string | null;
 }
-export const DEFAULTS: ScreenSettings = { placeName: "", near: "", radiusKm: 15, layout: "horizontal", brandColor: null, logo: null, zakatOnly: true };
+export const DEFAULTS: ScreenSettings = { placeName: "", near: "", radiusKm: 15, layout: "horizontal", brandColor: null, logo: null, zakatOnly: true, hostCampaign: null };
 /** Bumped when a default changes: older stored settings drop the layout so they get the new default. */
 const SETTINGS_VERSION = 2;
 const LS = "v3-screen-settings";

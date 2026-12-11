@@ -562,6 +562,27 @@ paths:
           required: false
           schema:
             type: boolean
+        - name: place
+          in: query
+          required: false
+          description: Venue name, used to find the venue's own LaunchGood campaign
+          schema:
+            type: string
+            maxLength: 60
+        - name: site
+          in: query
+          required: false
+          description: Venue website, also used to find its own campaign
+          schema:
+            type: string
+            maxLength: 300
+        - name: hostCampaign
+          in: query
+          required: false
+          description: The venue's own campaign (ID, slug or LaunchGood link), or "none". Unset = find it from the name.
+          schema:
+            type: string
+            maxLength: 300
       responses:
         "200":
           description: Screen data
@@ -924,6 +945,11 @@ components:
           type: integer
           nullable: true
           description: All live LaunchGood campaigns within radiusKm (respecting zakatOnly), including ones not shown on screens. Null without an area or LaunchGood data.
+        hostCampaign:
+          description: The venue's own LaunchGood campaign, shown in its own box (null when none)
+          oneOf:
+            - $ref: "#/components/schemas/HostCampaign"
+            - type: "null"
         zakatOnly:
           type: boolean
         refreshSeconds:
@@ -931,6 +957,29 @@ components:
         generatedAt:
           type: string
           format: date-time
+    HostCampaign:
+      type: object
+      required: [id, title, raised, goal, currency, percentFunded, donorCount, zakatVerified, chosen]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        raised:
+          type: number
+        goal:
+          type: number
+        currency:
+          type: string
+        percentFunded:
+          type: integer
+        donorCount:
+          type: integer
+        zakatVerified:
+          type: boolean
+        chosen:
+          type: boolean
+          description: True when the venue picked it; false when found from the venue name
     SavedScreenInput:
       type: object
       required: [placeName, near, radiusKm, layout, zakatOnly]
@@ -959,6 +1008,9 @@ components:
           description: Venue logo as a small data URL (resized in the browser)
         zakatOnly:
           type: boolean
+        hostCampaign:
+          type: [string, "null"]
+          maxLength: 300
         filters:
           $ref: "#/components/schemas/ScreenFilters"
     SavedScreen:
@@ -980,6 +1032,8 @@ components:
         brandColor:
           type: [string, "null"]
         logo:
+          type: [string, "null"]
+        hostCampaign:
           type: [string, "null"]
         zakatOnly:
           type: boolean

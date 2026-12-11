@@ -1,4 +1,5 @@
 import { needSentenceShort, needSentenceV2 } from "@workspace/content";
+import { findHostCampaign } from "./host-campaign";
 import { launchGoodLivePoints } from "./campaigns/launchgood";
 import { getActiveCampaigns, getEligibleCampaigns, REFRESH_MS, type RawCampaign } from "./campaigns";
 import type { NeedCategory } from "./campaigns/types";
@@ -159,7 +160,7 @@ export interface LocalScreenInput {
  * 25/50/75/100 km until at least 3 open needs. Without one (or nothing within
  * 100 km): every need, soonest needed first, and location.source = "none".
  */
-export async function buildLocalScreen(input: LocalScreenInput) {
+export async function buildLocalScreen(input: LocalScreenInput & { place?: string | null; site?: string | null; hostChoice?: string | null }) {
   const campaigns = (input.zakatOnly ? await getEligibleCampaigns() : await getActiveCampaigns()).filter(
     (c) => c.lat != null && c.lng != null && c.goal > 0,
   );
@@ -199,15 +200,18 @@ export async function buildLocalScreen(input: LocalScreenInput) {
     liveInArea = points.filter((p) => (!input.zakatOnly || p.zakat) && haversineKm(lat, lng, p.lat, p.lng) <= radiusKm).length;
   }
 
+  const hostCampaign = findHostCampaign({ point: input.point, place: input.place ?? null, site: input.site ?? null, choice: input.hostChoice ?? null });
   return {
     location,
     notFound: input.notFound,
-    needs,
+    // The venue's own campaign has its own box; never show it twice.
+    needs: hostCampaign ? needs.filter((n) => n.id !== hostCampaign.id) : needs,
     recentlyMet,
     metThisMonth: recentlyMet.filter((n) => n.metAt?.startsWith(month)).length,
     peopleGave: local.reduce((s, n) => s + n.donorCount, 0),
     radiusKm,
     liveInArea,
+    hostCampaign,
     zakatOnly: input.zakatOnly,
     refreshSeconds: REFRESH_MS / 1000,
     generatedAt: new Date(),

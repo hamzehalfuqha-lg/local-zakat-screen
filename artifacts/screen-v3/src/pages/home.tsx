@@ -31,7 +31,7 @@ export default function Home() {
   const update = useCallback((s: ScreenSettings) => { setSettings(s); writeSettings(s); }, []);
   useEffect(() => { writeSettings(settings); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const params = { near: settings.near || undefined, radiusKm: settings.radiusKm, zakatOnly: settings.zakatOnly };
+  const params = { near: settings.near || undefined, radiusKm: settings.radiusKm, zakatOnly: settings.zakatOnly, place: settings.placeName.trim() || undefined, hostCampaign: settings.hostCampaign || undefined, site: settings.theme?.site || undefined };
   const { data, isLoading, isError, refetch } = useGetLocalScreen(params, {
     query: {
       queryKey: getGetLocalScreenQueryKey(params),
@@ -97,7 +97,7 @@ export default function Home() {
           {celebrating && <Celebration need={celebrating} />}
           {!embed && (
             <SettingsDrawer open={drawer} settings={settings} onChange={update} onClose={() => setDrawer(false)}
-              filters={filters} onFilters={setFilters} found={data?.needs ?? []}
+              filters={filters} onFilters={setFilters} found={data?.needs ?? []} host={data?.hostCampaign ?? null}
               onSaved={(r) => {
                 setBoardId(r.screen.id);
                 localStorage.setItem(BOARD_KEY, r.screen.id);

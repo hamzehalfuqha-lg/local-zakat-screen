@@ -157,7 +157,7 @@ export default function SettingsPage() {
   const savedOnDevice = useMemo(() => readSavedOnDevice(), []);
   const sync = useUpdateScreenFilters();
 
-  const params = { near: settings.near || undefined, radiusKm: settings.radiusKm, zakatOnly: settings.zakatOnly };
+  const params = { near: settings.near || undefined, radiusKm: settings.radiusKm, zakatOnly: settings.zakatOnly, place: settings.placeName.trim() || undefined, hostCampaign: settings.hostCampaign || undefined, site: settings.theme?.site || undefined };
   const { data, isLoading } = useGetLocalScreen(params, { query: { queryKey: getGetLocalScreenQueryKey(params) } });
   const needs = data?.needs ?? [];
   const curated = applyScreenFilters(needs, { ...filters, mode: "curated" });

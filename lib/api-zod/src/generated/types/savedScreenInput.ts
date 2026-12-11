@@ -38,5 +38,10 @@ export interface SavedScreenInput {
      */
   logo?: string | null;
   zakatOnly: boolean;
+  /**
+     * @maxLength 300
+     * @nullable
+     */
+  hostCampaign?: string | null;
   filters?: ScreenFilters;
 }

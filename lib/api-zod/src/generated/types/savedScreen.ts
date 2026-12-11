@@ -19,6 +19,8 @@ export interface SavedScreen {
   brandColor: string | null;
   /** @nullable */
   logo: string | null;
+  /** @nullable */
+  hostCampaign?: string | null;
   zakatOnly: boolean;
   filters: ScreenFilters;
 }

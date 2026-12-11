@@ -76,7 +76,12 @@ router.get("/v2/screen", async (req, res) => {
     }
   }
 
-  const payload = await buildLocalScreen({ point, location, notFound, radiusKm, zakatOnly: zakatOnlyFrom(req) });
+  const payload = await buildLocalScreen({
+    point, location, notFound, radiusKm, zakatOnly: zakatOnlyFrom(req),
+    place: parsed.data.place?.trim() || null,
+    site: parsed.data.site?.trim() || null,
+    hostChoice: parsed.data.hostCampaign?.trim() || null,
+  });
   res.set("Cache-Control", "no-store");
   res.json(GetLocalScreenResponse.parse(payload));
 });
@@ -137,6 +142,7 @@ function presentSaved(b: Board) {
     layout: b.layout,
     brandColor: b.brandColor,
     logo: b.logo ?? null,
+    hostCampaign: b.hostCampaign ?? null,
     zakatOnly: b.zakatOnly,
     filters: b.screenFilters ?? BROAD_FILTERS,
   };
@@ -191,6 +197,7 @@ router.post("/v2/screens", async (req, res) => {
       nearQuery: input.near.trim(),
       brandColor: input.brandColor ?? null,
       logo: input.logo ?? null,
+      hostCampaign: input.hostCampaign ?? null,
       zakatOnly: input.zakatOnly,
       screenFilters: input.filters ?? null,
     })
@@ -216,6 +223,8 @@ router.get("/v2/screens/:code", async (req, res) => {
     notFound: false,
     radiusKm: board.radiusKm,
     zakatOnly: board.zakatOnly,
+    place: board.masjidName,
+    hostChoice: board.hostCampaign ?? null,
   });
   data.needs = applyScreenFilters(data.needs, board.screenFilters);
   res.set("Cache-Control", "no-store");

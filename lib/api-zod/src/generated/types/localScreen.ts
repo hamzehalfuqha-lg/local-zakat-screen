@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { HostCampaign } from './hostCampaign';
 import type { LocalNeed } from './localNeed';
 import type { ScreenLocation } from './screenLocation';
 
@@ -23,6 +24,8 @@ export interface LocalScreen {
      * @nullable
      */
   liveInArea?: number | null;
+  /** The venue's own LaunchGood campaign, shown in its own box (null when none) */
+  hostCampaign?: HostCampaign | null;
   zakatOnly: boolean;
   refreshSeconds: number;
   generatedAt: Date;

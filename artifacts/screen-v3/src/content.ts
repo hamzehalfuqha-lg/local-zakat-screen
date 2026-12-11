@@ -7,11 +7,10 @@ export const V2 = {
   notFound: (q: string) => `We couldn't find “${q}”. Showing all verified needs.`,
   change: "Change",
   nearPlaceholder: "Postcode or suburb",
-  /** Header count: "37 live campaigns near Hamtramck · 4 on this screen". `total` = every live LaunchGood campaign in the area. */
-  liveCount: (total: number | null, onScreen: number, area: string | null) => {
+  /** Header count: "3 live campaigns near Hamtramck". Only what this screen shows (never campaigns it leaves out). */
+  liveCount: (_total: number | null, onScreen: number, area: string | null) => {
     const where = area ? `near ${area}` : "right now";
-    if (total == null || total <= onScreen) return `${onScreen.toLocaleString("en-US")} live ${onScreen === 1 ? "campaign" : "campaigns"} ${where}`;
-    return `${total.toLocaleString("en-US")} live campaigns ${where} · ${onScreen.toLocaleString("en-US")} on this screen`;
+    return `${onScreen.toLocaleString("en-US")} live ${onScreen === 1 ? "campaign" : "campaigns"} ${where}`;
   },
   promptTitle: "Where is this screen?",
   masjidAsk: "Is this screen at…",
@@ -43,6 +42,12 @@ export const V2 = {
   peopleGave: (n: number) => `${n === 1 ? "person has" : "people have"} given to local needs`,
   /** Side panel when no need was met this month: a short authentic hadith, rotating, in English only. */
   sayingEyebrow: "From the Sunnah",
+  /** The venue's own LaunchGood campaign, in its own side-panel box. */
+  hostEyebrow: (place: string | null) => (place ? `Support ${place}` : "Support this masjid"),
+  hostRaised: "raised",
+  hostDonors: (n: number) => `${n.toLocaleString("en-US")} donors`,
+  hostZakat: "Zakat-verified by LaunchGood",
+  hostNotZakat: "General donation · not zakat",
   sayings: [
     { text: "Charity does not decrease wealth.", source: "Sahih Muslim" },
     { text: "Allah helps His servant as long as he helps his brother.", source: "Sahih Muslim" },

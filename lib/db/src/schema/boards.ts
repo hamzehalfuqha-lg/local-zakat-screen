@@ -28,6 +28,8 @@ export const boardsTable = pgTable("boards", {
   brandColor: text("brand_color"),
   /** v2: venue logo as a small data URL (resized in the browser to max 480px, ~100 KB). */
   logo: text("logo"),
+  /** v2: the venue's own LaunchGood campaign. Null = find it from the venue name; "none" = don't show; else campaign ID/slug. */
+  hostCampaign: text("host_campaign"),
   /** v2: true = zakat needs only (default), false = all local needs. */
   zakatOnly: boolean("zakat_only").notNull().default(true),
   /** v2 pilot: which campaigns the screen shows (broad / curated, hidden ids, optional filters). Null = broad. */
