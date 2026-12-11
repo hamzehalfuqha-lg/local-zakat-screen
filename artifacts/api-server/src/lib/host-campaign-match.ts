@@ -158,7 +158,8 @@ export function checkHostChoice(all: LgCampaign[], ref: string, venue: Venue): C
 /**
  * Automatic match (unchanged strict rules): within 15 km and the account name is the venue, or contains it,
  * or a masjid/community campaign whose title contains the venue's full name. Among several campaigns by the
- * same venue: best match, then nearest, then the one still raising money, then the newest.
+ * same venue: best match, then nearest, then the one still raising money, then the newest. When the pick is
+ * already fully funded, the same account's live campaign that is still raising wins (even if LaunchGood placed it far).
  */
 export function autoHostCampaign(all: LgCampaign[], venue: Venue): LgCampaign | null {
   if (!venue.point) return null;
@@ -177,7 +178,18 @@ export function autoHostCampaign(all: LgCampaign[], venue: Venue): LgCampaign | 
   }
   const open = (c: LgCampaign) => ((c.fundedPercentage ?? 0) < 100 ? 1 : 0);
   ranked.sort((a, b) => b.score - a.score || a.km - b.km || open(b.c) - open(a.c) || b.c.createdAt.localeCompare(a.c.createdAt));
-  return ranked[0]?.c ?? null;
+  const best = ranked[0];
+  if (!best) return null;
+  // Matched by the account name: that account's other live campaigns count too, wherever LaunchGood placed them
+  // (some carry only a state-wide point). Prefer one still raising money over one already fully funded.
+  const account = norm(best.c.creatorName ?? "");
+  if (best.score >= 2 && account && !open(best.c)) {
+    const raising = all
+      .filter((c) => c.status === "active" && c.id !== best.c.id && norm(c.creatorName ?? "") === account && open(c))
+      .sort((a, b) => kmFrom(a, p) - kmFrom(b, p) || b.createdAt.localeCompare(a.createdAt));
+    if (raising[0]) return raising[0];
+  }
+  return best.c;
 }
 
 /** A valid pasted link wins; otherwise (no link, or it no longer passes the check) the automatic match. "none" hides it. */

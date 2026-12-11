@@ -49,10 +49,16 @@ describe("parseCampaignRef", () => {
 });
 
 describe("one mosque with several campaigns", () => {
-  it("automatic match picks the nearby campaign by the masjid's account", () => {
+  it("automatic match prefers the masjid account's campaign still raising over its fully funded one", () => {
     const r = pickHostCampaign(all, mcws, null);
-    expect(r.host?.id).toBe("397929");
+    expect(r.host?.id).toBe("154981");
     expect(r.host?.chosen).toBe(false);
+  });
+  it("keeps the fully funded one when the account has nothing else still raising", () => {
+    expect(pickHostCampaign([building, family, otherMasjid], mcws, null).host?.id).toBe("397929");
+  });
+  it("a pasted link to the fully funded one still wins over the automatic pick", () => {
+    expect(pickHostCampaign(all, mcws, "https://www.launchgood.com/v4/campaign/mcws__building_a_beautiful_community").host?.id).toBe("397929");
   });
   it("a pasted link to the masjid's other campaign is accepted and featured instead", () => {
     const check = checkHostChoice(all, EXPANDING_URL, mcws);
@@ -104,12 +110,12 @@ describe("invalid or unrelated links", () => {
 describe("automatic fallback", () => {
   it("an invalid stored link falls back to the automatic match and says why", () => {
     const r = pickHostCampaign(all, mcws, "https://www.launchgood.com/v4/campaign/help_a_family_in_canton");
-    expect(r.host?.id).toBe("397929");
+    expect(r.host?.id).toBe("154981");
     expect(r.host?.chosen).toBe(false);
     expect(r.choiceError).toMatch(/Sarah S/);
   });
   it("no link: automatic match; no match: nothing", () => {
-    expect(pickHostCampaign(all, mcws, null).host?.id).toBe("397929");
+    expect(pickHostCampaign(all, mcws, null).host?.id).toBe("154981");
     expect(pickHostCampaign(all, { ...mcws, place: "Canton" }, null).host).toBeNull();
     expect(pickHostCampaign(all, { ...mcws, point: null }, null).host).toBeNull();
   });
