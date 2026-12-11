@@ -600,6 +600,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NearbyMasjids"
+  /v2/brand:
+    get:
+      operationId: getSiteBrand
+      tags: [v2]
+      summary: "Read a venue website's brand colours and logo (sandbox)"
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 300
+      responses:
+        "200":
+          description: Brand colours and logo found on the site
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteBrand"
+        "422":
+          description: The site could not be read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /v2/screens:
     post:
       operationId: saveScreen
@@ -826,6 +851,30 @@ components:
           type: integer
         updatedAt:
           type: [string, "null"]
+    SiteBrand:
+      type: object
+      required: [site, name, primary, accent, soft, palette, logo]
+      properties:
+        site:
+          type: string
+        name:
+          type: [string, "null"]
+        primary:
+          type: [string, "null"]
+          description: Main brand colour, dark enough for white text
+        accent:
+          type: [string, "null"]
+          description: Second brand colour with a clearly different hue
+        soft:
+          type: [string, "null"]
+          description: Very light tint for panel backgrounds
+        palette:
+          type: array
+          items:
+            type: string
+        logo:
+          type: [string, "null"]
+          description: Logo as a data URL
     NearbyMasjids:
       type: object
       required: [label, masjids]

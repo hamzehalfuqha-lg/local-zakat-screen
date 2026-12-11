@@ -17,6 +17,7 @@ import { applyScreenFilters, BROAD_FILTERS } from "@workspace/content";
 import { geocodeNear } from "../lib/geocode";
 import { locateIp } from "../lib/ip-location";
 import { findMasjids } from "../lib/masjids";
+import { BrandError, readSiteBrand } from "../lib/brand";
 import { getEligibleCampaigns } from "../lib/campaigns";
 import { launchGoodStats } from "../lib/campaigns/launchgood";
 import { buildLocalScreen, type ScreenLocation } from "../lib/screen-v2";
@@ -88,6 +89,25 @@ router.get("/v2/campaign-stats", async (_req, res) => {
 });
 
 const masjidLimit = createLimiter(60, 10 * 60 * 1000);
+const brandLimit = createLimiter(30, 10 * 60 * 1000);
+
+router.get("/v2/brand", async (req, res) => {
+  const url = String(req.query.url ?? "").trim().slice(0, 300);
+  if (url.length < 4) {
+    res.status(400).json({ error: "Enter a website address" });
+    return;
+  }
+  if (!brandLimit.take(clientIp(req))) {
+    res.status(429).json({ error: "Too many lookups. Please try again shortly." });
+    return;
+  }
+  try {
+    res.json(await readSiteBrand(url));
+  } catch (err) {
+    if (!(err instanceof BrandError)) req.log.warn({ err }, "Brand lookup failed");
+    res.status(422).json({ error: err instanceof BrandError ? err.message : "We couldn't read that website." });
+  }
+});
 
 router.get("/v2/masjids", async (req, res) => {
   const near = String(req.query.near ?? "").trim().slice(0, 60);

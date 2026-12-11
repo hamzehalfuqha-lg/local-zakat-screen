@@ -1,10 +1,10 @@
-import { getGetCampaignStatsQueryKey, useGetCampaignStats } from "@workspace/api-client-react";
+import { getGetCampaignStatsQueryKey, getSiteBrand, useGetCampaignStats, type SiteBrand } from "@workspace/api-client-react";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Check, ChevronRight, Copy, ImagePlus, X } from "lucide-react";
 import { useSaveScreen, type LocalNeed, type SavedScreenCreated, type ScreenFilters } from "@workspace/api-client-react";
 import { applyScreenFilters } from "@workspace/content";
-import type { ScreenSettings } from "@/lib/fmt";
+import type { ScreenSettings, VenueTheme } from "@/lib/fmt";
 import { logoToDataUrl } from "@/lib/logo";
 import { CAMPAIGNS } from "@/content";
 
@@ -29,6 +29,87 @@ function Segmented<T extends string>({ value, options, onChange, testId }: { val
           {o.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Turns a data URL from the server into a small, resized logo (same pipeline as an upload). */
+async function dataUrlToLogo(dataUrl: string): Promise<string> {
+  const blob = await (await fetch(dataUrl)).blob();
+  return logoToDataUrl(new File([blob], "logo", { type: blob.type }));
+}
+
+/**
+ * Sandbox: read the venue's colours and logo from its website, preview them, then use them.
+ * Colours go to a thin top strip, the side panel's top box and the live dot; donation parts stay LaunchGood green.
+ */
+function WebsiteBrand({ theme, logo, onApply }: { theme: VenueTheme | null; logo: string | null; onApply: (t: VenueTheme | null, logo?: string | null) => void }) {
+  const [url, setUrl] = useState(theme?.site ?? "");
+  const [found, setFound] = useState<SiteBrand | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const look = async () => {
+    if (url.trim().length < 4) return setErr("Enter the masjid's website, e.g. mcws.org");
+    setErr(null);
+    setBusy(true);
+    setFound(null);
+    try {
+      const b = await getSiteBrand({ url: url.trim() });
+      if (!b.primary) setErr("We couldn't find clear brand colours on that site.");
+      setFound(b);
+    } catch (e) {
+      setErr((e as { data?: { error?: string } }).data?.error ?? "We couldn't read that website.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const use = async () => {
+    if (!found?.primary) return;
+    const t: VenueTheme = { site: found.site, name: found.name, primary: found.primary, accent: found.accent, soft: found.soft };
+    let l: string | null | undefined;
+    if (found.logo && !logo) l = await dataUrlToLogo(found.logo).catch(() => undefined);
+    onApply(t, l);
+    setFound(null);
+  };
+  const Sw = ({ c, label }: { c: string | null; label: string }) => c ? (
+    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-5 rounded-full border border-card-border" style={{ background: c }} />{label}</span>
+  ) : null;
+  return (
+    <div data-testid="section-website">
+      <span className="block text-[13px] font-semibold text-foreground">Masjid website <span className="font-normal text-muted-foreground">(try-out)</span></span>
+      <span className="block text-xs text-muted-foreground mt-0.5">We pick up its colours and logo and use them lightly on the screen.</span>
+      <div className="mt-2 flex gap-2">
+        <input data-testid="input-website" value={url} maxLength={300} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && look()} placeholder="mcws.org"
+          className="flex-1 min-w-0 h-10 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />
+        <button type="button" data-testid="button-get-brand" onClick={look} disabled={busy} className="shrink-0 h-10 px-3 rounded-lg border border-card-border bg-background text-sm font-semibold hover:bg-muted disabled:opacity-60">
+          {busy ? "Reading…" : "Get colours"}
+        </button>
+      </div>
+      {err && <p data-testid="text-brand-error" className="text-xs text-destructive mt-1.5">{err}</p>}
+      {found?.primary && (
+        <div data-testid="panel-brand-found" className="mt-3 rounded-lg border border-card-border bg-background p-3 space-y-2.5 fade-in">
+          <div className="flex items-center gap-3 flex-wrap">
+            <Sw c={found.primary} label="Main" /><Sw c={found.accent} label="Accent" /><Sw c={found.soft} label="Panel" />
+          </div>
+          {found.logo && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <img src={found.logo} alt="" className="h-8 max-w-[140px] object-contain" />{logo ? "Logo found (you already have one)" : "Logo found"}
+            </div>
+          )}
+          <button type="button" data-testid="button-use-brand" onClick={use} className="w-full h-9 rounded-lg text-white text-sm font-semibold hover:opacity-90" style={{ background: found.primary }}>
+            Use on screen
+          </button>
+        </div>
+      )}
+      {theme && !found && (
+        <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <span className="size-4 rounded-full" style={{ background: theme.primary }} />{theme.accent && <span className="size-4 rounded-full" style={{ background: theme.accent }} />}
+          </span>
+          Using colours from {theme.name ?? theme.site.replace(/^https?:\/\/(www\.)?/, "")}
+          <button type="button" data-testid="button-remove-brand" onClick={() => onApply(null)} className="ml-auto hover:text-foreground">Remove</button>
+        </div>
+      )}
     </div>
   );
 }
@@ -159,6 +240,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
             <input data-testid="input-place-name" value={settings.placeName} maxLength={60} onChange={(e) => set({ placeName: e.target.value })} placeholder="Masjid Al-Noor"
               className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />
           </Field>
+          <WebsiteBrand theme={settings.theme} logo={settings.logo} onApply={(theme, logo) => set(logo !== undefined ? { theme, logo } : { theme })} />
           <LogoField value={settings.logo} onChange={(logo) => set({ logo })} />
           <Field label="Area or postcode">
             <input data-testid="input-settings-near" value={near} maxLength={60} onChange={(e) => setNear(e.target.value)} onBlur={commitNear} onKeyDown={(e) => e.key === "Enter" && commitNear()} placeholder="M1P 4P5 or Scarborough"

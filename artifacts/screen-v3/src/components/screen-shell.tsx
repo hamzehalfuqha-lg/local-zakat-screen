@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Maximize2, Minimize2, Settings2 } from "lucide-react";
 import { V2 } from "@/content";
+import type { VenueTheme } from "@/lib/fmt";
 
 /** Full-viewport frame. Handles screen mode (fullscreen) and hiding controls after 3 s of stillness. */
-export function ScreenShell({ brandColor, onGear, children }: {
+export function ScreenShell({ brandColor, theme, onGear, children }: {
   brandColor: string | null;
+  theme?: VenueTheme | null;
   onGear?: () => void;
   children: (ctx: { screenMode: boolean; idle: boolean; enter: () => void }) => ReactNode;
 }) {
@@ -51,8 +53,18 @@ export function ScreenShell({ brandColor, onGear, children }: {
     <div
       data-testid="screen-root"
       className={`screen-root flex flex-col ${hidden ? "idle" : ""}`}
-      style={{ padding: "3vh 2.6vw 2.4vh", ...(brandColor ? { ["--brand" as string]: brandColor } : {}) }}
+      style={{
+        padding: "3vh 2.6vw 2.4vh",
+        ...(brandColor ? { ["--brand" as string]: brandColor } : {}),
+        ...(theme ? { ["--venue" as string]: theme.primary, ["--venue-accent" as string]: theme.accent ?? theme.primary, ["--venue-soft" as string]: theme.soft ?? "hsl(var(--secondary))" } : {}),
+      }}
     >
+      {theme && (
+        <div aria-hidden data-testid="venue-strip" className="absolute top-0 inset-x-0 flex" style={{ height: "0.7vh" }}>
+          <span className="flex-1" style={{ background: theme.primary }} />
+          {theme.accent && <span style={{ width: "14%", background: theme.accent }} />}
+        </div>
+      )}
       {children({ screenMode, idle: hidden, enter })}
       {screenMode && (
         <>

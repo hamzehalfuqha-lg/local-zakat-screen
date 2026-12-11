@@ -161,6 +161,33 @@ export interface CampaignStats {
   updatedAt: string | null;
 }
 
+export interface SiteBrand {
+  site: string;
+  /** @nullable */
+  name: string | null;
+  /**
+     * Main brand colour, dark enough for white text
+     * @nullable
+     */
+  primary: string | null;
+  /**
+     * Second brand colour with a clearly different hue
+     * @nullable
+     */
+  accent: string | null;
+  /**
+     * Very light tint for panel backgrounds
+     * @nullable
+     */
+  soft: string | null;
+  palette: string[];
+  /**
+     * Logo as a data URL
+     * @nullable
+     */
+  logo: string | null;
+}
+
 export type NearbyMasjidsMasjidsItemSource = typeof NearbyMasjidsMasjidsItemSource[keyof typeof NearbyMasjidsMasjidsItemSource];
 
 
@@ -684,5 +711,10 @@ export type GetLocalScreenParams = {
 export type GetNearbyMasjidsParams = {
   /** @maxLength 60 */
   near: string;
+};
+
+export type GetSiteBrandParams = {
+  /** @maxLength 300 */
+  url: string;
 };
 

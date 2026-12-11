@@ -40,6 +40,7 @@ import type {
   GetLocalScreenParams,
   GetNearbyMasjidsParams,
   GetScreenPreviewParams,
+  GetSiteBrandParams,
   HealthStatus,
   HeartbeatResult,
   LocalScreen,
@@ -56,6 +57,7 @@ import type {
   ScreenData,
   SimulateMetInput,
   SimulateMetResult,
+  SiteBrand,
   Stats,
   UpdateScreenFiltersInput
 } from './api.schemas';
@@ -2302,6 +2304,114 @@ export function useGetNearbyMasjids<TData = Awaited<ReturnType<typeof getNearbyM
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetNearbyMasjidsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSiteBrandUrl = (params: GetSiteBrandParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v2/brand?${stringifiedParams}` : `/api/v2/brand`
+}
+
+/**
+ * @summary Read a venue website's brand colours and logo (sandbox)
+ */
+export const getSiteBrand = async (params: GetSiteBrandParams, options?: Parameters<typeof customFetch>[1]): Promise<SiteBrand> => {
+
+  return customFetch<SiteBrand>(getGetSiteBrandUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSiteBrandQueryKey = (params?: GetSiteBrandParams,) => {
+    return [
+    `/api/v2/brand`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetSiteBrandQueryOptions = <TData = Awaited<ReturnType<typeof getSiteBrand>>, TError = ErrorType<ErrorResponse>>(params: GetSiteBrandParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSiteBrand>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSiteBrandQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSiteBrand>>> = ({ signal }) => getSiteBrand(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSiteBrand>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSiteBrandQueryResult = NonNullable<Awaited<ReturnType<typeof getSiteBrand>>>
+export type GetSiteBrandQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary Read a venue website's brand colours and logo (sandbox) */
+export function useGetSiteBrand<TData = Awaited<ReturnType<typeof getSiteBrand>>, TError = ErrorType<ErrorResponse>>(
+ params: GetSiteBrandParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSiteBrand>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSiteBrand>>,
+          TError,
+          Awaited<ReturnType<typeof getSiteBrand>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read a venue website's brand colours and logo (sandbox) */
+export function useGetSiteBrand<TData = Awaited<ReturnType<typeof getSiteBrand>>, TError = ErrorType<ErrorResponse>>(
+ params: GetSiteBrandParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSiteBrand>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSiteBrand>>,
+          TError,
+          Awaited<ReturnType<typeof getSiteBrand>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read a venue website's brand colours and logo (sandbox) */
+export function useGetSiteBrand<TData = Awaited<ReturnType<typeof getSiteBrand>>, TError = ErrorType<ErrorResponse>>(
+ params: GetSiteBrandParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSiteBrand>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read a venue website's brand colours and logo (sandbox) */
+export function useGetSiteBrand<TData = Awaited<ReturnType<typeof getSiteBrand>>, TError = ErrorType<ErrorResponse>>(
+ params: GetSiteBrandParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSiteBrand>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSiteBrandQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -54,7 +54,7 @@ export default function Home() {
   const submitNear = (near: string) => { update({ ...settings, near }); setEditingNear(false); };
 
   return (
-    <ScreenShell brandColor={settings.brandColor} onGear={() => setDrawer(true)}>
+    <ScreenShell brandColor={settings.brandColor} theme={settings.theme} onGear={() => setDrawer(true)}>
       {({ screenMode, enter }) => (
         <>
           <Header

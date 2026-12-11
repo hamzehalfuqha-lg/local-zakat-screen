@@ -156,7 +156,7 @@ export function Header({ place, right, live, logo }: { place: string | null; rig
         {right}
         {live && live.needs.length > 0 && (
           <span data-testid="text-live-count" className="inline-flex items-center gap-[0.7vh] text-foreground/70 whitespace-nowrap" style={{ fontSize: `${BODY - 0.4}vh` }}>
-            <span aria-hidden className="live-dot rounded-full shrink-0" style={{ width: "0.9vh", height: "0.9vh", background: LG_GREEN }} />
+            <span aria-hidden className="live-dot rounded-full shrink-0" style={{ width: "0.9vh", height: "0.9vh", background: `var(--venue-accent, ${LG_GREEN})` }} />
             {V2.liveCount(live.liveInArea ?? null, live.needs.length, live.location.source !== "none" ? live.location.label : null)}
           </span>
         )}
@@ -226,7 +226,7 @@ function Saying({ peopleGave, place }: { peopleGave: number; place: string | nul
   const [n, rest] = V2.giversLine(peopleGave, place);
   return (
     <div data-testid="panel-saying" className="shrink-0 text-center">
-      <p className="font-semibold uppercase" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.5}vh`, letterSpacing: "0.08em" }}>
+      <p className="font-semibold uppercase" style={{ color: `var(--venue, var(--brand, ${LG_GREEN}))`, fontSize: `${BODY - 0.5}vh`, letterSpacing: "0.08em" }}>
         <span aria-hidden className="block mb-[0.6vh]" style={{ fontSize: "2.2em", lineHeight: 1, letterSpacing: 0 }}>🤲</span>
         {V2.sayingEyebrow}
       </p>
@@ -236,7 +236,7 @@ function Saying({ peopleGave, place }: { peopleGave: number; place: string | nul
       </div>
       {peopleGave > 0 && (
         <p className="text-foreground/85 mt-[1.4vh] pt-[1.2vh] border-t border-card-border" style={{ fontSize: `${BODY - 0.1}vh`, lineHeight: 1.3 }}>
-          <span data-testid="text-people-gave" className="font-bold" style={{ color: `var(--brand, ${LG_GREEN})` }}>{n}</span>{rest}
+          <span data-testid="text-people-gave" className="font-bold" style={{ color: `var(--venue, var(--brand, ${LG_GREEN}))` }}>{n}</span>{rest}
         </p>
       )}
     </div>
@@ -252,14 +252,14 @@ function SidePanel({ data, boardId }: { data: LocalScreen; boardId: string }) {
   const met = data.metThisMonth;
   return (
     <aside data-testid="panel-side" className="h-full min-h-0 overflow-hidden flex flex-col" style={{ gap: "1.6vh" }}>
-      <section className="shrink-0 rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw" }}>
+      <section className="shrink-0 rounded-[2vh] bg-secondary" style={{ padding: "2.6vh 1.4vw", background: "var(--venue-soft, hsl(var(--secondary)))" }}>
       {met > 0 ? (
         <div data-testid="panel-met" className="shrink-0 text-center">
-          <p className="font-semibold uppercase" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}><span aria-hidden className="block mb-[0.6vh]" style={{ fontSize: "2.2em", lineHeight: 1, letterSpacing: 0 }}>🤲</span>{V2.metEyebrow}</p>
-          <p data-testid="text-met-month" className="font-serif font-extrabold mt-[0.4vh]" style={{ color: `var(--brand, ${LG_GREEN})`, fontSize: "7vh", lineHeight: 1 }}>{met}</p>
+          <p className="font-semibold uppercase" style={{ color: `var(--venue, var(--brand, ${LG_GREEN}))`, fontSize: `${BODY - 0.4}vh`, letterSpacing: "0.08em" }}><span aria-hidden className="block mb-[0.6vh]" style={{ fontSize: "2.2em", lineHeight: 1, letterSpacing: 0 }}>🤲</span>{V2.metEyebrow}</p>
+          <p data-testid="text-met-month" className="font-serif font-extrabold mt-[0.4vh]" style={{ color: `var(--venue, var(--brand, ${LG_GREEN}))`, fontSize: "7vh", lineHeight: 1 }}>{met}</p>
           <p className="text-foreground/85 mt-[0.8vh]" style={{ fontSize: `${BODY + 0.1}vh`, lineHeight: 1.3 }}>
             <span className="font-semibold text-foreground">{V2.metThisMonth(met, place)}</span>
-            {(() => { const [a, n, b] = V2.withGivers(data.peopleGave); return <>{a}<span data-testid="text-people-gave" className="font-bold" style={{ color: `var(--brand, ${LG_GREEN})` }}>{n}</span>{b}</>; })()}
+            {(() => { const [a, n, b] = V2.withGivers(data.peopleGave); return <>{a}<span data-testid="text-people-gave" className="font-bold" style={{ color: `var(--venue, var(--brand, ${LG_GREEN}))` }}>{n}</span>{b}</>; })()}
           </p>
         </div>
       ) : (

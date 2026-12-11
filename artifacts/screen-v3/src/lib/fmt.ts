@@ -41,9 +41,16 @@ export interface ScreenSettings {
   brandColor: string | null;
   /** Venue logo (small data URL), shown in the header. Kept in this browser; saved screens store it on the server. */
   logo: string | null;
+  /** Sandbox: colours read from the venue's website (see VenueTheme). */
+  theme: VenueTheme | null;
   zakatOnly: boolean;
 }
-export const DEFAULTS: ScreenSettings = { placeName: "", near: "", radiusKm: 15, layout: "horizontal", brandColor: null, logo: null, zakatOnly: true };
+/**
+ * Venue colours from its website. Used selectively: a thin top strip, the side panel's top box and
+ * the live dot. Donation actions ("Scan to give", progress bars, QR codes) stay LaunchGood green.
+ */
+export interface VenueTheme { site: string; name: string | null; primary: string; accent: string | null; soft: string | null }
+export const DEFAULTS: ScreenSettings = { placeName: "", near: "", radiusKm: 15, layout: "horizontal", brandColor: null, logo: null, theme: null, zakatOnly: true };
 /** Bumped when a default changes: older stored settings drop the layout so they get the new default. */
 const SETTINGS_VERSION = 2;
 const LS = "v3-screen-settings";

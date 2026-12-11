@@ -833,6 +833,28 @@ export const GetNearbyMasjidsResponse = zod.object({
 
 
 /**
+ * @summary Read a venue website's brand colours and logo (sandbox)
+ */
+export const getSiteBrandQueryUrlMax = 300;
+
+
+
+export const GetSiteBrandQueryParams = zod.object({
+  "url": zod.coerce.string().max(getSiteBrandQueryUrlMax)
+})
+
+export const GetSiteBrandResponse = zod.object({
+  "site": zod.string(),
+  "name": zod.string().nullable(),
+  "primary": zod.string().nullable().describe('Main brand colour, dark enough for white text'),
+  "accent": zod.string().nullable().describe('Second brand colour with a clearly different hue'),
+  "soft": zod.string().nullable().describe('Very light tint for panel backgrounds'),
+  "palette": zod.array(zod.string()),
+  "logo": zod.string().nullable().describe('Logo as a data URL')
+})
+
+
+/**
  * @summary v2 preview: save the current screen settings; returns a short link and the private admin token (shown once)
  */
 export const saveScreenBodyPlaceNameMin = 1;
