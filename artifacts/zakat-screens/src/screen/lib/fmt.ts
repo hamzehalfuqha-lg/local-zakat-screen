@@ -1,3 +1,4 @@
+import { campaignQrUrl } from "@workspace/content";
 import type { LocalNeed } from "@workspace/api-client-react";
 import { V2 } from "@/screen/content";
 
@@ -24,20 +25,10 @@ export function urgentLabel(neededBy: string | null): string {
 export const almostThere = (n: LocalNeed) => !n.urgent && n.percentFunded >= 80 && n.percentFunded < 100;
 
 /**
- * QR target: the campaign page on LaunchGood itself (no stop on our server), with UTM tags so LaunchGood
- * can see which screen sent the donor. Scans are therefore not counted on our dashboards.
+ * QR target for a rotating campaign or the featured host campaign: the campaign page on LaunchGood itself
+ * (no stop on our server) with src=local_mosque_network and UTM tags. Scans are not counted on our dashboards.
  */
-export function scanUrl(boardId: string, campaignUrl: string, kind = "qr"): string {
-  try {
-    const u = new URL(campaignUrl);
-    u.searchParams.set("utm_source", "masjid_screen");
-    u.searchParams.set("utm_medium", kind);
-    u.searchParams.set("utm_campaign", boardId);
-    return u.toString();
-  } catch {
-    return campaignUrl;
-  }
-}
+export const scanUrl = (boardId: string, campaignUrl: string) => campaignQrUrl(campaignUrl, boardId);
 
 export function initials(name: string): string {
   const words = name.split(/\s+/);
