@@ -25,6 +25,8 @@ export interface LocalNeed {
   metAt: string | null;
   accountId: string;
   accountName: string;
+  /** Campaign page on LaunchGood (pooled campaigns include their src code). Screens add UTM tags. */
+  url: string;
   /** AI-drawn card illustration (real campaigns, when an OpenAI key is set); null = use the line icon. */
   iconUrl: string | null;
 }
@@ -102,6 +104,11 @@ function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): nu
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+function campaignLink(c: RawCampaign): string {
+  if (!c.src) return c.url;
+  try { const u = new URL(c.url); u.searchParams.set("src", c.src); return u.toString(); } catch { return c.url; }
+}
+
 function toNeed(c: RawCampaign, distanceKm: number | null): LocalNeed {
   const met = c.goal - c.raised <= 0;
   const place =
@@ -126,6 +133,7 @@ function toNeed(c: RawCampaign, distanceKm: number | null): LocalNeed {
     verifier: verifierFor(c),
     metAt: c.met_at,
     iconUrl: iconUrlFor(c.id),
+    url: campaignLink(c),
     ...accountFor(c),
   };
 }

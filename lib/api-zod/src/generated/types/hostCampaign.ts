@@ -22,4 +22,6 @@ export interface HostCampaign {
      * @nullable
      */
   creator: string | null;
+  /** Campaign page on LaunchGood */
+  url: string;
 }

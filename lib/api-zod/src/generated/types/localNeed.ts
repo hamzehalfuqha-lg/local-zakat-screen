@@ -10,6 +10,8 @@ import type { Verifier } from './verifier';
 
 export interface LocalNeed {
   id: string;
+  /** Campaign page on LaunchGood (screen QR codes point here directly, with UTM tags) */
+  url: string;
   /** LaunchGood account that runs the campaign (sample data uses made-up ids) */
   accountId: string;
   accountName: string;

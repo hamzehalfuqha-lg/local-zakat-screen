@@ -822,10 +822,13 @@ components:
           description: Logo file name under the web app's /logos folder, if we have one
     LocalNeed:
       type: object
-      required: [id, sentence, shortSentence, neighbourhood, category, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, zakatEligible, verifier, metAt, accountId, accountName]
+      required: [id, sentence, shortSentence, neighbourhood, category, goal, raised, currency, percentFunded, distanceKm, urgent, neededBy, donorCount, zakatEligible, verifier, metAt, accountId, accountName, url]
       properties:
         id:
           type: string
+        url:
+          type: string
+          description: Campaign page on LaunchGood (screen QR codes point here directly, with UTM tags)
         accountId:
           type: string
           description: LaunchGood account that runs the campaign (sample data uses made-up ids)
@@ -1000,7 +1003,7 @@ components:
           format: date-time
     HostCampaign:
       type: object
-      required: [id, title, raised, goal, currency, percentFunded, donorCount, zakatVerified, chosen, creator]
+      required: [id, title, raised, goal, currency, percentFunded, donorCount, zakatVerified, chosen, creator, url]
       properties:
         id:
           type: string
@@ -1025,6 +1028,9 @@ components:
           type: string
           nullable: true
           description: Name of the LaunchGood account that started the campaign
+        url:
+          type: string
+          description: Campaign page on LaunchGood
     HostCampaignCheck:
       type: object
       required: [ok]

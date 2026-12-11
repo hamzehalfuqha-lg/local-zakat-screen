@@ -23,6 +23,8 @@ export interface HostCampaign {
   chosen: boolean;
   /** LaunchGood account that started it. */
   creator: string | null;
+  /** Campaign page on LaunchGood. */
+  url: string;
 }
 
 export interface Venue {
@@ -100,6 +102,7 @@ export function toHost(c: LgCampaign, chosen: boolean): HostCampaign {
     zakatVerified: c.zakatVerified === true,
     chosen,
     creator: c.creatorName?.trim() || null,
+    url: c.url,
   };
 }
 

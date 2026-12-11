@@ -746,6 +746,7 @@ export const GetLocalScreenResponse = zod.object({
   "notFound": zod.boolean().describe('True when ?near= could not be located (all needs are shown instead)'),
   "needs": zod.array(zod.object({
   "id": zod.string(),
+  "url": zod.string().describe('Campaign page on LaunchGood (screen QR codes point here directly, with UTM tags)'),
   "accountId": zod.string().describe('LaunchGood account that runs the campaign (sample data uses made-up ids)'),
   "accountName": zod.string(),
   "sentence": zod.string(),
@@ -771,6 +772,7 @@ export const GetLocalScreenResponse = zod.object({
 })),
   "recentlyMet": zod.array(zod.object({
   "id": zod.string(),
+  "url": zod.string().describe('Campaign page on LaunchGood (screen QR codes point here directly, with UTM tags)'),
   "accountId": zod.string().describe('LaunchGood account that runs the campaign (sample data uses made-up ids)'),
   "accountName": zod.string(),
   "sentence": zod.string(),
@@ -808,7 +810,8 @@ export const GetLocalScreenResponse = zod.object({
   "donorCount": zod.int(),
   "zakatVerified": zod.boolean(),
   "chosen": zod.boolean().describe('True when the venue pasted its link; false when found automatically from the venue name'),
-  "creator": zod.string().nullable().describe('Name of the LaunchGood account that started the campaign')
+  "creator": zod.string().nullable().describe('Name of the LaunchGood account that started the campaign'),
+  "url": zod.string().describe('Campaign page on LaunchGood')
 }),zod.null()]).optional().describe('The venue\'s own LaunchGood campaign, shown in its own box (null when none)'),
   "hostChoiceError": zod.string().nullish().describe('Why the venue\'s pasted campaign link is not used (the automatic match shows instead)'),
   "zakatOnly": zod.boolean(),
@@ -886,7 +889,8 @@ export const CheckHostCampaignResponse = zod.object({
   "donorCount": zod.int(),
   "zakatVerified": zod.boolean(),
   "chosen": zod.boolean().describe('True when the venue pasted its link; false when found automatically from the venue name'),
-  "creator": zod.string().nullable().describe('Name of the LaunchGood account that started the campaign')
+  "creator": zod.string().nullable().describe('Name of the LaunchGood account that started the campaign'),
+  "url": zod.string().describe('Campaign page on LaunchGood')
 }).optional(),
   "reason": zod.enum(['not_link', 'not_live', 'no_place', 'not_owner', 'not_local', 'not_loaded']).optional(),
   "message": zod.string().optional()
@@ -1057,6 +1061,7 @@ export const GetSavedScreenResponse = zod.object({
   "notFound": zod.boolean().describe('True when ?near= could not be located (all needs are shown instead)'),
   "needs": zod.array(zod.object({
   "id": zod.string(),
+  "url": zod.string().describe('Campaign page on LaunchGood (screen QR codes point here directly, with UTM tags)'),
   "accountId": zod.string().describe('LaunchGood account that runs the campaign (sample data uses made-up ids)'),
   "accountName": zod.string(),
   "sentence": zod.string(),
@@ -1082,6 +1087,7 @@ export const GetSavedScreenResponse = zod.object({
 })),
   "recentlyMet": zod.array(zod.object({
   "id": zod.string(),
+  "url": zod.string().describe('Campaign page on LaunchGood (screen QR codes point here directly, with UTM tags)'),
   "accountId": zod.string().describe('LaunchGood account that runs the campaign (sample data uses made-up ids)'),
   "accountName": zod.string(),
   "sentence": zod.string(),
@@ -1119,7 +1125,8 @@ export const GetSavedScreenResponse = zod.object({
   "donorCount": zod.int(),
   "zakatVerified": zod.boolean(),
   "chosen": zod.boolean().describe('True when the venue pasted its link; false when found automatically from the venue name'),
-  "creator": zod.string().nullable().describe('Name of the LaunchGood account that started the campaign')
+  "creator": zod.string().nullable().describe('Name of the LaunchGood account that started the campaign'),
+  "url": zod.string().describe('Campaign page on LaunchGood')
 }),zod.null()]).optional().describe('The venue\'s own LaunchGood campaign, shown in its own box (null when none)'),
   "hostChoiceError": zod.string().nullish().describe('Why the venue\'s pasted campaign link is not used (the automatic match shows instead)'),
   "zakatOnly": zod.boolean(),

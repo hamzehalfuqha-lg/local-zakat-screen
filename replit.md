@@ -49,6 +49,7 @@
 - Venue logo (Dec 11): "Logo" upload in the settings drawer; resized in the browser to max 480 px (`lib/logo.ts`), stored as a data URL in settings (localStorage) and, for saved screens, in `boards.logo` (API `logo` field; JSON body limit 1 MB). Shown left of the header title. Not yet editable from the admin page.
 - Default screen style is "Scroll sideways" (`horizontal`); stored settings from before (no `v: 2`) drop their layout so they get the new default.
 
+- QR targets (Dec 11, user: scanning must not land on a Replit link): every screen QR code (need cards, "Support <place>" box, "Need zakat?", "Start a fundraiser") encodes the LaunchGood page directly (`LocalNeed.url` / `HostCampaign.url` + UTM tags utm_source=masjid_screen, utm_medium=qr, utm_campaign=<boardId> or ask_/start_<boardId>). So scans from screens are no longer logged in our `scans` table (dashboards/`/stats` stop growing from screens); LaunchGood sees them via UTM. The `/s/` redirect and `/ask` page still exist for older printed codes and links.
 - QR codes (Dec 11): LaunchGood heart symbol in the centre (`public/logos/lg-symbol-qr.svg`: heart on a white circle, heart ~58% of the circle), error correction level H, no excavate; circle ≈ 6% of the code. User history: square tile felt too boxy, outline-only halo made the logo barely visible; circle is the agreed middle ground. Verified all screen codes decode with jsQR. Keep level H if the logo stays.
 
 ## v2 preview (`artifacts/screen-v2`, served at `/v2/`; not yet approved, `/` is unchanged)

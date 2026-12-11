@@ -23,7 +23,21 @@ export function urgentLabel(neededBy: string | null): string {
 
 export const almostThere = (n: LocalNeed) => !n.urgent && n.percentFunded >= 80 && n.percentFunded < 100;
 
-export const scanUrl = (boardId: string, needId: string) => `${window.location.origin}/s/${boardId}/${needId}`;
+/**
+ * QR target: the campaign page on LaunchGood itself (no stop on our server), with UTM tags so LaunchGood
+ * can see which screen sent the donor. Scans are therefore not counted on our dashboards.
+ */
+export function scanUrl(boardId: string, campaignUrl: string, kind = "qr"): string {
+  try {
+    const u = new URL(campaignUrl);
+    u.searchParams.set("utm_source", "masjid_screen");
+    u.searchParams.set("utm_medium", kind);
+    u.searchParams.set("utm_campaign", boardId);
+    return u.toString();
+  } catch {
+    return campaignUrl;
+  }
+}
 
 export function initials(name: string): string {
   const words = name.split(/\s+/);

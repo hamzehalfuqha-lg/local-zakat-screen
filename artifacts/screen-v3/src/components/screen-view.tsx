@@ -9,8 +9,9 @@ import { CheckCircle2, Lock, MapPin, ShieldCheck } from "lucide-react";
 const LOGO = (f: string) => `${import.meta.env.BASE_URL}logos/${f}`;
 const ZAKAT_GREEN = "#3f8f5a";
 const LG_GREEN = "hsl(145 40% 40%)";
-/** The main app's "Need zakat?" page (for yourself or someone you know). */
-export const askUrl = (boardId: string) => `${window.location.origin}/ask/${encodeURIComponent(boardId)}`;
+/** "Need zakat?": LaunchGood's start page (for yourself or someone you know). UTM tags show which screen sent people. */
+export const askUrl = (boardId: string) =>
+  `https://www.launchgood.com/start?utm_source=masjid_screen&utm_medium=qr&utm_campaign=${encodeURIComponent(`ask_${boardId}`)}`;
 /** LaunchGood's guided "start a fundraiser" flow (with Aya). UTM tags show which screen sent people. */
 export const startUrl = (boardId: string) =>
   `https://www.launchgood.com/v4/create?utm_source=masjid_screen&utm_medium=qr&utm_campaign=${encodeURIComponent(`start_${boardId}`)}`;
@@ -266,7 +267,7 @@ function HostBox({ host, boardId }: { host: HostCampaign; boardId: string }) {
         </div>
       )}
       <div className="bg-white rounded-[0.8vh] border border-card-border mt-[1.2vh]" style={{ width: "13vh", height: "13vh" }}>
-        <QRCodeSVG value={scanUrl(boardId, host.id)} marginSize={2} level="H" imageSettings={QR_LOGO} bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
+        <QRCodeSVG value={scanUrl(boardId, host.url)} marginSize={2} level="H" imageSettings={QR_LOGO} bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
       </div>
       <span className="text-muted-foreground mt-[0.8vh] inline-flex items-center gap-[0.3vw]" style={{ fontSize: `${BODY - 0.6}vh`, lineHeight: 1.2 }}>
         {host.zakatVerified && <ShieldCheck aria-hidden style={{ width: "1.1em", height: "1.1em", color: LG_GREEN }} strokeWidth={2} />}
@@ -320,7 +321,7 @@ function BoardCard({ need, boardId, i, zakatEach }: { need: LocalNeed; boardId: 
         {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
       </p>
       <div className="mt-[1vh]"><Bar pct={need.percentFunded} /></div>
-      <FitQr url={scanUrl(boardId, need.id)} maxVh={26} testId={`qr-need-${need.id}`} />
+      <FitQr url={scanUrl(boardId, need.url)} maxVh={26} testId={`qr-need-${need.id}`} />
       <div className="shrink-0 border-t border-card-border mt-[1.8vh] pt-[1.4vh]"><Badges need={need} size={BODY - 0.5} zakatEach={zakatEach} /></div>
     </article>
   );
@@ -418,7 +419,7 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
             <p className="text-muted-foreground mt-[1vh]" style={{ fontSize: `${BODY + 0.2}vh` }}>{V2.of(money(need.goal, need.currency))}</p>
             <div className="mt-[3vh]"><Badges need={need} size={2.5} stack={false} zakatEach={!allZakat(data.needs)} /></div>
           </div>
-          <Qr url={scanUrl(boardId, need.id)} sizeVh={46} testId={`qr-need-${need.id}`} />
+          <Qr url={scanUrl(boardId, need.url)} sizeVh={46} testId={`qr-need-${need.id}`} />
         </div>
         <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><PageTimer n={data.needs.length} at={at} perPageSec={PAGE_MS / 1000} /></div>
       </div>
@@ -448,7 +449,7 @@ function RowCard({ need, boardId, zakatEach }: { need: LocalNeed; boardId: strin
         <div className="mt-[0.8vh] max-w-[34vw]"><Bar pct={need.percentFunded} /></div>
         <div className="mt-[1.4vh]"><Badges need={need} size={BODY - 0.3} stack={false} zakatEach={zakatEach} /></div>
       </div>
-      <Qr url={scanUrl(boardId, need.id)} sizeVh={ROW_H - 13} testId={`qr-need-${need.id}`} />
+      <Qr url={scanUrl(boardId, need.url)} sizeVh={ROW_H - 13} testId={`qr-need-${need.id}`} />
     </article>
   );
 }
