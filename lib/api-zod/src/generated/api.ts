@@ -807,8 +807,10 @@ export const GetLocalScreenResponse = zod.object({
   "percentFunded": zod.int(),
   "donorCount": zod.int(),
   "zakatVerified": zod.boolean(),
-  "chosen": zod.boolean().describe('True when the venue picked it; false when found from the venue name')
+  "chosen": zod.boolean().describe('True when the venue pasted its link; false when found automatically from the venue name'),
+  "creator": zod.string().nullable().describe('Name of the LaunchGood account that started the campaign')
 }),zod.null()]).optional().describe('The venue\'s own LaunchGood campaign, shown in its own box (null when none)'),
+  "hostChoiceError": zod.string().nullish().describe('Why the venue\'s pasted campaign link is not used (the automatic match shows instead)'),
   "zakatOnly": zod.boolean(),
   "refreshSeconds": zod.int(),
   "generatedAt": zod.coerce.date()
@@ -849,6 +851,45 @@ export const GetNearbyMasjidsResponse = zod.object({
   "distanceKm": zod.number(),
   "source": zod.enum(['google', 'osm'])
 }))
+})
+
+
+/**
+ * @summary Check a pasted LaunchGood link is a live campaign started by this venue, near this screen
+ */
+export const checkHostCampaignQueryLinkMax = 300;
+
+export const checkHostCampaignQueryPlaceMax = 60;
+
+export const checkHostCampaignQueryNearMax = 60;
+
+export const checkHostCampaignQuerySiteMax = 300;
+
+
+
+export const CheckHostCampaignQueryParams = zod.object({
+  "link": zod.coerce.string().max(checkHostCampaignQueryLinkMax),
+  "place": zod.coerce.string().max(checkHostCampaignQueryPlaceMax).optional(),
+  "near": zod.coerce.string().max(checkHostCampaignQueryNearMax).optional(),
+  "site": zod.coerce.string().max(checkHostCampaignQuerySiteMax).optional()
+})
+
+export const CheckHostCampaignResponse = zod.object({
+  "ok": zod.boolean(),
+  "campaign": zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "raised": zod.number(),
+  "goal": zod.number(),
+  "currency": zod.string(),
+  "percentFunded": zod.int(),
+  "donorCount": zod.int(),
+  "zakatVerified": zod.boolean(),
+  "chosen": zod.boolean().describe('True when the venue pasted its link; false when found automatically from the venue name'),
+  "creator": zod.string().nullable().describe('Name of the LaunchGood account that started the campaign')
+}).optional(),
+  "reason": zod.enum(['not_link', 'not_live', 'no_place', 'not_owner', 'not_local', 'not_loaded']).optional(),
+  "message": zod.string().optional()
 })
 
 
@@ -1077,8 +1118,10 @@ export const GetSavedScreenResponse = zod.object({
   "percentFunded": zod.int(),
   "donorCount": zod.int(),
   "zakatVerified": zod.boolean(),
-  "chosen": zod.boolean().describe('True when the venue picked it; false when found from the venue name')
+  "chosen": zod.boolean().describe('True when the venue pasted its link; false when found automatically from the venue name'),
+  "creator": zod.string().nullable().describe('Name of the LaunchGood account that started the campaign')
 }),zod.null()]).optional().describe('The venue\'s own LaunchGood campaign, shown in its own box (null when none)'),
+  "hostChoiceError": zod.string().nullish().describe('Why the venue\'s pasted campaign link is not used (the automatic match shows instead)'),
   "zakatOnly": zod.boolean(),
   "refreshSeconds": zod.int(),
   "generatedAt": zod.coerce.date()

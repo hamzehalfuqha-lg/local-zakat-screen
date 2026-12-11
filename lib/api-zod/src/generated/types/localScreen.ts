@@ -26,6 +26,11 @@ export interface LocalScreen {
   liveInArea?: number | null;
   /** The venue's own LaunchGood campaign, shown in its own box (null when none) */
   hostCampaign?: HostCampaign | null;
+  /**
+     * Why the venue's pasted campaign link is not used (the automatic match shows instead)
+     * @nullable
+     */
+  hostChoiceError?: string | null;
   zakatOnly: boolean;
   refreshSeconds: number;
   generatedAt: Date;

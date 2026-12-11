@@ -97,7 +97,7 @@ export default function Home() {
           {celebrating && <Celebration need={celebrating} />}
           {!embed && (
             <SettingsDrawer open={drawer} settings={settings} onChange={update} onClose={() => setDrawer(false)}
-              filters={filters} onFilters={setFilters} found={data?.needs ?? []} host={data?.hostCampaign ?? null}
+              filters={filters} onFilters={setFilters} found={data?.needs ?? []} host={data?.hostCampaign ?? null} hostChoiceError={data?.hostChoiceError ?? null}
               onSaved={(r) => {
                 setBoardId(r.screen.id);
                 localStorage.setItem(BOARD_KEY, r.screen.id);

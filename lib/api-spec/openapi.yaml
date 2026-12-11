@@ -621,6 +621,43 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NearbyMasjids"
+  /v2/host-campaign/check:
+    get:
+      operationId: checkHostCampaign
+      tags: [v2]
+      summary: "Check a pasted LaunchGood link is a live campaign started by this venue, near this screen"
+      parameters:
+        - name: link
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 300
+        - name: place
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 60
+        - name: near
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 60
+        - name: site
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 300
+      responses:
+        "200":
+          description: Result of the check
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HostCampaignCheck"
   /v2/brand:
     get:
       operationId: getSiteBrand
@@ -950,6 +987,10 @@ components:
           oneOf:
             - $ref: "#/components/schemas/HostCampaign"
             - type: "null"
+        hostChoiceError:
+          type: string
+          nullable: true
+          description: Why the venue's pasted campaign link is not used (the automatic match shows instead)
         zakatOnly:
           type: boolean
         refreshSeconds:
@@ -959,7 +1000,7 @@ components:
           format: date-time
     HostCampaign:
       type: object
-      required: [id, title, raised, goal, currency, percentFunded, donorCount, zakatVerified, chosen]
+      required: [id, title, raised, goal, currency, percentFunded, donorCount, zakatVerified, chosen, creator]
       properties:
         id:
           type: string
@@ -979,7 +1020,24 @@ components:
           type: boolean
         chosen:
           type: boolean
-          description: True when the venue picked it; false when found from the venue name
+          description: True when the venue pasted its link; false when found automatically from the venue name
+        creator:
+          type: string
+          nullable: true
+          description: Name of the LaunchGood account that started the campaign
+    HostCampaignCheck:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+        campaign:
+          $ref: "#/components/schemas/HostCampaign"
+        reason:
+          type: string
+          enum: [not_link, not_live, no_place, not_owner, not_local, not_loaded]
+        message:
+          type: string
     SavedScreenInput:
       type: object
       required: [placeName, near, radiusKm, layout, zakatOnly]

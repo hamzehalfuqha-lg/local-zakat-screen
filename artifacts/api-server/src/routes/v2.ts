@@ -12,6 +12,8 @@ import {
   UpdateScreenFiltersBody,
   UpdateScreenFiltersParams,
   UpdateScreenFiltersResponse,
+  CheckHostCampaignQueryParams,
+  CheckHostCampaignResponse,
 } from "@workspace/api-zod";
 import { applyScreenFilters, BROAD_FILTERS } from "@workspace/content";
 import { geocodeNear } from "../lib/geocode";
@@ -20,6 +22,7 @@ import { findMasjids } from "../lib/masjids";
 import { BrandError, readSiteBrand } from "../lib/brand";
 import { getEligibleCampaigns } from "../lib/campaigns";
 import { launchGoodStats } from "../lib/campaigns/launchgood";
+import { checkHostLink, findHostCampaign } from "../lib/host-campaign";
 import { buildLocalScreen, type ScreenLocation } from "../lib/screen-v2";
 import { newShortCode } from "../lib/shortcode";
 import { checkMasjidName, clientIp, createLimiter, hashToken, newAdminToken } from "../lib/security";
@@ -95,6 +98,30 @@ router.get("/v2/campaign-stats", async (_req, res) => {
 
 const masjidLimit = createLimiter(60, 10 * 60 * 1000);
 const brandLimit = createLimiter(30, 10 * 60 * 1000);
+
+/** Checks a pasted LaunchGood link before the venue saves it as its own campaign. */
+router.get("/v2/host-campaign/check", async (req, res) => {
+  const parsed = CheckHostCampaignQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Paste a LaunchGood campaign link" });
+    return;
+  }
+  const { link, place, near, site } = parsed.data;
+  let point: { lat: number; lng: number } | null = null;
+  let areaLabel: string | null = null;
+  if (near?.trim()) {
+    const found = await geocodeNear(near.trim()).catch(() => null);
+    if (found) { point = found; areaLabel = found.label.split(",")[0] ?? found.label; }
+  }
+  const r = checkHostLink(link, { point, place: place?.trim() || null, site: site?.trim() || null, areaLabel });
+  res.set("Cache-Control", "no-store");
+  if (!r) {
+    res.json(CheckHostCampaignResponse.parse({ ok: false, reason: "not_loaded", message: "LaunchGood campaigns are still loading. Please try again in a minute." }));
+    return;
+  }
+  const { host } = r.ok ? findHostCampaign({ point, place: place ?? null, site: site ?? null, areaLabel, choice: link }) : { host: null };
+  res.json(CheckHostCampaignResponse.parse(r.ok ? { ok: true, campaign: host } : { ok: false, reason: r.reason, message: r.message }));
+});
 
 router.get("/v2/brand", async (req, res) => {
   const url = String(req.query.url ?? "").trim().slice(0, 300);
@@ -179,8 +206,16 @@ router.post("/v2/screens", async (req, res) => {
     return;
   }
 
-  const adminToken = newAdminToken();
   const placeName = input.placeName.trim();
+  // A pasted campaign link must be this venue's own live campaign ("none" = hide; null = automatic).
+  if (input.hostCampaign && input.hostCampaign !== "none") {
+    const r = checkHostLink(input.hostCampaign, { point: found, place: placeName, areaLabel: found.label.split(",")[0] ?? null });
+    if (r && !r.ok) {
+      res.status(422).json({ error: r.message });
+      return;
+    }
+  }
+  const adminToken = newAdminToken();
   const [board] = await db
     .insert(boardsTable)
     .values({

@@ -200,7 +200,9 @@ export async function buildLocalScreen(input: LocalScreenInput & { place?: strin
     liveInArea = points.filter((p) => (!input.zakatOnly || p.zakat) && haversineKm(lat, lng, p.lat, p.lng) <= radiusKm).length;
   }
 
-  const hostCampaign = findHostCampaign({ point: input.point, place: input.place ?? null, site: input.site ?? null, choice: input.hostChoice ?? null });
+  const { host: hostCampaign, choiceError: hostChoiceError } = findHostCampaign({
+    point: input.point, place: input.place ?? null, site: input.site ?? null, areaLabel: location.label, choice: input.hostChoice ?? null,
+  });
   return {
     location,
     notFound: input.notFound,
@@ -212,6 +214,7 @@ export async function buildLocalScreen(input: LocalScreenInput & { place?: strin
     radiusKm,
     liveInArea,
     hostCampaign,
+    hostChoiceError,
     zakatOnly: input.zakatOnly,
     refreshSeconds: REFRESH_MS / 1000,
     generatedAt: new Date(),

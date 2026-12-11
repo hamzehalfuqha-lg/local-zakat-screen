@@ -15,6 +15,11 @@ export interface HostCampaign {
   percentFunded: number;
   donorCount: number;
   zakatVerified: boolean;
-  /** True when the venue picked it; false when found from the venue name */
+  /** True when the venue pasted its link; false when found automatically from the venue name */
   chosen: boolean;
+  /**
+     * Name of the LaunchGood account that started the campaign
+     * @nullable
+     */
+  creator: string | null;
 }

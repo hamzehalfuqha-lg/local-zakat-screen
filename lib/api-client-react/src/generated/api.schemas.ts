@@ -219,8 +219,13 @@ export interface HostCampaign {
   percentFunded: number;
   donorCount: number;
   zakatVerified: boolean;
-  /** True when the venue picked it; false when found from the venue name */
+  /** True when the venue pasted its link; false when found automatically from the venue name */
   chosen: boolean;
+  /**
+     * Name of the LaunchGood account that started the campaign
+     * @nullable
+     */
+  creator: string | null;
 }
 
 export interface LocalScreen {
@@ -240,9 +245,33 @@ export interface LocalScreen {
   liveInArea?: number | null;
   /** The venue's own LaunchGood campaign, shown in its own box (null when none) */
   hostCampaign?: HostCampaign | null;
+  /**
+     * Why the venue's pasted campaign link is not used (the automatic match shows instead)
+     * @nullable
+     */
+  hostChoiceError?: string | null;
   zakatOnly: boolean;
   refreshSeconds: number;
   generatedAt: string;
+}
+
+export type HostCampaignCheckReason = typeof HostCampaignCheckReason[keyof typeof HostCampaignCheckReason];
+
+
+export const HostCampaignCheckReason = {
+  not_link: 'not_link',
+  not_live: 'not_live',
+  no_place: 'no_place',
+  not_owner: 'not_owner',
+  not_local: 'not_local',
+  not_loaded: 'not_loaded',
+} as const;
+
+export interface HostCampaignCheck {
+  ok: boolean;
+  campaign?: HostCampaign;
+  reason?: HostCampaignCheckReason;
+  message?: string;
 }
 
 export type BoardLayout = typeof BoardLayout[keyof typeof BoardLayout];
@@ -748,6 +777,17 @@ export type GetLocalScreenParams = {
 export type GetNearbyMasjidsParams = {
   /** @maxLength 60 */
   near: string;
+};
+
+export type CheckHostCampaignParams = {
+  /** @maxLength 300 */
+  link: string;
+  /** @maxLength 60 */
+  place?: string;
+  /** @maxLength 60 */
+  near?: string;
+  /** @maxLength 300 */
+  site?: string;
 };
 
 export type GetSiteBrandParams = {

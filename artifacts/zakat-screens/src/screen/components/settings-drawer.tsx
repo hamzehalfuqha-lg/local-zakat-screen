@@ -1,4 +1,4 @@
-import { getGetCampaignStatsQueryKey, useGetCampaignStats } from "@workspace/api-client-react";
+import { checkHostCampaign, getGetCampaignStatsQueryKey, useGetCampaignStats } from "@workspace/api-client-react";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Check, ChevronRight, Copy, ImagePlus, X } from "lucide-react";
@@ -34,37 +34,67 @@ function Segmented<T extends string>({ value, options, onChange, testId }: { val
 }
 
 /**
- * The venue's own LaunchGood campaign. Found automatically from the place name (or website) when the
- * campaign was clearly made by this venue; the venue can hide it or paste a different campaign link.
+ * The venue's own LaunchGood campaign. Found automatically when the campaign's LaunchGood account is clearly
+ * this venue; an admin can paste the link of another campaign by the same account to feature it instead.
+ * A pasted link is checked (live, started by this venue's account, near this screen) before it is kept.
  */
-function HostField({ value, host, onChange }: { value: string | null; host: HostCampaign | null; onChange: (v: string | null) => void }) {
+function HostField({ settings, host, choiceError, onChange }: {
+  settings: ScreenSettings; host: HostCampaign | null; choiceError: string | null; onChange: (v: string | null) => void;
+}) {
   const [link, setLink] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const value = settings.hostCampaign;
   const hidden = value === "none";
+  const manual = !!value && !hidden;
+  const use = async () => {
+    setErr(null);
+    setBusy(true);
+    try {
+      const site = null;
+      const r = await checkHostCampaign({ link: link.trim(), place: settings.placeName.trim() || undefined, near: settings.near.trim() || undefined, site: site || undefined });
+      if (r.ok) { onChange(link.trim()); setLink(""); }
+      else setErr(r.message ?? "That link can't be used.");
+    } catch {
+      setErr("Couldn't check that link right now. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <div data-testid="section-host">
       <span className="block text-[13px] font-semibold text-foreground">Your masjid's own campaign</span>
       <span className="block text-xs text-muted-foreground mt-0.5">Shown in its own box beside the local needs, with its own code.</span>
       {host && !hidden ? (
-        <div className="mt-2 rounded-lg border border-card-border bg-background p-3 flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <p data-testid="text-host-found" className="text-sm font-semibold leading-snug">{host.title}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{host.chosen ? "Chosen by you" : "Found from your place name"} · {host.zakatVerified ? "zakat-verified" : "not zakat"}</p>
+        <div className="mt-2 rounded-lg border border-card-border bg-background p-3">
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Featured on screen</span>
+              <p data-testid="text-host-found" className="text-sm font-semibold leading-snug mt-0.5">{host.title}</p>
+              <p data-testid="text-host-source" className="text-xs text-muted-foreground mt-0.5">
+                {host.chosen ? "Chosen by you" : "Chosen automatically"}{host.creator ? ` · by ${host.creator} on LaunchGood` : ""} · {host.zakatVerified ? "zakat-verified" : "not zakat"}
+              </p>
+            </div>
+            <button type="button" data-testid="button-host-hide" onClick={() => onChange("none")} className="shrink-0 text-xs font-semibold text-muted-foreground hover:text-foreground">Don't show</button>
           </div>
-          <button type="button" data-testid="button-host-hide" onClick={() => onChange("none")} className="shrink-0 text-xs font-semibold text-muted-foreground hover:text-foreground">Don't show</button>
+          {host.chosen && <button type="button" data-testid="button-host-auto" onClick={() => onChange(null)} className="mt-2 text-xs font-semibold brand-text hover:underline">Go back to automatic</button>}
         </div>
       ) : (
         <p className="text-xs text-muted-foreground mt-2">
-          {hidden ? "Hidden on this screen." : "None found for this place name."}
+          {hidden ? "Hidden on this screen." : "None found automatically for this place name."}
           {hidden && <button type="button" data-testid="button-host-auto" onClick={() => onChange(null)} className="ml-2 font-semibold brand-text hover:underline">Find it again</button>}
         </p>
       )}
+      {manual && choiceError && <p data-testid="text-host-choice-error" className="text-xs text-destructive mt-1.5">Your chosen campaign isn't shown: {choiceError}{host ? " Showing the automatic match instead." : ""}</p>}
       <div className="mt-2 flex gap-2">
-        <input data-testid="input-host-link" value={link} maxLength={300} onChange={(e) => setLink(e.target.value)} placeholder="Or paste its LaunchGood link"
+        <input data-testid="input-host-link" value={link} maxLength={300} onChange={(e) => { setLink(e.target.value); setErr(null); }} onKeyDown={(e) => e.key === "Enter" && link.trim().length >= 3 && !busy && use()}
+          placeholder="Paste a LaunchGood campaign link"
           className="flex-1 min-w-0 h-9 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />
-        <button type="button" data-testid="button-host-use" disabled={link.trim().length < 3} onClick={() => { onChange(link.trim()); setLink(""); }}
-          className="shrink-0 h-9 px-3 rounded-lg border border-card-border bg-background text-sm font-semibold hover:bg-muted disabled:opacity-50">Use</button>
+        <button type="button" data-testid="button-host-use" disabled={link.trim().length < 3 || busy} onClick={use}
+          className="shrink-0 h-9 px-3 rounded-lg border border-card-border bg-background text-sm font-semibold hover:bg-muted disabled:opacity-50">{busy ? "Checking…" : "Use"}</button>
       </div>
-      {value && value !== "none" && !host && <p data-testid="text-host-missing" className="text-xs text-destructive mt-1.5">We couldn't find a live campaign at that link.</p>}
+      {err && <p data-testid="text-host-link-error" className="text-xs text-destructive mt-1.5">{err}</p>}
+      <p className="text-[11px] text-muted-foreground mt-1.5">Must be a live campaign started by your masjid's LaunchGood account.</p>
     </div>
   );
 }
@@ -145,8 +175,9 @@ function CampaignCounts({ onScreen }: { onScreen: number }) {
   );
 }
 
-export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, filters, onFilters, found, host = null }: {
+export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, filters, onFilters, found, host = null, hostChoiceError = null }: {
   host?: HostCampaign | null;
+  hostChoiceError?: string | null;
   open: boolean;
   settings: ScreenSettings;
   onChange: (s: ScreenSettings) => void;
@@ -197,7 +228,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
               className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />
           </Field>
           <LogoField value={settings.logo} onChange={(logo) => set({ logo })} />
-          <HostField value={settings.hostCampaign} host={host} onChange={(hostCampaign) => set({ hostCampaign })} />
+          <HostField settings={settings} host={host} choiceError={hostChoiceError} onChange={(hostCampaign) => set({ hostCampaign })} />
           <Field label="Area or postcode">
             <input data-testid="input-settings-near" value={near} maxLength={60} onChange={(e) => setNear(e.target.value)} onBlur={commitNear} onKeyDown={(e) => e.key === "Enter" && commitNear()} placeholder="M1P 4P5 or Scarborough"
               className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />

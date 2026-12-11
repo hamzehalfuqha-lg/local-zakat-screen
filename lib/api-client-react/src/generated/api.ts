@@ -33,6 +33,7 @@ import type {
   BoardInput,
   BoardSettings,
   CampaignStats,
+  CheckHostCampaignParams,
   Community,
   ErrorResponse,
   FollowCreated,
@@ -43,6 +44,7 @@ import type {
   GetSiteBrandParams,
   HealthStatus,
   HeartbeatResult,
+  HostCampaignCheck,
   LocalScreen,
   NearbyMasjids,
   NeedPage,
@@ -2304,6 +2306,114 @@ export function useGetNearbyMasjids<TData = Awaited<ReturnType<typeof getNearbyM
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetNearbyMasjidsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCheckHostCampaignUrl = (params: CheckHostCampaignParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v2/host-campaign/check?${stringifiedParams}` : `/api/v2/host-campaign/check`
+}
+
+/**
+ * @summary Check a pasted LaunchGood link is a live campaign started by this venue, near this screen
+ */
+export const checkHostCampaign = async (params: CheckHostCampaignParams, options?: Parameters<typeof customFetch>[1]): Promise<HostCampaignCheck> => {
+
+  return customFetch<HostCampaignCheck>(getCheckHostCampaignUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckHostCampaignQueryKey = (params?: CheckHostCampaignParams,) => {
+    return [
+    `/api/v2/host-campaign/check`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCheckHostCampaignQueryOptions = <TData = Awaited<ReturnType<typeof checkHostCampaign>>, TError = ErrorType<unknown>>(params: CheckHostCampaignParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkHostCampaign>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCheckHostCampaignQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkHostCampaign>>> = ({ signal }) => checkHostCampaign(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkHostCampaign>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CheckHostCampaignQueryResult = NonNullable<Awaited<ReturnType<typeof checkHostCampaign>>>
+export type CheckHostCampaignQueryError = ErrorType<unknown>
+
+
+/** @summary Check a pasted LaunchGood link is a live campaign started by this venue, near this screen */
+export function useCheckHostCampaign<TData = Awaited<ReturnType<typeof checkHostCampaign>>, TError = ErrorType<unknown>>(
+ params: CheckHostCampaignParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkHostCampaign>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkHostCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof checkHostCampaign>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Check a pasted LaunchGood link is a live campaign started by this venue, near this screen */
+export function useCheckHostCampaign<TData = Awaited<ReturnType<typeof checkHostCampaign>>, TError = ErrorType<unknown>>(
+ params: CheckHostCampaignParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkHostCampaign>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkHostCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof checkHostCampaign>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Check a pasted LaunchGood link is a live campaign started by this venue, near this screen */
+export function useCheckHostCampaign<TData = Awaited<ReturnType<typeof checkHostCampaign>>, TError = ErrorType<unknown>>(
+ params: CheckHostCampaignParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkHostCampaign>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Check a pasted LaunchGood link is a live campaign started by this venue, near this screen */
+export function useCheckHostCampaign<TData = Awaited<ReturnType<typeof checkHostCampaign>>, TError = ErrorType<unknown>>(
+ params: CheckHostCampaignParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkHostCampaign>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCheckHostCampaignQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
