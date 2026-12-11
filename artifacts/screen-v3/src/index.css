@@ -500,3 +500,8 @@
 /* Header "live needs" dot: a slow soft pulse. */
 @keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .live-dot { animation: live-pulse 2.4s ease-in-out infinite; }
+
+/* Venue pattern ribbon: drifts one wavelength (half its width) every 3 minutes. */
+@keyframes venue-wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.venue-wave{animation:venue-wave 180s linear infinite;will-change:transform}
+@media (prefers-reduced-motion: reduce){.venue-wave{animation:none}}
