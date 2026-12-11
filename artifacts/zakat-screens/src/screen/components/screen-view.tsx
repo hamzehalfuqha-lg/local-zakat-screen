@@ -30,10 +30,10 @@ const PAGE_MS = 12_000;
 const CELEBRATION_MS = 15_000;
 
 /**
- * LaunchGood symbol in the middle of every QR code. Level "H" lets a scanner rebuild up to 30% of
- * the code; the symbol tile covers about 5%, and `excavate` clears the modules under it.
+ * LaunchGood symbol in the middle of every QR code, with a thin white halo that follows its outline
+ * (no square tile). Level "H" lets a scanner rebuild up to 30% of the code; the mark covers ~6%.
  */
-const QR_LOGO = { src: `${import.meta.env.BASE_URL}logos/lg-symbol-qr.svg`, height: 28, width: 28, excavate: true };
+const QR_LOGO = { src: `${import.meta.env.BASE_URL}logos/lg-symbol-qr.svg`, height: 30, width: 30, excavate: false };
 
 function Qr({ url, sizeVh, label = V2.qrLabel, testId }: { url: string; sizeVh: number; label?: string; testId?: string }) {
   return (
