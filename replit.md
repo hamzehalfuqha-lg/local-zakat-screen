@@ -46,6 +46,8 @@
 - Venue logo (Dec 11): "Logo" upload in the settings drawer; resized in the browser to max 480 px (`lib/logo.ts`), stored as a data URL in settings (localStorage) and, for saved screens, in `boards.logo` (API `logo` field; JSON body limit 1 MB). Shown left of the header title. Not yet editable from the admin page.
 - Default screen style is "Scroll sideways" (`horizontal`); stored settings from before (no `v: 2`) drop their layout so they get the new default.
 
+- QR codes (Dec 11): LaunchGood heart symbol in the centre (`public/logos/lg-symbol-qr.svg`, white tile with the symbol inset), error correction level H + excavate; tile ≈ 5% of the code. Verified all screen codes decode with jsQR. Keep level H if the logo stays.
+
 ## v2 preview (`artifacts/screen-v2`, served at `/v2/`; not yet approved, `/` is unchanged)
 
 - Zero-setup screen from the reviewer-feedback spec: `/v2/` is the screen (location from `?near=`, else visitor IP via ipwho.is, else all needs), screen mode, settings drawer with optional save → short link `/v2/m/<code>` + admin link `/v2/admin/<token>`. Wording in `screen-v2/src/content.ts`.

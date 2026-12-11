@@ -29,11 +29,17 @@ const SENT = "min(2.7vh, 1.55vw)";
 const PAGE_MS = 12_000;
 const CELEBRATION_MS = 15_000;
 
+/**
+ * LaunchGood symbol in the middle of every QR code. Level "H" lets a scanner rebuild up to 30% of
+ * the code; the symbol tile covers about 5%, and `excavate` clears the modules under it.
+ */
+const QR_LOGO = { src: `${import.meta.env.BASE_URL}logos/lg-symbol-qr.svg`, height: 28, width: 28, excavate: true };
+
 function Qr({ url, sizeVh, label = V2.qrLabel, testId }: { url: string; sizeVh: number; label?: string; testId?: string }) {
   return (
     <div className="flex flex-col items-center shrink-0" data-testid={testId}>
       <div style={{ background: "#fff", width: `${sizeVh}vh`, height: `${sizeVh}vh`, borderRadius: "1vh" }} className="border border-card-border">
-        <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
+        <QRCodeSVG value={url} marginSize={2} level="H" imageSettings={QR_LOGO} bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
       </div>
       <span className="shrink-0 mt-[1.2vh] lg-pill text-white text-center inline-block" style={{ background: "var(--brand, " + LG_GREEN + ")", fontSize: `${BODY + 0.1}vh`, padding: "0.9vh 2.2vh", lineHeight: 1.1 }}>{label}</span>
     </div>
@@ -45,7 +51,7 @@ function FitQr({ url, maxVh, testId }: { url: string; maxVh: number; testId?: st
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center justify-center mt-[1.6vh]" data-testid={testId}>
       <div className="min-h-0 aspect-square border border-card-border" style={{ flex: "0 1 auto", height: `min(${maxVh}vh, 100%)`, maxWidth: "100%", background: "#fff", borderRadius: "1vh" }}>
-        <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
+        <QRCodeSVG value={url} marginSize={2} level="H" imageSettings={QR_LOGO} bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
       </div>
       <span className="shrink-0 mt-[1.2vh] lg-pill text-white text-center inline-block" style={{ background: "var(--brand, " + LG_GREEN + ")", fontSize: `${BODY + 0.1}vh`, padding: "0.9vh 2.2vh", lineHeight: 1.1 }}>{V2.qrLabel}</span>
     </div>
@@ -186,7 +192,7 @@ function ExtraQr({ boardId }: { boardId: string }) {
       {/* Fills the free height (never overflows onto the logo below). */}
       <div className="flex-1 min-h-0 w-full flex items-center justify-center mt-[1.2vh]">
         <div className="bg-white rounded-[0.8vh] border-2 border-muted-foreground/25 aspect-square" style={{ height: "min(19vh, 100%)", maxWidth: "100%" }}>
-          <QRCodeSVG value={url} marginSize={2} level="M" bgColor="#ffffff" fgColor="#3f3f46" style={{ width: "100%", height: "100%" }} />
+          <QRCodeSVG value={url} marginSize={2} level="H" imageSettings={QR_LOGO} bgColor="#ffffff" fgColor="#3f3f46" style={{ width: "100%", height: "100%" }} />
         </div>
       </div>
       <span className="shrink-0 mt-[0.8vh] text-muted-foreground font-semibold" style={{ fontSize: `${BODY - 0.3}vh` }}>{label}</span>
