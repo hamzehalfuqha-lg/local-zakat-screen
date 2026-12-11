@@ -1,10 +1,11 @@
 import { getGetCampaignStatsQueryKey, useGetCampaignStats } from "@workspace/api-client-react";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { Check, ChevronRight, Copy, X } from "lucide-react";
+import { Check, ChevronRight, Copy, ImagePlus, X } from "lucide-react";
 import { useSaveScreen, type LocalNeed, type SavedScreenCreated, type ScreenFilters } from "@workspace/api-client-react";
 import { applyScreenFilters } from "@workspace/content";
 import type { ScreenSettings } from "@/lib/fmt";
+import { logoToDataUrl } from "@/lib/logo";
 import { CAMPAIGNS } from "@/content";
 
 const SWATCHES = ["#1d5a62", "#c98a2e", "#a8573f", "#3f7a55", "#38507a", "#6b4a7a"];
@@ -28,6 +29,46 @@ function Segmented<T extends string>({ value, options, onChange, testId }: { val
           {o.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Logo upload: resized in the browser, previewed, removable. */
+function LogoField({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    setErr(null);
+    setBusy(true);
+    try {
+      onChange(await logoToDataUrl(file));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Couldn't use that image.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div data-testid="section-logo">
+      <span className="block text-[13px] font-semibold text-foreground">Logo</span>
+      <span className="block text-xs text-muted-foreground mt-0.5">Shown next to the heading. PNG with a clear background looks best.</span>
+      <div className="mt-2 flex items-center gap-3">
+        {value && (
+          <div className="h-14 w-24 shrink-0 rounded-lg border border-card-border bg-background flex items-center justify-center p-1.5">
+            <img data-testid="img-logo-preview" src={value} alt="Your logo" className="max-h-full max-w-full object-contain" />
+          </div>
+        )}
+        <label className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-card-border bg-background text-sm font-semibold cursor-pointer hover:bg-muted">
+          <ImagePlus className="size-4" />{busy ? "Loading…" : value ? "Change" : "Upload logo"}
+          <input data-testid="input-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only"
+            onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+        </label>
+        {value && (
+          <button type="button" data-testid="button-remove-logo" onClick={() => onChange(null)} className="text-sm text-muted-foreground hover:text-foreground">Remove</button>
+        )}
+      </div>
+      {err && <p data-testid="text-logo-error" className="text-xs text-destructive mt-1.5">{err}</p>}
     </div>
   );
 }
@@ -96,7 +137,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
     if (!placeName) return setErr("Add a place name to save this screen.");
     if (n.length < 2) return setErr("Add an area or postcode to save this screen.");
     save.mutate(
-      { data: { placeName, near: n, radiusKm: settings.radiusKm, layout: settings.layout, brandColor: settings.brandColor, zakatOnly: settings.zakatOnly, filters } },
+      { data: { placeName, near: n, radiusKm: settings.radiusKm, layout: settings.layout, brandColor: settings.brandColor, logo: settings.logo, zakatOnly: settings.zakatOnly, filters } },
       { onSuccess: (r) => { setSaved(r); onSaved(r); }, onError: () => setErr("Couldn't save right now. Please try again.") },
     );
   };
@@ -118,6 +159,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose, onSaved, fil
             <input data-testid="input-place-name" value={settings.placeName} maxLength={60} onChange={(e) => set({ placeName: e.target.value })} placeholder="Masjid Al-Noor"
               className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />
           </Field>
+          <LogoField value={settings.logo} onChange={(logo) => set({ logo })} />
           <Field label="Area or postcode">
             <input data-testid="input-settings-near" value={near} maxLength={60} onChange={(e) => setNear(e.target.value)} onBlur={commitNear} onKeyDown={(e) => e.key === "Enter" && commitNear()} placeholder="M1P 4P5 or Scarborough"
               className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/30" />

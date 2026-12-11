@@ -235,6 +235,13 @@ export interface SavedScreenInput {
      * @pattern ^#[0-9a-fA-F]{6}$
      */
   brandColor?: string | null;
+  /**
+     * Venue logo as a small data URL (resized in the browser)
+     * @maxLength 400000
+     * @nullable
+     * @pattern ^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$
+     */
+  logo?: string | null;
   zakatOnly: boolean;
   filters?: ScreenFilters;
 }
@@ -248,6 +255,8 @@ export interface SavedScreen {
   layout: BoardLayout;
   /** @nullable */
   brandColor: string | null;
+  /** @nullable */
+  logo: string | null;
   zakatOnly: boolean;
   filters: ScreenFilters;
 }

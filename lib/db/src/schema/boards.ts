@@ -26,6 +26,8 @@ export const boardsTable = pgTable("boards", {
   nearQuery: text("near_query"),
   /** v2: venue accent colour, #rrggbb. */
   brandColor: text("brand_color"),
+  /** v2: venue logo as a small data URL (resized in the browser to max 480px, ~100 KB). */
+  logo: text("logo"),
   /** v2: true = zakat needs only (default), false = all local needs. */
   zakatOnly: boolean("zakat_only").notNull().default(true),
   /** v2 pilot: which campaigns the screen shows (broad / curated, hidden ids, optional filters). Null = broad. */

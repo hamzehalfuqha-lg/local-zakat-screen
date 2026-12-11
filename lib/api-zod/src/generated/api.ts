@@ -845,6 +845,10 @@ export const saveScreenBodyRadiusKmMin = 1;
 export const saveScreenBodyRadiusKmMax = 100;
 
 export const saveScreenBodyBrandColorRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const saveScreenBodyLogoMax = 400000;
+
+
+export const saveScreenBodyLogoRegExp = new RegExp('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$');
 export const saveScreenBodyFiltersHiddenItemMax = 64;
 
 export const saveScreenBodyFiltersHiddenMax = 500;
@@ -865,6 +869,7 @@ export const SaveScreenBody = zod.object({
   "radiusKm": zod.int().min(saveScreenBodyRadiusKmMin).max(saveScreenBodyRadiusKmMax),
   "layout": zod.enum(['single', 'board', 'vertical', 'horizontal']),
   "brandColor": zod.string().regex(saveScreenBodyBrandColorRegExp).nullish(),
+  "logo": zod.string().max(saveScreenBodyLogoMax).regex(saveScreenBodyLogoRegExp).nullish().describe('Venue logo as a small data URL (resized in the browser)'),
   "zakatOnly": zod.boolean(),
   "filters": zod.object({
   "mode": zod.enum(['broad', 'curated']),
@@ -899,6 +904,7 @@ export const SaveScreenResponse = zod.object({
   "radiusKm": zod.int(),
   "layout": zod.enum(['single', 'board', 'vertical', 'horizontal']),
   "brandColor": zod.string().nullable(),
+  "logo": zod.string().nullable(),
   "zakatOnly": zod.boolean(),
   "filters": zod.object({
   "mode": zod.enum(['broad', 'curated']),
@@ -943,6 +949,7 @@ export const GetSavedScreenResponse = zod.object({
   "radiusKm": zod.int(),
   "layout": zod.enum(['single', 'board', 'vertical', 'horizontal']),
   "brandColor": zod.string().nullable(),
+  "logo": zod.string().nullable(),
   "zakatOnly": zod.boolean(),
   "filters": zod.object({
   "mode": zod.enum(['broad', 'curated']),
@@ -1076,6 +1083,7 @@ export const UpdateScreenFiltersResponse = zod.object({
   "radiusKm": zod.int(),
   "layout": zod.enum(['single', 'board', 'vertical', 'horizontal']),
   "brandColor": zod.string().nullable(),
+  "logo": zod.string().nullable(),
   "zakatOnly": zod.boolean(),
   "filters": zod.object({
   "mode": zod.enum(['broad', 'curated']),

@@ -43,6 +43,9 @@
 
 - Header shows "37 live campaigns near <area> · 4 on this screen" (pulsing green dot). Total = `LocalScreen.liveInArea`: every live local LaunchGood campaign (before the AI check) within the screen radius, respecting zakatOnly. Live campaign counts: `GET /api/v2/campaign-stats` (counts from the last LaunchGood load: pulled / active / local / shown) shown as "Live campaigns" in the settings drawer with "On this screen now". Side-panel givers line uses the area label, not the masjid name.
 
+- Venue logo (Dec 11): "Logo" upload in the settings drawer; resized in the browser to max 480 px (`lib/logo.ts`), stored as a data URL in settings (localStorage) and, for saved screens, in `boards.logo` (API `logo` field; JSON body limit 1 MB). Shown left of the header title. Not yet editable from the admin page.
+- Default screen style is "Scroll sideways" (`horizontal`); stored settings from before (no `v: 2`) drop their layout so they get the new default.
+
 ## v2 preview (`artifacts/screen-v2`, served at `/v2/`; not yet approved, `/` is unchanged)
 
 - Zero-setup screen from the reviewer-feedback spec: `/v2/` is the screen (location from `?near=`, else visitor IP via ipwho.is, else all needs), screen mode, settings drawer with optional save → short link `/v2/m/<code>` + admin link `/v2/admin/<token>`. Wording in `screen-v2/src/content.ts`.

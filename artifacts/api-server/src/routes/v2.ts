@@ -116,6 +116,7 @@ function presentSaved(b: Board) {
     radiusKm: b.radiusKm,
     layout: b.layout,
     brandColor: b.brandColor,
+    logo: b.logo ?? null,
     zakatOnly: b.zakatOnly,
     filters: b.screenFilters ?? BROAD_FILTERS,
   };
@@ -169,6 +170,7 @@ router.post("/v2/screens", async (req, res) => {
       shortCode: await newShortCode(placeName),
       nearQuery: input.near.trim(),
       brandColor: input.brandColor ?? null,
+      logo: input.logo ?? null,
       zakatOnly: input.zakatOnly,
       screenFilters: input.filters ?? null,
     })

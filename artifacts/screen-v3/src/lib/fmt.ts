@@ -39,9 +39,13 @@ export interface ScreenSettings {
   radiusKm: number;
   layout: Layout;
   brandColor: string | null;
+  /** Venue logo (small data URL), shown in the header. Kept in this browser; saved screens store it on the server. */
+  logo: string | null;
   zakatOnly: boolean;
 }
-export const DEFAULTS: ScreenSettings = { placeName: "", near: "", radiusKm: 15, layout: "board", brandColor: null, zakatOnly: true };
+export const DEFAULTS: ScreenSettings = { placeName: "", near: "", radiusKm: 15, layout: "horizontal", brandColor: null, logo: null, zakatOnly: true };
+/** Bumped when a default changes: older stored settings drop the layout so they get the new default. */
+const SETTINGS_VERSION = 2;
 const LS = "v3-screen-settings";
 
 /** URL parameters that fix the screen's postal code (e.g. ?postal=M5V 2T6). The postcode box is then hidden. */
@@ -54,7 +58,12 @@ export const postalFromUrl = () => !!postalParam(new URLSearchParams(window.loca
 /** URL wins over localStorage, localStorage over defaults. */
 export function readSettings(): ScreenSettings {
   let s: ScreenSettings = { ...DEFAULTS };
-  try { s = { ...s, ...JSON.parse(localStorage.getItem(LS) || "{}") }; } catch { /* ignore */ }
+  try {
+    const stored = JSON.parse(localStorage.getItem(LS) || "{}") as Partial<ScreenSettings> & { v?: number };
+    if ((stored.v ?? 1) < SETTINGS_VERSION) delete stored.layout; // default is now "Scroll sideways"
+    delete stored.v;
+    s = { ...s, ...stored };
+  } catch { /* ignore */ }
   const p = new URLSearchParams(window.location.search);
   if (p.has("near")) s.near = p.get("near") || "";
   const pk = postalParam(p);
@@ -70,7 +79,7 @@ export function readSettings(): ScreenSettings {
 }
 
 export function writeSettings(s: ScreenSettings) {
-  try { localStorage.setItem(LS, JSON.stringify(s)); } catch { /* ignore */ }
+  try { localStorage.setItem(LS, JSON.stringify({ ...s, v: SETTINGS_VERSION })); } catch { /* ignore */ }
   const p = new URLSearchParams(window.location.search);
   const set = (k: string, v: string | null) => (v ? p.set(k, v) : p.delete(k));
   const pk = postalParam(p);
@@ -78,7 +87,7 @@ export function writeSettings(s: ScreenSettings) {
   else set("near", s.near.trim() || null);
   set("place", s.placeName.trim() || null);
   set("radius", s.radiusKm !== DEFAULTS.radiusKm ? String(s.radiusKm) : null);
-  set("layout", s.layout !== "board" ? s.layout : null);
+  set("layout", s.layout !== DEFAULTS.layout ? s.layout : null);
   set("color", s.brandColor ? s.brandColor.slice(1) : null);
   set("all", s.zakatOnly ? null : "1");
   const q = p.toString();

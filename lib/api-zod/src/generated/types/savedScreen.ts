@@ -17,6 +17,8 @@ export interface SavedScreen {
   layout: BoardLayout;
   /** @nullable */
   brandColor: string | null;
+  /** @nullable */
+  logo: string | null;
   zakatOnly: boolean;
   filters: ScreenFilters;
 }

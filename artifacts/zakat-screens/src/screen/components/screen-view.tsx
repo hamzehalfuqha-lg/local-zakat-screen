@@ -128,15 +128,21 @@ function Badges({ need, size = BODY - 0.1, stack = true, zakatEach = false }: { 
 
 /** `zakat` is still accepted from callers; the verified line now always shows. */
 /** `live`: the screen data, for the "37 live campaigns near Hamtramck · 4 on this screen" count. */
-export function Header({ place, right, live }: { place: string | null; right?: ReactNode; zakat?: boolean; live?: LocalScreen }) {
+/** `logo`: the venue logo (data URL), shown left of the heading. */
+export function Header({ place, right, live, logo }: { place: string | null; right?: ReactNode; zakat?: boolean; live?: LocalScreen; logo?: string | null }) {
   return (
     <div className="flex justify-between items-start gap-[3vw] shrink-0">
-      <div className="min-w-0">
+      <div className="min-w-0 flex items-center gap-[1.6vw]">
+        {logo && (
+          <img data-testid="img-venue-logo" src={logo} alt="" className="shrink-0 object-contain" style={{ height: "9.5vh", maxWidth: "18vw" }} />
+        )}
+        <div className="min-w-0">
         <h1 data-testid="text-screen-header" className="font-serif font-extrabold text-foreground" style={{ fontSize: "5.2vh", lineHeight: 1.05 }}>{V2.header(place)}</h1>
         <div className="flex items-center gap-[1.4vw] mt-[0.6vh] min-w-0" style={{ fontSize: `${BODY + 0.5}vh` }}>
           <span data-testid="badge-verified" className="shrink-0 inline-flex items-center gap-[0.8vh] text-foreground/80">
             <ShieldCheck style={{ width: `${BODY + 1.4}vh`, height: `${BODY + 1.4}vh`, color: LG_GREEN }} strokeWidth={1.8} />{V2.zakatVerified}
           </span>
+        </div>
         </div>
       </div>
       {/* Right column: setup buttons (hidden in screen mode), then the small live count, which always shows. */}
