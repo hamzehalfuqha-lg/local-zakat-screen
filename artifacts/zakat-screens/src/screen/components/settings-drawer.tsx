@@ -5,7 +5,7 @@ import { Check, ChevronRight, Copy, ImagePlus, X } from "lucide-react";
 import { useSaveScreen, type LocalNeed, type SavedScreenCreated, type ScreenFilters, type HostCampaign } from "@workspace/api-client-react";
 import { applyScreenFilters } from "@workspace/content";
 import type { ScreenSettings } from "@/screen/lib/fmt";
-import { logoToDataUrl } from "@/screen/lib/logo";
+import { prepareLogo } from "@/screen/lib/logo";
 import { CAMPAIGNS } from "@/screen/content";
 
 const SWATCHES = ["#1d5a62", "#c98a2e", "#a8573f", "#3f7a55", "#38507a", "#6b4a7a"];
@@ -103,12 +103,16 @@ function HostField({ settings, host, choiceError, onChange }: {
 function LogoField({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Set when we removed a flat background: the untouched logo, so the venue can switch back. */
+  const [original, setOriginal] = useState<string | null>(null);
   const pick = async (file: File | undefined) => {
     if (!file) return;
     setErr(null);
     setBusy(true);
     try {
-      onChange(await logoToDataUrl(file));
+      const { logo, original } = await prepareLogo(file);
+      setOriginal(original);
+      onChange(logo);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Couldn't use that image.");
     } finally {
@@ -118,7 +122,7 @@ function LogoField({ value, onChange }: { value: string | null; onChange: (v: st
   return (
     <div data-testid="section-logo">
       <span className="block text-[13px] font-semibold text-foreground">Logo</span>
-      <span className="block text-xs text-muted-foreground mt-0.5">Shown next to the heading. PNG with a clear background looks best.</span>
+      <span className="block text-xs text-muted-foreground mt-0.5">Shown next to the heading. A plain background is removed automatically.</span>
       <div className="mt-2 flex items-center gap-3">
         {value && (
           <div className="h-14 w-24 shrink-0 rounded-lg border border-card-border bg-background flex items-center justify-center p-1.5">
@@ -131,9 +135,15 @@ function LogoField({ value, onChange }: { value: string | null; onChange: (v: st
             onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
         {value && (
-          <button type="button" data-testid="button-remove-logo" onClick={() => onChange(null)} className="text-sm text-muted-foreground hover:text-foreground">Remove</button>
+          <button type="button" data-testid="button-remove-logo" onClick={() => { setOriginal(null); onChange(null); }} className="text-sm text-muted-foreground hover:text-foreground">Remove</button>
         )}
       </div>
+      {original && value && value !== original && (
+        <p data-testid="text-logo-bg-removed" className="text-xs text-muted-foreground mt-1.5">
+          We removed the plain background so the logo sits nicely on the screen.{" "}
+          <button type="button" data-testid="button-logo-keep-bg" onClick={() => { onChange(original); setOriginal(null); }} className="underline hover:text-foreground">Keep the original</button>
+        </p>
+      )}
       {err && <p data-testid="text-logo-error" className="text-xs text-destructive mt-1.5">{err}</p>}
     </div>
   );
