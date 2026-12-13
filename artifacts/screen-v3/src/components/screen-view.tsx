@@ -3,7 +3,10 @@ import { QRCodeSVG } from "qrcode.react";
 import type { HostCampaign, LocalNeed, LocalScreen } from "@workspace/api-client-react";
 import { V2, duration } from "@/content";
 import { almostThere, initials, money, scanUrl, toGo, urgentLabel, type Layout } from "@/lib/fmt";
-import { CardTop, SingleArt } from "@/components/need-art";
+import { ART_MODE, CardTop, RowTop, SidePicture, SingleArt } from "@/components/need-art";
+
+/** Sandbox picture modes put a big picture beside the one-at-a-time text, so text and QR give up a little room. */
+const SINGLE_PIC = ART_MODE !== "icon";
 import { CheckCircle2, Lock, MapPin, ShieldCheck } from "lucide-react";
 
 const LOGO = (f: string) => `${import.meta.env.BASE_URL}logos/${f}`;
@@ -408,10 +411,11 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
     <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: `1fr ${SIDE_W}`, gap: "1.6vw" }}>
       <div className="min-h-0 flex flex-col">
         <div key={need.id} data-testid={`card-need-${need.id}`} className={`rise flex-1 min-h-0 rounded-[2.4vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "4vh 3vw", gap: "3vw" }}>
+          <SidePicture category={need.category} iconUrl={need.iconUrl} sizeVh={32} />
           <div className="flex-1 min-w-0 flex flex-col">
             <SingleArt category={need.category} iconUrl={need.iconUrl} where={whereText(need)} />
             {(need.urgent || almostThere(need)) && <div className="mt-[2vh]"><Tag need={need} size={2.6} /></div>}
-            <h2 data-testid="text-need-sentence" className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: "5vh", lineHeight: 1.15 }}>{need.shortSentence}</h2>
+            <h2 data-testid="text-need-sentence" className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: SINGLE_PIC ? "4vh" : "5vh", lineHeight: 1.15 }}>{need.shortSentence}</h2>
             <p data-testid={`text-to-go-${need.id}`} className="font-serif font-bold text-foreground mt-[3.4vh]" style={{ fontSize: "6.4vh", lineHeight: 1 }}>
               {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
             </p>
@@ -419,7 +423,7 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
             <p className="text-muted-foreground mt-[1vh]" style={{ fontSize: `${BODY + 0.2}vh` }}>{V2.of(money(need.goal, need.currency))}</p>
             <div className="mt-[3vh]"><Badges need={need} size={2.5} stack={false} zakatEach={!allZakat(data.needs)} /></div>
           </div>
-          <Qr url={scanUrl(boardId, need.url)} sizeVh={46} testId={`qr-need-${need.id}`} />
+          <Qr url={scanUrl(boardId, need.url)} sizeVh={SINGLE_PIC ? 40 : 46} testId={`qr-need-${need.id}`} />
         </div>
         <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><PageTimer n={data.needs.length} at={at} perPageSec={PAGE_MS / 1000} /></div>
       </div>
@@ -440,8 +444,9 @@ const ACROSS_W = `calc((100vw - ${SIDE_W} - 9vw) / 3.2)`;
 function RowCard({ need, boardId, zakatEach }: { need: LocalNeed; boardId: string; zakatEach: boolean }) {
   return (
     <article data-testid={`card-need-${need.id}`} className={`rounded-[2vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ height: `${ROW_H}vh`, marginBottom: `${ROW_GAP}vh`, padding: "2.4vh 2vw", gap: "2.4vw" }}>
+      <SidePicture category={need.category} iconUrl={need.iconUrl} sizeVh={ROW_H - 4.8} />
       <div className="flex-1 min-w-0 flex flex-col">
-        <CardTop category={need.category} iconUrl={need.iconUrl} where={whereText(need)} tag={<Tag need={need} size={BODY - 0.4} />} />
+        <RowTop category={need.category} iconUrl={need.iconUrl} where={whereText(need)} tag={<Tag need={need} size={BODY - 0.4} />} />
         <p className="font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: "3vh", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{need.shortSentence}</p>
         <p data-testid={`text-to-go-${need.id}`} className="font-serif font-bold text-foreground mt-[1.4vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
           {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>

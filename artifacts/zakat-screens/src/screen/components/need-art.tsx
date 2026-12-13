@@ -40,7 +40,7 @@ export function CategoryChip({ category, size }: { category: NeedCategory; size:
 /** Distance (or neighbourhood) as a quiet pin line, so sentences don't repeat it. */
 function Where({ text }: { text: string }) {
   return (
-    <span data-testid="text-need-where" className="shrink-0 inline-flex items-center gap-[0.3em] text-muted-foreground font-medium">
+    <span data-testid="text-need-where" className="shrink-0 inline-flex items-center gap-[0.3em] text-muted-foreground font-medium whitespace-nowrap">
       <MapPin className="shrink-0" style={{ width: "1em", height: "1em" }} strokeWidth={2} /><span>{text}</span>
     </span>
   );
@@ -49,11 +49,11 @@ function Where({ text }: { text: string }) {
 export function CardTop({ category, tag, where, iconUrl }: { category: NeedCategory; tag?: ReactNode; where?: string | null; iconUrl?: string | null }) {
   const h = iconUrl ? 9 : 6.4;
   return (
-    <div className="shrink-0 min-w-0 flex items-center gap-[1.2vh] mb-[1.4vh]" style={{ height: `${h}vh` }}>
+    <div className="shrink-0 min-w-0 flex items-center gap-[1.2vh] mb-[1.4vh]" style={{ minHeight: `${h}vh` }}>
       <Art category={category} iconUrl={iconUrl} circle={6.4} img={9} />
       <div className="min-w-0 flex flex-col items-start gap-[0.5vh]">
-        <span className="max-w-full inline-flex items-center gap-[1vh] whitespace-nowrap" style={{ fontSize: "2.1vh", lineHeight: 1.1 }}>
-          <span className="font-semibold text-foreground/75 truncate">{CATEGORY_LABEL[category]}</span>
+        <span className="max-w-full inline-flex flex-wrap items-center gap-x-[1vh] gap-y-[0.3vh]" style={{ fontSize: "2.1vh", lineHeight: 1.15 }}>
+          <span className="font-semibold text-foreground/75 whitespace-nowrap">{CATEGORY_LABEL[category]}</span>
           {where && <Where text={where} />}
         </span>
         {tag}
