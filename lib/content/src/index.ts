@@ -380,7 +380,7 @@ export const DEMO_TOUR = {
   offPath: "You've left the tour path.",
   returnTo: "Return to the tour",
   readOnly: "Demo dashboard: settings are read-only here. A real masjid changes them from its private admin link.",
-  sampleNote: "All needs are sample data shaped like LaunchGood campaigns. Scan numbers include demo scans.",
+  sampleNote: "The main screen shows live campaigns from LaunchGood. Only the demo dashboard and demo masjids use sample data.",
   opsNote: "There is also a password-protected operator page (/ops) for approving masjids and reissuing lost admin links. Ask the team for access.",
   steps: [
     { path: "/", who: "Masjid admin", title: "Open the screen", text: "One page, no setup: the home page already shows verified needs near you. Type a postcode to change the area. The gear button names the screen and saves a TV link. No account." },

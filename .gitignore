@@ -53,3 +53,9 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Not needed to run the app (agent notes, chat history, screenshots, uploads)
+.conversation/
+.agents/
+screenshots/
+attached_assets/
