@@ -237,10 +237,14 @@ export const launchGoodSource: CampaignSource = {
     if (iconsEnabled()) {
       // Card illustrations for the campaigns that can be shown; drawn in the background, shown as they land.
       const inputs = shown.map((c) => ({ id: c.id, ...copies.get(c.id)! }));
-      const { ready, failedRecently } = await readIcons(inputs);
-      const todo = inputs.filter((c) => !ready.has(c.id) && !failedRecently.has(c.id));
+      const { ready, current, failedRecently } = await readIcons(inputs);
+      // Campaigns with no picture first, then redraws of pictures in an older look.
+      const todo = [
+        ...inputs.filter((c) => !ready.has(c.id) && !failedRecently.has(c.id)),
+        ...inputs.filter((c) => ready.has(c.id) && !current.has(c.id)),
+      ];
       if (todo.length) {
-        logger.info({ todo: todo.length, ready: ready.size }, "Drawing card illustrations in the background");
+        logger.info({ todo: todo.length, ready: ready.size, current: current.size }, "Drawing card illustrations in the background");
         drawMissingIcons(todo).catch((err) => logger.error({ err }, "Drawing card illustrations failed"));
       }
     }

@@ -19,9 +19,40 @@ const RETRY_FAILED_MS = 6 * 60 * 60 * 1000;
 /** Safety cap on how many images one load may ask for. */
 const MAX_PER_RUN = 150;
 
-export const STYLE = `Warm contemporary Islamic editorial illustration. Textured digital gouache and soft watercolor washes, matte painterly surfaces, subtle paper grain, organic edges. Muted earthy colors in a warm ivory and forest green palette, soft golden ambient lighting, gentle tonal shading, minimal outlines, softly simplified background. Dignified, compassionate, timeless and quietly hopeful.
+export const STYLE = `Warm contemporary Islamic editorial illustration. Textured digital gouache and soft watercolor washes, matte painterly surfaces, subtle paper grain, organic edges. Muted, earthy, natural colors on a warm ivory background, soft golden ambient lighting, gentle tonal shading, minimal outlines, softly simplified background. Dignified, compassionate, timeless and quietly hopeful.
 Any people are faceless (smooth face, no eyes, nose or mouth), semi-realistic with natural proportions, modestly dressed (women in hijab). Prefer showing objects and settings over people when the need allows it (a home, a heater, groceries, medicine, a car, books, a suitcase).
 No text, letters, numbers, logos, signs or watermarks. No photorealism, no glossy 3D, no exaggerated cartoon features. Single centered scene that reads clearly when shown small, square composition, ivory background.`;
+
+/**
+ * Bumped when the look changes (prompt below): stored pictures from an older look keep showing
+ * until their redraw lands. v2 (Dec 13, user): more diverse people, not always green hijabs.
+ */
+const STYLE_VERSION = "v2";
+
+/**
+ * Muslim communities are diverse: each campaign gets its own skin tones and clothing colours,
+ * picked from its id so a redraw keeps the same people.
+ */
+const SKIN = [
+  "deep dark brown skin", "dark brown skin", "warm medium brown skin", "light brown skin",
+  "olive skin", "golden tan skin", "fair skin", "rich brown skin",
+];
+const COLOURS = [
+  "dusty rose and cream", "navy and sand", "mustard and charcoal", "plum and soft grey",
+  "terracotta and ivory", "sky blue and white", "burgundy and beige", "black and warm grey",
+  "teal and oatmeal", "lavender and stone", "rust and cream", "olive and tan",
+];
+const DRESS = [
+  "a patterned headscarf", "a plain hijab", "a loosely wrapped shawl-style hijab", "a turban-style head wrap",
+];
+function pick<T>(list: T[], seed: number, salt: number): T {
+  return list[(seed * 31 + salt * 17) % list.length]!;
+}
+function cast(id: string): string {
+  const seed = parseInt(createHash("sha256").update(id).digest("hex").slice(0, 8), 16);
+  const skin2 = pick(SKIN, seed, 3);
+  return `If people appear: ${pick(SKIN, seed, 1)}${skin2 !== pick(SKIN, seed, 1) ? ` (family members may vary, e.g. ${skin2})` : ""}; clothing in ${pick(COLOURS, seed, 2)} tones; any woman wears ${pick(DRESS, seed, 4)} in ${pick(COLOURS, seed, 5)} tones (not green). Avoid dressing everyone in green.`;
+}
 
 export interface IconInput {
   id: string;
@@ -30,13 +61,14 @@ export interface IconInput {
   category: string | null;
 }
 
-export const iconHash = (c: IconInput) =>
-  createHash("sha256").update(`${c.who}|${c.purpose}|${c.category}`).digest("hex").slice(0, 16);
+/** Hash of what a picture shows; `legacy` = before STYLE_VERSION existed (v1 look). */
+export const iconHash = (c: IconInput, legacy = false) =>
+  createHash("sha256").update(`${c.who}|${c.purpose}|${c.category}${legacy ? "" : `|${STYLE_VERSION}`}`).digest("hex").slice(0, 16);
 
 export const iconsEnabled = () => viaOpenRouter() || !!process.env.OPENAI_API_KEY;
 
 function prompt(c: IconInput): string {
-  return `${STYLE}\n\nScene: ${c.who} who needs help ${c.purpose}. Kind of need: ${c.category ?? "general"}.`;
+  return `${STYLE}\n\nScene: ${c.who} who needs help ${c.purpose}. Kind of need: ${c.category ?? "general"}.\n${cast(c.id)}`;
 }
 
 let client: OpenAI | null = null;
@@ -73,25 +105,32 @@ async function drawOne(c: IconInput): Promise<string> {
   return b64;
 }
 
-/** Campaign id → hash of icons that are stored and still match the copy. */
-export async function readIcons(inputs: IconInput[]): Promise<{ ready: Map<string, string>; failedRecently: Set<string> }> {
+/**
+ * Campaign id → hash of icons that are stored and still match the copy (`ready`, shown on screens).
+ * `current` = drawn in the current look; ready but not current ones are redrawn, and keep showing until then.
+ */
+export async function readIcons(inputs: IconInput[]): Promise<{ ready: Map<string, string>; current: Set<string>; failedRecently: Set<string> }> {
   const ready = new Map<string, string>();
+  const current = new Set<string>();
   const failedRecently = new Set<string>();
-  if (!inputs.length) return { ready, failedRecently };
+  if (!inputs.length) return { ready, current, failedRecently };
   const rows = await db
     .select({ campaignId: needIconTable.campaignId, sourceHash: needIconTable.sourceHash, status: needIconTable.status, createdAt: needIconTable.createdAt })
     .from(needIconTable)
     .where(inArray(needIconTable.campaignId, inputs.map((c) => c.id)));
   const hashes = new Map(inputs.map((c) => [c.id, iconHash(c)]));
+  const legacy = new Map(inputs.map((c) => [c.id, iconHash(c, true)]));
   for (const r of rows) {
-    if (hashes.get(r.campaignId) !== r.sourceHash) continue;
+    const isCurrent = hashes.get(r.campaignId) === r.sourceHash;
+    if (!isCurrent && legacy.get(r.campaignId) !== r.sourceHash) continue;
     if (r.status === "ok") {
       ready.set(r.campaignId, r.sourceHash);
       shown.set(r.campaignId, r.sourceHash);
+      if (isCurrent) current.add(r.campaignId);
     }
     else if (Date.now() - r.createdAt.getTime() < RETRY_FAILED_MS) failedRecently.add(r.campaignId);
   }
-  return { ready, failedRecently };
+  return { ready, current, failedRecently };
 }
 
 export async function readIconImage(campaignId: string): Promise<Buffer | null> {
@@ -138,6 +177,8 @@ export function drawMissingIcons(inputs: IconInput[]): Promise<number> {
             stop = true;
             break;
           }
+          // A failed redraw keeps the older picture on screen (tried again on a later load).
+          if (shown.has(c.id)) continue;
           const row = { campaignId: c.id, sourceHash, status: "failed" as const, image: null, error: message.slice(0, 500) };
           await db.insert(needIconTable).values(row).onConflictDoUpdate({ target: needIconTable.campaignId, set: { ...row, createdAt: new Date() } });
         }
