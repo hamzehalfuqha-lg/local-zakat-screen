@@ -33,6 +33,9 @@ export const V2 = {
   confirmedImam: (name: string) => `Verified by the imam of ${name}`,
   confirmedVolunteer: "Verified by a local volunteer",
   zakatVerified: "Verified by LaunchGood and local partners.",
+  /** Header line around the LaunchGood wordmark image (reads as zakatVerified). */
+  verifiedBy: "Verified by",
+  andLocalPartners: "and local partners.",
   zakatShort: "Zakat-verified",
   givenOn: "Secure donations on",
   metEyebrow: "Alhamdulillah",

@@ -180,7 +180,11 @@ export function Header({ place, right, live, logo }: { place: string | null; rig
         <h1 data-testid="text-screen-header" className="font-serif font-extrabold text-foreground" style={{ fontSize: "5.2vh", lineHeight: 1.05 }}>{V2.header(place)}</h1>
         <div className="flex items-center gap-[1.4vw] mt-[0.6vh] min-w-0" style={{ fontSize: `${BODY + 0.5}vh` }}>
           <span data-testid="badge-verified" className="shrink-0 inline-flex items-center gap-[0.8vh] text-foreground/80">
-            <ShieldCheck style={{ width: `${BODY + 1.4}vh`, height: `${BODY + 1.4}vh`, color: LG_GREEN }} strokeWidth={1.8} />{V2.zakatVerified}
+            <ShieldCheck style={{ width: `${BODY + 1.4}vh`, height: `${BODY + 1.4}vh`, color: LG_GREEN }} strokeWidth={1.8} />
+            {/* "Verified by [LaunchGood wordmark] and local partners." */}
+            <span>{V2.verifiedBy}</span>
+            <img src={LOGO("launchgood-wordmark.png")} alt="LaunchGood" className="shrink-0" style={{ height: "0.95em", width: "auto", transform: "translateY(0.06em)" }} />
+            <span>{V2.andLocalPartners}</span>
           </span>
         </div>
         </div>
