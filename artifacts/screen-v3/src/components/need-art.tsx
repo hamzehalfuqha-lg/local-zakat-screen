@@ -9,14 +9,14 @@ import type { NeedCategory } from "@workspace/api-client-react";
  *   banner - picture across the top of the card, type and distance under it
  *   label  - picture across the top, type and distance on a white pill over the picture
  *   tall   - bigger picture across the top (QR gets a bit smaller)
- *   fade   - big picture that fades into the card, type and distance over the fade
+ *   fade   - big picture that fades into the card, type and distance over the fade (default; chosen Dec 13)
  * The one-at-a-time and scroll-up layouts have room beside the text, so the picture modes show a big square there.
  */
 export type ArtMode = "icon" | "banner" | "label" | "tall" | "fade";
 export const ART_MODES: ArtMode[] = ["icon", "banner", "label", "tall", "fade"];
 export const ART_MODE: ArtMode = (() => {
   const a = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("art");
-  return ART_MODES.includes(a as ArtMode) ? (a as ArtMode) : "icon";
+  return ART_MODES.includes(a as ArtMode) ? (a as ArtMode) : "fade";
 })();
 const PICTURE = ART_MODE !== "icon";
 
@@ -121,11 +121,13 @@ export function CardTop({ category, tag, where, iconUrl, pad = { y: "2.2vh", x: 
   }
   if (ART_MODE === "fade") {
     return (
-      <div className="shrink-0 min-w-0 flex flex-col mb-[1.4vh]">
-        <Picture category={category} iconUrl={iconUrl} iconVh={10} style={{ ...bleed, height: "26vh", WebkitMaskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)", maskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)" }} />
-        <div className="relative flex flex-col items-start gap-[0.6vh]" style={{ marginTop: "-5vh" }}>
+      // picture gives up height first when the card is short (setup bar showing, small screen), so the QR stays big
+      <div className="min-w-0 min-h-0 relative flex flex-col mb-[1.4vh]" style={{ flex: "0 1 auto", minHeight: "16vh" }}>
+        <Picture category={category} iconUrl={iconUrl} iconVh={10} style={{ ...bleed, height: "26vh", flex: "0 1 26vh", minHeight: "8vh", WebkitMaskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)", maskImage: "linear-gradient(to bottom, #000 55%, transparent 100%)" }} />
+        {/* tag on the picture, so urgent cards keep the same text height as the rest (same QR size) */}
+        {tag && <div className="absolute left-0 top-0 max-w-full" style={{ marginTop: `calc(1.2vh - ${pad.y})` }}>{tag}</div>}
+        <div className="relative flex flex-col items-start" style={{ marginTop: "-5vh" }}>
           <TypeLine category={category} where={where} size={2.3} />
-          {tag}
         </div>
       </div>
     );

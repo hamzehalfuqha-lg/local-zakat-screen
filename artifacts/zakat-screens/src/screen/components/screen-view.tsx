@@ -1,9 +1,12 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { HostCampaign, LocalNeed, LocalScreen } from "@workspace/api-client-react";
 import { V2, duration } from "@/screen/content";
 import { almostThere, initials, money, scanUrl, toGo, urgentLabel, type Layout } from "@/screen/lib/fmt";
-import { CardTop, SingleArt } from "@/screen/components/need-art";
+import { ART_MODE, CardTop, RowTop, SidePicture, SingleArt } from "@/screen/components/need-art";
+
+/** Picture modes put a big picture beside the one-at-a-time text, so text and QR give up a little room. */
+const SINGLE_PIC = ART_MODE !== "icon";
 import { CheckCircle2, Lock, MapPin, ShieldCheck } from "lucide-react";
 
 const LOGO = (f: string) => `${import.meta.env.BASE_URL}logos/${f}`;
@@ -48,13 +51,43 @@ function Qr({ url, sizeVh, label = V2.qrLabel, testId }: { url: string; sizeVh: 
 }
 
 /** QR that grows to fill the card's free height (up to maxVh), so cards never overflow. */
+/**
+ * QR codes that fill the space left in a card. Cards differ (longer type line, picture or not), so every code on
+ * screen takes the smallest space any card has: all need codes are the same size.
+ */
+const qrFits = new Map<object, number>();
+let qrMin = 0;
+const qrSubs = new Set<() => void>();
+function setQrFit(key: object, px: number | null) {
+  if (px == null) qrFits.delete(key); else qrFits.set(key, px);
+  const m = qrFits.size ? Math.min(...qrFits.values()) : 0;
+  if (m !== qrMin) { qrMin = m; qrSubs.forEach((f) => f()); }
+}
+const useQrMin = () => useSyncExternalStore((cb) => { qrSubs.add(cb); return () => { qrSubs.delete(cb); }; }, () => qrMin);
+
 function FitQr({ url, maxVh, testId }: { url: string; maxVh: number; testId?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  const key = useRef({}).current;
+  const shared = useQrMin();
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const measure = () => {
+      const free = el.clientHeight - (pill.current?.offsetHeight ?? 0) - window.innerHeight * 0.012;
+      setQrFit(key, Math.max(0, Math.floor(Math.min(free, el.clientWidth, window.innerHeight * maxVh / 100))));
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    measure();
+    return () => { ro.disconnect(); setQrFit(key, null); };
+  }, [key, maxVh]);
+  const size = shared > 0 ? { height: `${shared}px`, width: `${shared}px` } : { height: `min(${maxVh}vh, 100%)`, maxWidth: "100%" };
   return (
-    <div className="flex-1 min-h-0 flex flex-col items-center justify-center mt-[1.6vh]" data-testid={testId}>
-      <div className="min-h-0 aspect-square border border-card-border" style={{ flex: "0 1 auto", height: `min(${maxVh}vh, 100%)`, maxWidth: "100%", background: "#fff", borderRadius: "1vh" }}>
+    <div ref={box} className="flex-1 min-h-0 flex flex-col items-center justify-center mt-[1.6vh]" style={{ minHeight: "24vh" }} data-testid={testId}>
+      <div className="min-h-0 aspect-square border border-card-border" style={{ flex: "0 0 auto", ...size, background: "#fff", borderRadius: "1vh" }}>
         <QRCodeSVG value={url} marginSize={2} level="H" imageSettings={QR_LOGO} bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
       </div>
-      <span className="shrink-0 mt-[1.2vh] lg-pill text-white text-center inline-block" style={{ background: "var(--brand, " + LG_GREEN + ")", fontSize: `${BODY + 0.1}vh`, padding: "0.9vh 2.2vh", lineHeight: 1.1 }}>{V2.qrLabel}</span>
+      <span ref={pill} className="shrink-0 mt-[1.2vh] lg-pill text-white text-center inline-block" style={{ background: "var(--brand, " + LG_GREEN + ")", fontSize: `${BODY + 0.1}vh`, padding: "0.9vh 2.2vh", lineHeight: 1.1 }}>{V2.qrLabel}</span>
     </div>
   );
 }
@@ -408,10 +441,11 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
     <div className="flex-1 min-h-0 grid mt-[2.4vh]" style={{ gridTemplateColumns: `1fr ${SIDE_W}`, gap: "1.6vw" }}>
       <div className="min-h-0 flex flex-col">
         <div key={need.id} data-testid={`card-need-${need.id}`} className={`rise flex-1 min-h-0 rounded-[2.4vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ padding: "4vh 3vw", gap: "3vw" }}>
+          <SidePicture category={need.category} iconUrl={need.iconUrl} sizeVh={32} />
           <div className="flex-1 min-w-0 flex flex-col">
             <SingleArt category={need.category} iconUrl={need.iconUrl} where={whereText(need)} />
             {(need.urgent || almostThere(need)) && <div className="mt-[2vh]"><Tag need={need} size={2.6} /></div>}
-            <h2 data-testid="text-need-sentence" className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: "5vh", lineHeight: 1.15 }}>{need.shortSentence}</h2>
+            <h2 data-testid="text-need-sentence" className="font-serif font-bold text-foreground mt-[3vh]" style={{ fontSize: SINGLE_PIC ? "4vh" : "5vh", lineHeight: 1.15 }}>{need.shortSentence}</h2>
             <p data-testid={`text-to-go-${need.id}`} className="font-serif font-bold text-foreground mt-[3.4vh]" style={{ fontSize: "6.4vh", lineHeight: 1 }}>
               {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>
             </p>
@@ -419,7 +453,7 @@ function SingleStyle({ data, boardId }: { data: LocalScreen; boardId: string }) 
             <p className="text-muted-foreground mt-[1vh]" style={{ fontSize: `${BODY + 0.2}vh` }}>{V2.of(money(need.goal, need.currency))}</p>
             <div className="mt-[3vh]"><Badges need={need} size={2.5} stack={false} zakatEach={!allZakat(data.needs)} /></div>
           </div>
-          <Qr url={scanUrl(boardId, need.url)} sizeVh={46} testId={`qr-need-${need.id}`} />
+          <Qr url={scanUrl(boardId, need.url)} sizeVh={SINGLE_PIC ? 40 : 46} testId={`qr-need-${need.id}`} />
         </div>
         <div className="flex justify-center mt-[1.4vh] shrink-0" style={{ minHeight: "1.4vh" }}><PageTimer n={data.needs.length} at={at} perPageSec={PAGE_MS / 1000} /></div>
       </div>
@@ -440,8 +474,9 @@ const ACROSS_W = `calc((100vw - ${SIDE_W} - 9vw) / 3.2)`;
 function RowCard({ need, boardId, zakatEach }: { need: LocalNeed; boardId: string; zakatEach: boolean }) {
   return (
     <article data-testid={`card-need-${need.id}`} className={`rounded-[2vh] lg-card flex items-center ${need.urgent ? "urgent-card" : ""}`} style={{ height: `${ROW_H}vh`, marginBottom: `${ROW_GAP}vh`, padding: "2.4vh 2vw", gap: "2.4vw" }}>
+      <SidePicture category={need.category} iconUrl={need.iconUrl} sizeVh={ROW_H - 4.8} />
       <div className="flex-1 min-w-0 flex flex-col">
-        <CardTop category={need.category} iconUrl={need.iconUrl} where={whereText(need)} tag={<Tag need={need} size={BODY - 0.4} />} />
+        <RowTop category={need.category} iconUrl={need.iconUrl} where={whereText(need)} tag={<Tag need={need} size={BODY - 0.4} />} />
         <p className="font-serif font-bold text-foreground overflow-hidden" style={{ fontSize: "3vh", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{need.shortSentence}</p>
         <p data-testid={`text-to-go-${need.id}`} className="font-serif font-bold text-foreground mt-[1.4vh]" style={{ fontSize: "4vh", lineHeight: 1 }}>
           {toGo(need)} <span className="text-muted-foreground font-semibold" style={{ fontSize: "0.6em" }}>{V2.toGo}</span>

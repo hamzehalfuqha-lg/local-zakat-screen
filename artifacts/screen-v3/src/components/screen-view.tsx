@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { HostCampaign, LocalNeed, LocalScreen } from "@workspace/api-client-react";
 import { V2, duration } from "@/content";
@@ -51,13 +51,43 @@ function Qr({ url, sizeVh, label = V2.qrLabel, testId }: { url: string; sizeVh: 
 }
 
 /** QR that grows to fill the card's free height (up to maxVh), so cards never overflow. */
+/**
+ * QR codes that fill the space left in a card. Cards differ (longer type line, picture or not), so every code on
+ * screen takes the smallest space any card has: all need codes are the same size.
+ */
+const qrFits = new Map<object, number>();
+let qrMin = 0;
+const qrSubs = new Set<() => void>();
+function setQrFit(key: object, px: number | null) {
+  if (px == null) qrFits.delete(key); else qrFits.set(key, px);
+  const m = qrFits.size ? Math.min(...qrFits.values()) : 0;
+  if (m !== qrMin) { qrMin = m; qrSubs.forEach((f) => f()); }
+}
+const useQrMin = () => useSyncExternalStore((cb) => { qrSubs.add(cb); return () => { qrSubs.delete(cb); }; }, () => qrMin);
+
 function FitQr({ url, maxVh, testId }: { url: string; maxVh: number; testId?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  const key = useRef({}).current;
+  const shared = useQrMin();
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const measure = () => {
+      const free = el.clientHeight - (pill.current?.offsetHeight ?? 0) - window.innerHeight * 0.012;
+      setQrFit(key, Math.max(0, Math.floor(Math.min(free, el.clientWidth, window.innerHeight * maxVh / 100))));
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    measure();
+    return () => { ro.disconnect(); setQrFit(key, null); };
+  }, [key, maxVh]);
+  const size = shared > 0 ? { height: `${shared}px`, width: `${shared}px` } : { height: `min(${maxVh}vh, 100%)`, maxWidth: "100%" };
   return (
-    <div className="flex-1 min-h-0 flex flex-col items-center justify-center mt-[1.6vh]" data-testid={testId}>
-      <div className="min-h-0 aspect-square border border-card-border" style={{ flex: "0 1 auto", height: `min(${maxVh}vh, 100%)`, maxWidth: "100%", background: "#fff", borderRadius: "1vh" }}>
+    <div ref={box} className="flex-1 min-h-0 flex flex-col items-center justify-center mt-[1.6vh]" style={{ minHeight: "24vh" }} data-testid={testId}>
+      <div className="min-h-0 aspect-square border border-card-border" style={{ flex: "0 0 auto", ...size, background: "#fff", borderRadius: "1vh" }}>
         <QRCodeSVG value={url} marginSize={2} level="H" imageSettings={QR_LOGO} bgColor="#ffffff" fgColor="#171717" style={{ width: "100%", height: "100%" }} />
       </div>
-      <span className="shrink-0 mt-[1.2vh] lg-pill text-white text-center inline-block" style={{ background: "var(--brand, " + LG_GREEN + ")", fontSize: `${BODY + 0.1}vh`, padding: "0.9vh 2.2vh", lineHeight: 1.1 }}>{V2.qrLabel}</span>
+      <span ref={pill} className="shrink-0 mt-[1.2vh] lg-pill text-white text-center inline-block" style={{ background: "var(--brand, " + LG_GREEN + ")", fontSize: `${BODY + 0.1}vh`, padding: "0.9vh 2.2vh", lineHeight: 1.1 }}>{V2.qrLabel}</span>
     </div>
   );
 }
