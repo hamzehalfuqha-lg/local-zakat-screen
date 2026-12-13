@@ -73,6 +73,11 @@ describe("one mosque with several campaigns", () => {
     const r = pickHostCampaign(all, { ...mcws, place: "Muslim Community of the Western Suburbs" }, EXPANDING_URL);
     expect(r.host?.id).toBe("154981");
   });
+  it("matches a map listing that gives both names, e.g. from Google", () => {
+    expect(pickHostCampaign(all, { ...mcws, place: "MCWS (Muslim Community of Western Suburbs)" }, null).host?.id).toBe("154981");
+    expect(pickHostCampaign(all, { ...mcws, place: "Muslim Community of the Western Suburbs - MCWS" }, null).host?.id).toBe("154981");
+    expect(pickHostCampaign(all, { ...mcws, place: "Canton Islamic Center" }, null).host).toBeNull();
+  });
   it("among several nearby campaigns by the same account, prefers the one still raising money", () => {
     const second = campaign({ ...building, id: "600001", slug: "mcws_second", name: "MCWS Second", fundedPercentage: 20 });
     const r = pickHostCampaign([building, second], mcws, null);

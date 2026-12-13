@@ -5,13 +5,16 @@ import { db, needIconTable } from "@workspace/db";
 import { logger } from "../logger";
 
 /**
- * AI-drawn card illustrations for real campaigns, using the venue's own OpenAI key
- * (`OPENAI_API_KEY`). Drawn once per campaign from the name-free screen copy (never the raw
+ * AI-drawn card illustrations for real campaigns. Uses OpenRouter (`OPENROUTER_API_KEY`, model
+ * openai/gpt-image-2.6-sunburst: picked Dec 13 after comparing it with Nano Banana 3, FLUX 3, Seedream 5.5
+ * and MAI-Image 2.7 on our style prompt) and falls back to the user's own OpenAI key (`OPENAI_API_KEY`,
+ * gpt-image-1). `NEED_ICON_MODEL` overrides the model. Drawn once per campaign from the name-free screen copy (never the raw
  * title), stored in the `need_icon` table and served by `GET /api/need-icons/:id`.
  * Without the key nothing is drawn and cards keep their line icons.
  */
 
-const MODEL = process.env.NEED_ICON_MODEL || "gpt-image-1";
+const viaOpenRouter = () => !!process.env.OPENROUTER_API_KEY;
+const model = () => process.env.NEED_ICON_MODEL || (viaOpenRouter() ? "openai/gpt-image-2.6-sunburst" : "gpt-image-1");
 const RETRY_FAILED_MS = 6 * 60 * 60 * 1000;
 /** Safety cap on how many images one load may ask for. */
 const MAX_PER_RUN = 150;
@@ -30,7 +33,7 @@ export interface IconInput {
 export const iconHash = (c: IconInput) =>
   createHash("sha256").update(`${c.who}|${c.purpose}|${c.category}`).digest("hex").slice(0, 16);
 
-export const iconsEnabled = () => !!process.env.OPENAI_API_KEY;
+export const iconsEnabled = () => viaOpenRouter() || !!process.env.OPENAI_API_KEY;
 
 function prompt(c: IconInput): string {
   return `${STYLE}\n\nScene: ${c.who} who needs help ${c.purpose}. Kind of need: ${c.category ?? "general"}.`;
@@ -39,9 +42,25 @@ function prompt(c: IconInput): string {
 let client: OpenAI | null = null;
 const openai = () => (client ??= new OpenAI({ apiKey: process.env.OPENAI_API_KEY }));
 
+/** OpenRouter's image endpoint (OpenAI-style body and `data[0].b64_json` reply). */
+async function drawOpenRouter(c: IconInput): Promise<string> {
+  const res = await fetch("https://openrouter.ai/api/v1/images", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: model(), prompt: prompt(c), size: "1024x1024", quality: "medium", output_format: "jpeg", output_compression: 70, n: 1 }),
+    signal: AbortSignal.timeout(120_000),
+  });
+  const body = (await res.json().catch(() => ({}))) as { data?: { b64_json?: string }[]; error?: { message?: string } };
+  if (!res.ok) throw Object.assign(new Error(body.error?.message || `OpenRouter ${res.status}`), { status: res.status === 402 ? 429 : res.status });
+  const b64 = body.data?.[0]?.b64_json;
+  if (!b64) throw new Error("No image returned");
+  return b64;
+}
+
 async function drawOne(c: IconInput): Promise<string> {
+  if (viaOpenRouter()) return drawOpenRouter(c);
   const res = await openai().images.generate({
-    model: MODEL,
+    model: model(),
     prompt: prompt(c),
     size: "1024x1024",
     quality: "medium",
@@ -92,7 +111,7 @@ export function iconUrlFor(campaignId: string): string | null {
 
 let running: Promise<number> | null = null;
 
-/** Draws icons for campaigns that have none yet, two at a time, in the background. Resolves with how many were drawn. */
+/** Draws icons for campaigns that have none yet, 4 at a time (2 on OpenAI), in the background. Resolves with how many were drawn. */
 export function drawMissingIcons(inputs: IconInput[]): Promise<number> {
   if (running) return running;
   const todo = inputs.slice(0, MAX_PER_RUN);
@@ -124,7 +143,7 @@ export function drawMissingIcons(inputs: IconInput[]): Promise<number> {
         }
       }
     };
-    await Promise.all([worker(), worker()]);
+    await Promise.all(Array.from({ length: viaOpenRouter() ? 4 : 2 }, worker));
     logger.info({ drawn, asked: todo.length, stopped: stop }, "Drew card illustrations");
     return drawn;
   })().finally(() => {

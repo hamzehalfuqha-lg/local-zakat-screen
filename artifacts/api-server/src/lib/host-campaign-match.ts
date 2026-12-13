@@ -57,6 +57,13 @@ const hasWords = (hay: string, needle: string) => ` ${hay} `.includes(` ${needle
 export function venueKeys(place: string | null, site: string | null) {
   const keys = new Set<string>();
   const partial = new Set<string>();
+  // Map listings often give two names in one: "MCWS (Muslim Community of Western Suburbs)", "… of America - MECCA".
+  const parts = place ? place.split(/\s*[()\[\]]\s*|\s+[-–—|]\s+/).map((x) => x.trim()).filter(Boolean) : [];
+  if (parts.length > 1) for (const part of parts) {
+    const k = venueKeys(part, null);
+    k.keys.forEach((x) => keys.add(x));
+    k.partial.forEach((x) => partial.add(x));
+  }
   const full = place ? norm(place) : "";
   const words = full.split(" ").filter((w) => w && !FILLER.has(w));
   if (full.length >= 3 && !GENERIC.has(full)) {
